@@ -1,0 +1,27 @@
+{
+  "packId": "mo-cn",
+  "route": "macau-mainland",
+  "version": "1.0.0",
+  "dataAsOf": "2026-12-01",
+  "authorityLevel": "B",
+  "sources": [
+    {
+      "name": "澳门市政署 PS-1092 活动物进口准照",
+      "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+    },
+    {
+      "name": "海关总署公告 2019 年第 5 号",
+      "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+    }
+  ],
+  "rules": [
+    {
+      "id": "mo-exit-cert",
+      "kind": "document",
+      "status": "pending",
+      "title": "澳门市政署出境官方检疫证书名称、时效与是否加签待核",
+      "value": {},
+      "authorityLevel": "C"
+    }
+  ]
+}

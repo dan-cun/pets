@@ -1,0 +1,16 @@
+{
+  "caseId": "a-007",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "chip_spec-0",
+      "quote": "芯片15位",
+      "start": 0,
+      "end": 5,
+      "topic": "chip_spec",
+      "asserted": "芯片15位",
+      "value": 15,
+      "unit": "digit"
+    }
+  ]
+}

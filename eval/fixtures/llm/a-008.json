@@ -1,0 +1,16 @@
+{
+  "caseId": "a-008",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "titer_threshold-0",
+      "quote": "抗体0.5",
+      "start": 0,
+      "end": 5,
+      "topic": "titer_threshold",
+      "asserted": "抗体0.5",
+      "value": 0.5,
+      "unit": "none"
+    }
+  ]
+}

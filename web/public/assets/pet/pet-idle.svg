@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="待机">
+  <g stroke="#3B342C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 188c26-4 35-20 25-36" fill="none" stroke="#E8752B" stroke-width="11"/>
+    <path d="M168 188c26-4 35-20 25-36" fill="none"/>
+    <path d="M76 80 84 38l30 38z" fill="#E8752B"/>
+    <path d="M164 80 156 38l-30 38z" fill="#E8752B"/>
+    <ellipse cx="120" cy="184" rx="53" ry="42" fill="#E8752B"/>
+    <ellipse cx="120" cy="106" rx="47" ry="43" fill="#F7F0E3"/>
+  </g>
+  <g fill="#3B342C">
+    <circle cx="103" cy="104" r="5.5"/>
+    <circle cx="137" cy="104" r="5.5"/>
+  </g>
+  <path d="M120 118l5 5h-10z" fill="#D64545"/>
+  <g fill="none" stroke="#3B342C" stroke-width="2.5" stroke-linecap="round">
+    <path d="M120 123v4"/>
+    <path d="M120 127c-3 4-8 4-10 0"/>
+    <path d="M120 127c3 4 8 4 10 0"/>
+    <path d="M74 102h-11M76 114l-10 4"/>
+    <path d="M166 102h11M164 114l10 4"/>
+  </g>
+  <circle cx="196" cy="198" r="8" fill="#B7A99A" stroke="#3B342C" stroke-width="3"/>
+</svg>

@@ -1,0 +1,35 @@
+{
+  "packId": "hk-cn",
+  "route": "hk-mainland",
+  "version": "1.0.0",
+  "dataAsOf": "2026-12-01",
+  "authorityLevel": "A",
+  "sources": [
+    {
+      "name": "AFCD 动物健康证书 — 出口至内地的猫狗",
+      "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_eapao/qua_ie_eapao_ioahc/qua_ie_eapao_ioahc_mainland.html"
+    },
+    {
+      "name": "AFCD 收费表 G111（2026-01-26 起）",
+      "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_eapao/qua_ie_eapao_iscpao/files/common/g111_fees_for_official_ver_20260126.pdf"
+    }
+  ],
+  "rules": [
+    {
+      "id": "hk-exit-cert-window",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "香港注册兽医须在离境前 14 天内完成临床检查并签发证书",
+      "value": { "days": 14 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-endorsement-window",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "渔护署加签约 1 个工作日，须亲身递交",
+      "value": { "days": 1 },
+      "authorityLevel": "A"
+    }
+  ]
+}

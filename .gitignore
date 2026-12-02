@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.toolchain/
+.env
+.env.local
+.env.*.local
+web/.env.android
+# Any local/production credentials, with only templates allowed
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+google-services.json
+local.properties
+# Local reports may contain personal paths, sessions, screenshots and packages
+验收记录/
+coverage/
+.tmp*/
+**/.tmp*
+*.tsbuildinfo
+*.apk
+*.aab
+*.aar
+*.db
+*.db-wal
+*.db-shm
+server/data/*.db*
+.DS_Store
+Thumbs.db
+*.log

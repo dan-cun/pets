@@ -1,0 +1,545 @@
+{
+  "kind": "example",
+  "generatedOn": "2026-12-02",
+  "title": "一只狗的香港短途示例",
+  "input": {
+    "route": "mainland-hk",
+    "species": "dog",
+    "petCount": 1,
+    "partySize": 2,
+    "travelDate": "2026-12-05",
+    "transport": "land_self_drive",
+    "purpose": "trip",
+    "chip": {
+      "id": "156100000000002",
+      "standard": "iso11784_11785",
+      "readOk": true,
+      "implantedOn": "2025-05-01"
+    },
+    "rabies": {
+      "firstShotOn": "2025-06-01",
+      "latestShotOn": "2026-06-01"
+    },
+    "titer": {
+      "sampledOn": "2026-08-01",
+      "lab": "中国农科院长春兽医研究所",
+      "valueIuMl": 1.2
+    },
+    "vaccinesUpToDate": true
+  },
+  "result": {
+    "scenario": "pet",
+    "computedAt": "2026-12-02T12:06:52.815Z",
+    "dataAsOf": "2026-12-01",
+    "fxRateHkdToRmb": 0.92,
+    "verdict": {
+      "level": "not_recommended",
+      "headline": "香港短途行程无法覆盖检疫期 · 替代：改去澳门 / 改期 / 寄养",
+      "summary": "内地 → 香港：1 只犬、2 人同行；最早可行日 2026-12-02；材料 4/7 项已具备；确定性费用约 HK$3,287。香港入境后须 30 天检疫。",
+      "score": 57
+    },
+    "metrics": [
+      {
+        "id": "earliest-date",
+        "label": "最早可行日",
+        "value": "2026-12-02",
+        "subtext": "路线：内地 → 香港",
+        "tone": "neutral"
+      },
+      {
+        "id": "gap-days",
+        "label": "距计划日",
+        "value": "可出发（+3 天）",
+        "subtext": "计划 2026-12-05",
+        "tone": "positive"
+      },
+      {
+        "id": "materials",
+        "label": "材料齐全度",
+        "value": "4/7",
+        "subtext": "缺 2 项、待核 1 项",
+        "tone": "warning"
+      },
+      {
+        "id": "party",
+        "label": "同行配置",
+        "value": "1 宠 / 2 人",
+        "subtext": "回内地每人每次限 1 只",
+        "tone": "positive"
+      }
+    ],
+    "costComparison": {
+      "unitLabel": "单次行程确定性费用 (HKD)",
+      "baselineLabel": "改期 / 寄养（未计价）",
+      "crossBorderLabel": "证件与检疫",
+      "baselineTotalHkd": 0,
+      "crossBorderTotalHkd": 3287,
+      "netSavingHkd": 0,
+      "items": [
+        {
+          "label": "AF301 许可证",
+          "baselineHkd": 0,
+          "crossBorderHkd": 432
+        },
+        {
+          "label": "政府检疫 30 天",
+          "baselineHkd": 0,
+          "crossBorderHkd": 2700
+        },
+        {
+          "label": "渔护署加签",
+          "baselineHkd": 0,
+          "crossBorderHkd": 155
+        }
+      ]
+    },
+    "radar": [
+      {
+        "axis": "时间可行",
+        "baseline": 5,
+        "crossBorder": 12
+      },
+      {
+        "axis": "材料完备",
+        "baseline": 48,
+        "crossBorder": 57
+      },
+      {
+        "axis": "交通可控",
+        "baseline": 60,
+        "crossBorder": 82
+      },
+      {
+        "axis": "回程确定",
+        "baseline": 55,
+        "crossBorder": 35
+      },
+      {
+        "axis": "成本可控",
+        "baseline": 71.565,
+        "crossBorder": 84
+      }
+    ],
+    "alerts": [
+      {
+        "id": "HK_TRIP_BLOCKED",
+        "severity": "danger",
+        "title": "香港短途行程无法覆盖检疫期",
+        "detail": "当前按回程不超过 30 天的短途行程判断；入境须至少 30 天检疫并等候检疫位，需改为长住或另排行程。",
+        "citationLabel": "hk-quarantine-days"
+      }
+    ],
+    "recommendations": [
+      {
+        "id": "alt-macau",
+        "name": "改去澳门",
+        "city": "深圳 / 珠海 ⇄ 澳门",
+        "tags": [
+          "免 30 天隔离",
+          "需抗体等待期"
+        ],
+        "highlight": "同一天数、不同结局",
+        "detail": "澳门 2026-06-12 起对内地猫狗免隔离，但抗体采血仍需满 90 天，口岸仅工作日 15:00–19:00。",
+        "meta": {
+          "action": "switch-route"
+        }
+      },
+      {
+        "id": "alt-postpone",
+        "name": "改期",
+        "city": "原地",
+        "tags": [
+          "最早 2026-12-02"
+        ],
+        "highlight": "不动方案，只动日期",
+        "detail": "按当前材料，最早可行日是 2026-12-02；把出发日挪到之后即可继续。",
+        "meta": {
+          "action": "postpone"
+        }
+      },
+      {
+        "id": "alt-board",
+        "name": "寄养 / 托付",
+        "city": "出发地",
+        "tags": [
+          "本次不带",
+          "合规"
+        ],
+        "highlight": "不冒险的默认选项",
+        "detail": "短途行程不带宠物，避免检疫与遣返成本；回程限制与禁养名单都不再适用。",
+        "meta": {
+          "action": "board"
+        }
+      }
+    ],
+    "extra": {
+      "pet": {
+        "route": "mainland-hk",
+        "asOf": "2026-12-01",
+        "feasibility": {
+          "status": "blocked",
+          "earliestDate": "2026-12-02",
+          "gapDays": 3,
+          "anchor": "titerSampledOn",
+          "reasons": [
+            {
+              "code": "ANCHOR_TITER",
+              "text": "以采血日 2026-08-01 + 90 天作为等待期主锚点",
+              "policyIds": [
+                "titer-window"
+              ]
+            },
+            {
+              "code": "HK_SLOT_QUEUE",
+              "text": "香港检疫位平均等 3 个月，需在报告到手后立即排队",
+              "policyIds": [
+                "hk-quarantine-slot",
+                "titer-window"
+              ]
+            }
+          ]
+        },
+        "touchpoints": [
+          {
+            "seq": 1,
+            "title": "内地出境：动物卫生证书 + 申报",
+            "window": {
+              "from": "2026-11-28",
+              "to": "2026-12-05"
+            },
+            "docs": [
+              "动物卫生证书",
+              "狂犬疫苗记录",
+              "抗体报告",
+              "AF301 许可证"
+            ],
+            "place": "内地口岸海关",
+            "policyIds": [
+              "hk-entry-cert-window",
+              "hk-permit-fee"
+            ]
+          },
+          {
+            "seq": 2,
+            "title": "香港入境：30 天检疫",
+            "window": null,
+            "docs": [
+              "AF301 许可证",
+              "PC100 检疫位",
+              "芯片读取",
+              "抵港前 24 小时通知"
+            ],
+            "place": "AFCD 动物管理中心 / 持牌检疫中心",
+            "feeHkd": 2700,
+            "policyIds": [
+              "hk-quarantine-days",
+              "hk-quarantine-slot",
+              "hk-notice-hours"
+            ]
+          },
+          {
+            "seq": 3,
+            "title": "香港出境：注册兽医证书 + 渔护署加签",
+            "window": {
+              "from": "2026-11-21",
+              "to": "2026-12-05"
+            },
+            "docs": [
+              "注册兽医健康证书",
+              "渔护署加签",
+              "狗牌（如适用）"
+            ],
+            "place": "香港注册兽医诊所 + 渔护署",
+            "feeHkd": 155,
+            "policyIds": [
+              "hk-endorsement",
+              "hk-exit-cert-window"
+            ]
+          },
+          {
+            "seq": 4,
+            "title": "内地入境：芯片读取 + 临床检查",
+            "window": {
+              "from": "2026-11-21",
+              "to": "2026-12-05"
+            },
+            "docs": [
+              "入境宠物信息登记表",
+              "芯片读取",
+              "现场检疫"
+            ],
+            "place": "深圳 / 珠海口岸海关",
+            "policyIds": [
+              "cn-entry-limit",
+              "cn-designated-no-quarantine"
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "id": "chip-scan",
+            "label": "芯片扫描记录",
+            "status": "have",
+            "note": "需 15 位数字、ISO 11784/11785，出发前用两台读写器各扫一次"
+          },
+          {
+            "id": "rabies-record",
+            "label": "狂犬疫苗记录",
+            "status": "have",
+            "due": "2027-06-01",
+            "note": "记录须含芯片号、植入日期、出生日期、性别"
+          },
+          {
+            "id": "titer-report",
+            "label": "抗体检测报告",
+            "status": "have",
+            "due": "2027-08-01",
+            "note": "FAVN/RFFIT、≥0.5 IU/ml，报告写明采血日与芯片号"
+          },
+          {
+            "id": "vaccines",
+            "label": "全面免疫记录",
+            "status": "have",
+            "note": "离境前 ≥14 天且 ≤1 年；狗三针、猫两针"
+          },
+          {
+            "id": "health-cert",
+            "label": "动物卫生证书",
+            "status": "pending",
+            "due": "2026-11-28",
+            "note": "离境前 7 天内签发，政府兽医签章或注册兽医签发后加签"
+          },
+          {
+            "id": "entry-permit",
+            "label": "AF301 许可证 + PC100 检疫位",
+            "status": "missing",
+            "note": "许可证 3–5 个工作日；检疫位狗约等 3 个月、猫约 5 个月"
+          },
+          {
+            "id": "return-cert",
+            "label": "回程方证书",
+            "status": "missing",
+            "note": "香港注册兽医 14 天内出证 + 渔护署加签 1 个工作日（HK$155）"
+          }
+        ],
+        "redlines": [
+          {
+            "code": "HK_TRIP_BLOCKED",
+            "severity": "danger",
+            "title": "香港短途行程无法覆盖检疫期",
+            "detail": "当前按回程不超过 30 天的短途行程判断；入境须至少 30 天检疫并等候检疫位，需改为长住或另排行程。",
+            "policyIds": [
+              "hk-quarantine-days"
+            ]
+          }
+        ],
+        "pending": [],
+        "policyRefs": [
+          {
+            "id": "cn-designated-no-quarantine",
+            "title": "港澳属指定地区，芯片有效且现场检疫合格即免隔离",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "cn-entry-limit",
+            "title": "入境内地每人每次限带 1 只",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "hk-endorsement",
+            "title": "渔护署加签 1 个工作日，收费 HK$155",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "hk-entry-cert-window",
+            "title": "入港动物卫生证书须在离境前 7 天内签发",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "hk-notice-hours",
+            "title": "抵港前至少 24 小时通知渔护署进出口组",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "hk-permit-fee",
+            "title": "AF301 首只 HK$432，同证每增一只 HK$102",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "hk-quarantine-days",
+            "title": "内地猫狗入境香港须至少 30 天检疫",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "effectiveFrom": "2025-06-03",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "hk-quarantine-slot",
+            "title": "政府检疫设施平均等候：狗约 3 个月、猫约 5 个月",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 从内地进口猫狗最新检疫安排（2025-06-03 起）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/qua_ie_ipab_idc_group_iiia_mainland.html"
+              },
+              {
+                "name": "AFCD 第三A组进口猫狗（流程/费用/检疫期）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/qua_ie_ipab_idc_Group_IIIA.html"
+              }
+            ]
+          },
+          {
+            "id": "titer-window",
+            "title": "抗体采血须在离境前 90 天至 1 年，首针后 30 天才可采血",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          }
+        ],
+        "cost": {
+          "totalHkd": 3287,
+          "items": [
+            {
+              "label": "AF301 许可证",
+              "hkd": 432
+            },
+            {
+              "label": "政府检疫 30 天",
+              "hkd": 2700
+            },
+            {
+              "label": "渔护署加签",
+              "hkd": 155
+            }
+          ]
+        },
+        "assumptions": [
+          "抗体报告出报告周期按 21 天规划（实际 2–4 周，C 级），不构成官方承诺",
+          "工作日判断只排除周末；公众假期未纳入，需人工顺延",
+          "澳门短期访客准照、6 个月 1 次限制仍待官方复核",
+          "费用只含许可证、检疫与加签等确定性项目，机票、寄养与检测未计价",
+          "澳门入境证书窗口按入港 7 天口径规划，官方未逐条公布；准照与检疫费未计入总额",
+          "深圳烈性犬名录未接入，当前只校验香港禁运品种",
+          "回程按原路返回计算；经第三地中转需人工确认"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "caseId": "g-009",
+  "generatedBy": "regex-timeout",
+  "claims": [
+    {
+      "id": "cert_window-5",
+      "quote": "证书当天",
+      "start": 5,
+      "end": 9,
+      "topic": "cert_window",
+      "asserted": "证书当天",
+      "value": 0,
+      "unit": "days"
+    }
+  ]
+}

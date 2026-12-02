@@ -1,0 +1,14 @@
+{
+  "caseId": "r-005",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "agency-9",
+      "quote": "代办",
+      "start": 9,
+      "end": 11,
+      "topic": "agency",
+      "asserted": "代办"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "caseId": "r-003",
+  "generatedBy": "regex-timeout",
+  "claims": [
+    {
+      "id": "chip_spec-0",
+      "quote": "芯片要在打狂犬前植入，15位",
+      "start": 0,
+      "end": 14,
+      "topic": "chip_spec",
+      "asserted": "芯片要在打狂犬前植入，15位",
+      "value": 15,
+      "unit": "digit"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "caseId": "g-002",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "quarantine_days-0",
+      "quote": "香港入境后隔离30天即可",
+      "start": 0,
+      "end": 12,
+      "topic": "quarantine_days",
+      "asserted": "隔离30天",
+      "value": 30,
+      "unit": "days"
+    }
+  ]
+}

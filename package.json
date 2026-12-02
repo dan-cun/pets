@@ -1,0 +1,23 @@
+{
+  "name": "baybridge-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "宠物行李箱 BayBridge AI — 粤港澳跨境携宠「政策 × 知乎实测」可行性工作台",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @baybridge/server --filter @baybridge/web dev",
+    "dev:server": "pnpm --filter @baybridge/server dev",
+    "dev:web": "pnpm --filter @baybridge/web dev",
+    "build": "pnpm --filter @baybridge/shared build && pnpm --filter @baybridge/server build && pnpm --filter @baybridge/web build",
+    "typecheck": "pnpm -r typecheck",
+    "check:budget": "node scripts/check-budget.mjs",
+    "eval:guide": "pnpm --filter @baybridge/server eval:guide",
+    "apk:debug": "node scripts/build-apk.mjs",
+    "smoke-test": "node scripts/smoke-test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "deploy:h5": "node scripts/deploy-h5.mjs"
+  }
+}

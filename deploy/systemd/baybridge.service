@@ -1,0 +1,19 @@
+[Unit]
+Description=BayBridge AI (Hono API + built SPA)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/baybridge/server
+EnvironmentFile=/opt/baybridge/.env
+ExecStart=/usr/bin/node --use-system-ca dist/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryMax=700M
+
+[Install]
+WantedBy=multi-user.target

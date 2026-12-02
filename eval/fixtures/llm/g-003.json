@@ -1,0 +1,16 @@
+{
+  "caseId": "g-003",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "prep_lead_time-2",
+      "quote": "说走就走",
+      "start": 2,
+      "end": 6,
+      "topic": "prep_lead_time",
+      "asserted": "说走就走",
+      "value": 0,
+      "unit": "days"
+    }
+  ]
+}

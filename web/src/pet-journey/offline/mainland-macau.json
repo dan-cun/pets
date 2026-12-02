@@ -1,0 +1,547 @@
+{
+  "kind": "example",
+  "generatedOn": "2026-12-02",
+  "title": "一只猫的澳门行程示例",
+  "input": {
+    "route": "mainland-macau",
+    "species": "cat",
+    "petCount": 1,
+    "partySize": 2,
+    "travelDate": "2026-12-04",
+    "transport": "land_self_drive",
+    "purpose": "trip",
+    "chip": {
+      "id": "156100000000001",
+      "standard": "iso11784_11785",
+      "readOk": true,
+      "implantedOn": "2026-01-05"
+    },
+    "rabies": {
+      "firstShotOn": "2026-02-01",
+      "latestShotOn": "2026-02-01"
+    },
+    "titer": {
+      "sampledOn": "2026-09-01",
+      "lab": "广东省农科院动物卫生研究所",
+      "valueIuMl": 0.6
+    },
+    "vaccinesUpToDate": true
+  },
+  "result": {
+    "scenario": "pet",
+    "computedAt": "2026-12-02T12:06:52.810Z",
+    "dataAsOf": "2026-12-01",
+    "fxRateHkdToRmb": 0.92,
+    "verdict": {
+      "level": "caution",
+      "headline": "时间条件满足 · 4 项材料仍待核实",
+      "summary": "内地 → 澳门：1 只猫、2 人同行；最早可行日 2026-12-02；材料 4/8 项已具备；确定性费用约 HK$0。澳门口岸检疫仅周一至周五 15:00–19:00。",
+      "score": 88
+    },
+    "metrics": [
+      {
+        "id": "earliest-date",
+        "label": "最早可行日",
+        "value": "2026-12-02",
+        "subtext": "路线：内地 → 澳门",
+        "tone": "neutral"
+      },
+      {
+        "id": "gap-days",
+        "label": "距计划日",
+        "value": "可出发（+2 天）",
+        "subtext": "计划 2026-12-04",
+        "tone": "positive"
+      },
+      {
+        "id": "materials",
+        "label": "材料齐全度",
+        "value": "4/8",
+        "subtext": "缺 0 项、待核 4 项",
+        "tone": "warning"
+      },
+      {
+        "id": "party",
+        "label": "同行配置",
+        "value": "1 宠 / 2 人",
+        "subtext": "回内地每人每次限 1 只",
+        "tone": "positive"
+      }
+    ],
+    "costComparison": {
+      "unitLabel": "单次行程确定性费用 (HKD)",
+      "baselineLabel": "改期 / 寄养（未计价）",
+      "crossBorderLabel": "证件与检疫",
+      "baselineTotalHkd": 0,
+      "crossBorderTotalHkd": 0,
+      "netSavingHkd": 0,
+      "items": []
+    },
+    "radar": [
+      {
+        "axis": "时间可行",
+        "baseline": 82,
+        "crossBorder": 92
+      },
+      {
+        "axis": "材料完备",
+        "baseline": 48,
+        "crossBorder": 50
+      },
+      {
+        "axis": "交通可控",
+        "baseline": 60,
+        "crossBorder": 82
+      },
+      {
+        "axis": "回程确定",
+        "baseline": 55,
+        "crossBorder": 62
+      },
+      {
+        "axis": "成本可控",
+        "baseline": 83,
+        "crossBorder": 95
+      }
+    ],
+    "alerts": [
+      {
+        "id": "pending-mo-entry-cert-window",
+        "severity": "warning",
+        "title": "待核：澳门入境卫生证书按离境前 7 天内签发规划（待核）",
+        "detail": "官方口径未完全明确，请致电 853-8598 6816（澳门市政署） 复核后再下结论。",
+        "citationLabel": "mo-entry-cert-window"
+      },
+      {
+        "id": "pending-mo-permit",
+        "severity": "warning",
+        "title": "待核：澳门市政署活动物进口准照；短期访客适用性待核",
+        "detail": "官方口径未完全明确，请致电 853-8598 6816（澳门市政署） 复核后再下结论。",
+        "citationLabel": "mo-permit"
+      },
+      {
+        "id": "pending-mo-six-months",
+        "severity": "warning",
+        "title": "待核：个人携带宠物赴澳每 6 个月 1 次；是否适用短暂再入境待核",
+        "detail": "官方口径未完全明确，请致电 853-8598 6816（澳门市政署） 复核后再下结论。",
+        "citationLabel": "mo-six-months"
+      },
+      {
+        "id": "pending-mo-exit-cert",
+        "severity": "warning",
+        "title": "待核：澳门出境官方检疫证书名称与时效待核",
+        "detail": "官方口径未完全明确，请致电 853-8598 6816（澳门市政署） 复核后再下结论。",
+        "citationLabel": "mo-exit-cert"
+      }
+    ],
+    "recommendations": [
+      {
+        "id": "step-titer",
+        "name": "按采血日倒推",
+        "city": "内地",
+        "tags": [
+          "最早 2026-12-02"
+        ],
+        "highlight": "决定所有后续节点",
+        "detail": "采血须在狂犬首针 30 天后，且距出发 90–365 天；报告到手后立刻申请许可证或口岸预约。",
+        "meta": {
+          "action": "plan"
+        }
+      },
+      {
+        "id": "step-booking",
+        "name": "约口岸检疫时段",
+        "city": "澳门",
+        "tags": [
+          "工作日 15:00–19:00"
+        ],
+        "highlight": "最容易撞窗口的一步",
+        "detail": "须提前至少 1 个工作日预约，公众假期不办理；周五到、周日回是唯一稳妥的两日叙事。",
+        "meta": {
+          "action": "book"
+        }
+      },
+      {
+        "id": "step-docs",
+        "name": "核对正本与一致性",
+        "city": "出发地",
+        "tags": [
+          "芯片号 / 出生日期 / 品种"
+        ],
+        "highlight": "涂改即无效",
+        "detail": "证书、疫苗记录、抗体报告上的芯片号与出生日期必须完全一致；带一套复印件但只交正本。",
+        "meta": {
+          "action": "check"
+        }
+      }
+    ],
+    "extra": {
+      "pet": {
+        "route": "mainland-macau",
+        "asOf": "2026-12-01",
+        "feasibility": {
+          "status": "conditional",
+          "earliestDate": "2026-12-02",
+          "gapDays": 2,
+          "anchor": "titerSampledOn",
+          "reasons": [
+            {
+              "code": "ANCHOR_TITER",
+              "text": "以采血日 2026-09-01 + 90 天作为等待期主锚点",
+              "policyIds": [
+                "titer-window"
+              ]
+            }
+          ]
+        },
+        "touchpoints": [
+          {
+            "seq": 1,
+            "title": "内地出境：动物卫生证书 + 申报",
+            "window": {
+              "from": "2026-11-27",
+              "to": "2026-12-04"
+            },
+            "docs": [
+              "动物卫生证书",
+              "狂犬疫苗记录",
+              "抗体报告",
+              "芯片扫描记录"
+            ],
+            "place": "深圳 / 珠海口岸海关",
+            "policyIds": [
+              "mo-entry-cert-window",
+              "chip-standard"
+            ]
+          },
+          {
+            "seq": 2,
+            "title": "澳门入境：市政署兽医现场检疫",
+            "window": null,
+            "docs": [
+              "进口准照（待核）",
+              "抗体报告",
+              "卫生证书",
+              "芯片读取"
+            ],
+            "place": "关闸 / 横琴等陆路口岸（仅工作日 15:00–19:00）",
+            "policyIds": [
+              "mo-port-window",
+              "mo-permit",
+              "mo-quarantine-free"
+            ],
+            "pending": true
+          },
+          {
+            "seq": 3,
+            "title": "澳门出境：市政署官方证书",
+            "window": null,
+            "docs": [
+              "市政署出境证书",
+              "疫苗接种记录"
+            ],
+            "place": "澳门市政署",
+            "policyIds": [
+              "mo-exit-cert"
+            ],
+            "pending": true
+          },
+          {
+            "seq": 4,
+            "title": "内地入境：芯片读取 + 临床检查",
+            "window": {
+              "from": "2026-11-20",
+              "to": "2026-12-04"
+            },
+            "docs": [
+              "入境宠物信息登记表",
+              "芯片读取",
+              "现场检疫"
+            ],
+            "place": "深圳 / 珠海口岸海关",
+            "policyIds": [
+              "cn-entry-limit",
+              "cn-designated-no-quarantine"
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "id": "chip-scan",
+            "label": "芯片扫描记录",
+            "status": "have",
+            "note": "需 15 位数字、ISO 11784/11785，出发前用两台读写器各扫一次"
+          },
+          {
+            "id": "rabies-record",
+            "label": "狂犬疫苗记录",
+            "status": "have",
+            "due": "2027-02-01",
+            "note": "记录须含芯片号、植入日期、出生日期、性别"
+          },
+          {
+            "id": "titer-report",
+            "label": "抗体检测报告",
+            "status": "have",
+            "due": "2027-09-01",
+            "note": "FAVN/RFFIT、≥0.5 IU/ml，报告写明采血日与芯片号"
+          },
+          {
+            "id": "vaccines",
+            "label": "全面免疫记录",
+            "status": "have",
+            "note": "离境前 ≥14 天且 ≤1 年；狗三针、猫两针"
+          },
+          {
+            "id": "health-cert",
+            "label": "动物卫生证书",
+            "status": "pending",
+            "due": "2026-11-27",
+            "note": "离境前 7 天内签发（B 级规划口径，待官方确认）"
+          },
+          {
+            "id": "entry-permit",
+            "label": "澳门市政署进口准照",
+            "status": "pending",
+            "note": "短期访客是否需事前准照待核，致电 853-8598 6816"
+          },
+          {
+            "id": "port-booking",
+            "label": "口岸检疫预约",
+            "status": "pending",
+            "note": "仅周一至周五 15:00–19:00，须提前至少 1 个工作日预约"
+          },
+          {
+            "id": "return-cert",
+            "label": "回程方证书",
+            "status": "pending",
+            "note": "澳门市政署出境证书名称与时效待核"
+          }
+        ],
+        "redlines": [],
+        "pending": [
+          {
+            "topic": "澳门入境卫生证书按离境前 7 天内签发规划（待核）",
+            "hotline": "853-8598 6816（澳门市政署）",
+            "policyIds": [
+              "mo-entry-cert-window"
+            ]
+          },
+          {
+            "topic": "澳门市政署活动物进口准照；短期访客适用性待核",
+            "hotline": "853-8598 6816（澳门市政署）",
+            "policyIds": [
+              "mo-permit"
+            ]
+          },
+          {
+            "topic": "个人携带宠物赴澳每 6 个月 1 次；是否适用短暂再入境待核",
+            "hotline": "853-8598 6816（澳门市政署）",
+            "policyIds": [
+              "mo-six-months"
+            ]
+          },
+          {
+            "topic": "澳门出境官方检疫证书名称与时效待核",
+            "hotline": "853-8598 6816（澳门市政署）",
+            "policyIds": [
+              "mo-exit-cert"
+            ]
+          }
+        ],
+        "policyRefs": [
+          {
+            "id": "chip-standard",
+            "title": "芯片须 15 位数字、可被 ISO 11784/11785 读写器读到",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "cn-designated-no-quarantine",
+            "title": "港澳属指定地区，芯片有效且现场检疫合格即免隔离",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "cn-entry-limit",
+            "title": "入境内地每人每次限带 1 只",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          },
+          {
+            "id": "mo-entry-cert-window",
+            "title": "澳门入境卫生证书按离境前 7 天内签发规划（待核）",
+            "status": "pending",
+            "authorityLevel": "B",
+            "sources": [
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              }
+            ]
+          },
+          {
+            "id": "mo-exit-cert",
+            "title": "澳门出境官方检疫证书名称与时效待核",
+            "status": "pending",
+            "authorityLevel": "C",
+            "sources": [
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              }
+            ]
+          },
+          {
+            "id": "mo-permit",
+            "title": "澳门市政署活动物进口准照；短期访客适用性待核",
+            "status": "pending",
+            "authorityLevel": "C",
+            "sources": [
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              }
+            ]
+          },
+          {
+            "id": "mo-port-window",
+            "title": "澳门陆路口岸活动物检疫仅周一至周五 15:00–19:00",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              }
+            ]
+          },
+          {
+            "id": "mo-quarantine-free",
+            "title": "2026-06-12 起内地猫狗赴澳免 30 天隔离",
+            "status": "confirmed",
+            "authorityLevel": "B",
+            "effectiveFrom": "2026-06-12",
+            "sources": [
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              }
+            ]
+          },
+          {
+            "id": "mo-six-months",
+            "title": "个人携带宠物赴澳每 6 个月 1 次；是否适用短暂再入境待核",
+            "status": "pending",
+            "authorityLevel": "C",
+            "sources": [
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              }
+            ]
+          },
+          {
+            "id": "titer-window",
+            "title": "抗体采血须在离境前 90 天至 1 年，首针后 30 天才可采血",
+            "status": "confirmed",
+            "authorityLevel": "A",
+            "sources": [
+              {
+                "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+                "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+              },
+              {
+                "name": "海关总署公告 2019 年第 5 号",
+                "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+              },
+              {
+                "name": "澳门市政署 PS-1092 活动物进口准照",
+                "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+              }
+            ]
+          }
+        ],
+        "cost": {
+          "totalHkd": 0,
+          "items": []
+        },
+        "assumptions": [
+          "抗体报告出报告周期按 21 天规划（实际 2–4 周，C 级），不构成官方承诺",
+          "工作日判断只排除周末；公众假期未纳入，需人工顺延",
+          "澳门短期访客准照、6 个月 1 次限制仍待官方复核",
+          "费用只含许可证、检疫与加签等确定性项目，机票、寄养与检测未计价",
+          "澳门入境证书窗口按入港 7 天口径规划，官方未逐条公布；准照与检疫费未计入总额",
+          "深圳烈性犬名录未接入，当前只校验香港禁运品种",
+          "回程按原路返回计算；经第三地中转需人工确认"
+        ]
+      }
+    }
+  }
+}

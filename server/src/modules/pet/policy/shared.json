@@ -1,0 +1,188 @@
+{
+  "packId": "shared",
+  "version": "1.0.0",
+  "dataAsOf": "2026-12-01",
+  "authorityLevel": "A",
+  "sources": [
+    {
+      "name": "AFCD 许可证条款 DC-06v03（2026-09 版）",
+      "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/files/DC_06v03_Permit_Terms_for_import_dog_cat_from_Gp3A_Sep26B.pdf"
+    },
+    {
+      "name": "海关总署公告 2019 年第 5 号",
+      "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm",
+      "effectiveFrom": "2019-06-01"
+    },
+    {
+      "name": "澳门市政署 PS-1092 活动物进口准照",
+      "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+    }
+  ],
+  "rules": [
+    {
+      "id": "chip-standard",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "芯片须 15 位数字、可被 ISO 11784/11785 读写器读到",
+      "value": { "digits": 15, "standards": ["iso11784_11785", "avids"] },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "chip-before-vaccine",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "芯片须早于狂犬疫苗与抗体采血",
+      "value": { "order": ["chip", "vaccine", "titer"] },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "rabies-first-shot-age",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "狂犬首针须满 90 日龄",
+      "value": { "minAgeDays": 90 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "rabies-validity",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "狂犬疫苗须在离境前至少 30 天、至多 1 年接种",
+      "value": { "minDaysBefore": 30, "maxDaysBefore": 365 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "titer-window",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "抗体采血须在离境前 90 天至 1 年，首针后 30 天才可采血",
+      "value": { "minDaysBefore": 90, "maxDaysBefore": 365, "minDaysAfterShot": 30 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "titer-threshold",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "FAVN/RFFIT 滴度 ≥0.5 IU/ml，报告注明采血日与芯片号",
+      "value": { "minIuMl": 0.5 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "vaccines-up-to-date",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "全面免疫须在离境前至少 14 天、至多 1 年完成",
+      "value": { "minDaysBefore": 14, "maxDaysBefore": 365 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "pregnancy",
+      "kind": "species",
+      "status": "confirmed",
+      "title": "怀孕超过 4 周禁止进口",
+      "value": { "maxPregnantWeeks": 4 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "min-age",
+      "kind": "species",
+      "status": "confirmed",
+      "title": "未满 90 日龄不得跨境",
+      "value": { "minAgeDays": 90 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-banned-breeds",
+      "kind": "species",
+      "status": "confirmed",
+      "title": "香港禁运四类格斗犬及其混种",
+      "value": {
+        "breeds": [
+          "比特",
+          "美国斯塔福郡",
+          "斯塔福郡斗牛",
+          "日本土佐",
+          "土佐",
+          "阿根廷杜告",
+          "杜告",
+          "巴西非拉",
+          "非拉"
+        ]
+      },
+      "note": "深圳另有本地烈性犬名录，待接入",
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-entry-cert-window",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "入港动物卫生证书须在离境前 7 天内签发",
+      "value": { "days": 7 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "cn-entry-cert-window",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "入内地证书须在入境前 14 天内签发",
+      "value": { "days": 14 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-quarantine-days",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "内地猫狗入境香港须至少 30 天检疫",
+      "value": { "days": 30, "effectiveFrom": "2025-06-03" },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "cn-entry-limit",
+      "kind": "limit",
+      "status": "confirmed",
+      "title": "入境内地每人每次限带 1 只",
+      "value": { "perPerson": 1 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "cn-designated-no-quarantine",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "港澳属指定地区，芯片有效且现场检疫合格即免隔离",
+      "value": { "quarantineDays": 0 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-permit-fee",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "AF301 首只 HK$432，同证每增一只 HK$102",
+      "value": { "firstHkd": 432, "additionalHkd": 102 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-endorsement",
+      "kind": "document",
+      "status": "confirmed",
+      "title": "渔护署加签 1 个工作日，收费 HK$155",
+      "value": { "days": 1, "feeHkd": 155 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-quarantine-fee",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "政府检疫设施 狗 HK$90/天、猫 HK$46/天",
+      "value": { "dogPerDay": 90, "catPerDay": 46 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-notice-hours",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "抵港前至少 24 小时通知渔护署进出口组",
+      "value": { "hours": 24 },
+      "authorityLevel": "A"
+    }
+  ]
+}

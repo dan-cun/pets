@@ -1,0 +1,17 @@
+export const API_ROUTES = {
+  HEALTH: '/api/health',
+  LIVE_STATUS: '/api/live-status',
+  MODULES: '/api/modules',
+  CALCULATE: '/api/calculate',
+  COMPARE_INTEL: '/api/compare-intel',
+  ACTION_CARD: '/api/action-card',
+  GUIDE_CHECK: '/api/guide/check',
+  CHAT_STREAM: '/api/chat/stream',
+  AUTH_ME: '/api/auth/me',
+  AUTH_ZHIHU_LOGIN: '/api/auth/zhihu/login',
+  AUTH_ZHIHU_CALLBACK: '/api/auth/zhihu/callback',
+  AUTH_MOCK_LOGIN: '/api/auth/mock-login',
+  AUTH_LOGOUT: '/api/auth/logout',
+  PLANS: '/api/plans',
+  PLANS_COMPARE: '/api/plans/compare',
+} as const;

@@ -1,0 +1,14 @@
+{
+  "caseId": "r-006",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "chip_spec-0",
+      "quote": "宠物必须植入符合 ISO 标准的芯片",
+      "start": 0,
+      "end": 18,
+      "topic": "chip_spec",
+      "asserted": "必须植入符合 ISO 标准的芯片"
+    }
+  ]
+}

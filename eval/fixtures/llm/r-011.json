@@ -1,0 +1,16 @@
+{
+  "caseId": "r-011",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "prep_lead_time-0",
+      "quote": "猫狗须在离境前不少于90天不超过1年内采血",
+      "start": 0,
+      "end": 21,
+      "topic": "prep_lead_time",
+      "asserted": "不少于90天",
+      "value": 90,
+      "unit": "days"
+    }
+  ]
+}

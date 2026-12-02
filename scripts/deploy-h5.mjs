@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/**
+ * 一键部署 H5 + 后端到云服务器（子路径 /baybridge）。
+ *
+ * 环境变量（均有默认值）：
+ *   DEPLOY_HOST   ubuntu@193.112.22.24
+ *   DEPLOY_KEY    SSH 私钥路径；留空则使用 ssh-agent / 默认配置
+ *   DEPLOY_DIR    /opt/baybridge
+ *   PUBLIC_BASE   https://193.112.22.24/baybridge
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const HOST = process.env.DEPLOY_HOST ?? 'ubuntu@193.112.22.24';
+const KEY = process.env.DEPLOY_KEY;
+const DIR = process.env.DEPLOY_DIR ?? '/opt/baybridge';
+const PUBLIC_BASE = process.env.PUBLIC_BASE ?? 'https://193.112.22.24/baybridge';
+
+const SSH_OPTS = [
+  '-o', 'BatchMode=yes',
+  '-o', 'StrictHostKeyChecking=accept-new',
+  '-o', 'ConnectTimeout=15',
+  ...(KEY ? ['-i', KEY] : []),
+];
+
+function run(label, cmd, args, opts = {}) {
+  console.log(`\n[deploy] ${label}`);
+  // Windows 下 pnpm 是 .cmd，需要经过 shell 解析
+  const shell = process.platform === 'win32' && cmd === 'pnpm';
+  execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, shell, ...opts });
+}
+
+function sh(cmd) {
+  execFileSync('ssh', [...SSH_OPTS, HOST, cmd], { stdio: 'inherit' });
+}
+
+if (KEY && !existsSync(KEY)) throw new Error(`DEPLOY_KEY 不存在: ${KEY}`);
+
+// 服务器上的 .env 是生产配置的唯一来源，部署不覆盖它
+try {
+  execFileSync('ssh', [...SSH_OPTS, HOST, `test -f ${DIR}/.env`], { stdio: 'ignore' });
+} catch {
+  throw new Error(`服务器缺少 ${DIR}/.env：请先按 README「云服务器」一节写入生产环境变量`);
+}
+
+run('构建 shared', 'pnpm', ['--filter', '@baybridge/shared', 'build']);
+run('构建 server', 'pnpm', ['--filter', '@baybridge/server', 'build']);
+run('构建 web（子路径）', 'pnpm', ['--filter', '@baybridge/web', 'build:h5prod']);
+
+const FILES = [
+  'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json',
+  'shared/package.json', 'shared/dist',
+  'server/package.json', 'server/dist',
+  'web/package.json', 'web/dist',
+];
+
+const bundle = join(tmpdir(), 'baybridge-src.tgz');
+rmSync(bundle, { force: true });
+console.log('\n[deploy] 打包产物');
+const gitBash = process.platform === 'win32' && process.env.SHELL && /bash/i.test(process.env.SHELL);
+if (gitBash) {
+  // Windows 自带 bsdtar 缺少 gzip 子进程，改用 Git Bash 的 tar；
+  // GNU tar 会把 "C:" 当成远程主机，需转成 /c/... 形式
+  const msysPath = bundle.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replace(/\\/g, '/');
+  execFileSync(process.env.SHELL, ['-c', `tar czf "$TARBALL" ${FILES.join(' ')}`], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, TARBALL: msysPath },
+  });
+} else {
+  execFileSync('tar', ['czf', bundle, ...FILES], { cwd: ROOT, stdio: 'inherit' });
+}
+console.log(`[deploy] 包大小 ${(statSync(bundle).size / 1024).toFixed(0)} KB`);
+
+run('上传', 'scp', [...SSH_OPTS, bundle, `${HOST}:/tmp/`]);
+
+sh(
+  [
+    'set -e',
+    `sudo mkdir -p ${DIR}/data && sudo chown -R ubuntu:ubuntu ${DIR}`,
+    `tar xzf /tmp/baybridge-src.tgz -C ${DIR}`,
+    `cd ${DIR} && pnpm install --prod --frozen-lockfile`,
+    'sudo systemctl restart baybridge',
+    'sleep 2',
+    'systemctl is-active baybridge',
+  ].join(' && '),
+);
+
+const health = await fetch(`${PUBLIC_BASE}/api/health`).then((r) => r.json());
+console.log(`\n[deploy] 完成：${PUBLIC_BASE}/`);
+console.log(`[deploy] health: ${JSON.stringify(health)}`);

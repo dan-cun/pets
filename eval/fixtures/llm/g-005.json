@@ -1,0 +1,16 @@
+{
+  "caseId": "g-005",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "titer_threshold-0",
+      "quote": "抗体0.3就够了",
+      "start": 0,
+      "end": 8,
+      "topic": "titer_threshold",
+      "asserted": "0.3",
+      "value": 0.3,
+      "unit": "none"
+    }
+  ]
+}

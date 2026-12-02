@@ -1,0 +1,12 @@
+{"id":"r-001","suite":"real","route":"mainland-hk","species":"dog","articleDate":"2025-04-08","text":"内地猫狗入港必须隔离120天左右，提前占位避免无床位耽误行程","expected":[{"quote":"隔离120天","topic":"quarantine_days","verdict":"outdated","policyIds":["hk-quarantine-days"]}],"notes":"知乎攻略原文，2025-06-03 前"}
+{"id":"r-002","suite":"real","route":"mainland-hk","species":"dog","text":"单人单次限带 1 只，不管自驾还是通关","expected":[{"quote":"带 1 只","topic":"pet_limit","verdict":"consistent","policyIds":["cn-entry-limit"]}],"notes":"知乎实测攻略"}
+{"id":"r-003","suite":"real","route":"mainland-hk","species":"dog","text":"芯片要在打狂犬前植入，15位可读取编码","expected":[{"quote":"芯片要在打狂犬前植入，15位","topic":"chip_spec","verdict":"consistent","policyIds":["chip-standard"]}],"notes":"知乎攻略原文"}
+{"id":"r-004","suite":"real","route":"mainland-hk","species":"dog","text":"打完狂犬满90天抽血，抗体数值≥0.5IU/ml","expected":[{"quote":"90天抽血","topic":"prep_lead_time","verdict":"consistent","policyIds":["titer-window"]},{"quote":"抗体数值≥0.5","topic":"titer_threshold","verdict":"consistent","policyIds":["titer-threshold"]}],"notes":"一句两主张"}
+{"id":"r-005","suite":"real","route":"mainland-hk","species":"cat","text":"网上信息零散又混杂代办推销","expected":[{"quote":"代办","topic":"agency","verdict":"contradicted","policyIds":["hk-agency-prohibited"]}],"notes":"攻略提到代办话术"}
+{"id":"r-006","suite":"real","route":"mainland-hk","species":"cat","text":"宠物必须植入符合 ISO 标准的芯片","expected":[],"notes":"无数字主张"}
+{"id":"r-007","suite":"real","route":"mainland-hk","species":"dog","text":"提前办进口许可、打芯片疫苗","expected":[],"notes":"无明确数值"}
+{"id":"r-008","suite":"real","route":"mainland-hk","species":"dog","text":"入境后可能需要隔离检疫数天至数月","expected":[],"notes":"模糊表述，不得判 contradicted"}
+{"id":"r-009","suite":"real","route":"mainland-macau","species":"cat","text":"宠物可随车过关，但管控标准严格","expected":[],"notes":"无政策数值"}
+{"id":"r-010","suite":"real","route":"hk-mainland","species":"dog","text":"每人每次限带1只","expected":[{"quote":"带1只","topic":"pet_limit","verdict":"consistent","policyIds":["cn-entry-limit"]}],"notes":"返程内地限额"}
+{"id":"r-011","suite":"real","route":"mainland-hk","species":"cat","text":"猫狗须在离境前不少于90天不超过1年内采血","expected":[{"quote":"90天","topic":"prep_lead_time","verdict":"consistent","policyIds":["titer-window"]}],"notes":"知乎原文采血窗口"}
+{"id":"r-012","suite":"real","route":"mainland-hk","species":"dog","text":"未满 60 天不允许跨境","expected":[],"notes":"年龄限制暂未收录 topic，应保持静默"}

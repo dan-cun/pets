@@ -1,0 +1,16 @@
+{
+  "caseId": "a-006",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "cert_window-0",
+      "quote": "证书 7 天后有效",
+      "start": 0,
+      "end": 9,
+      "topic": "cert_window",
+      "asserted": "证书7天后有效",
+      "value": 7,
+      "unit": "days"
+    }
+  ]
+}

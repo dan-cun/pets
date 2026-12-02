@@ -1,0 +1,16 @@
+{
+  "caseId": "r-002",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "pet_limit-0",
+      "quote": "单人单次限带 1 只",
+      "start": 0,
+      "end": 10,
+      "topic": "pet_limit",
+      "asserted": "单人单次限带1只",
+      "value": 1,
+      "unit": "count"
+    }
+  ]
+}

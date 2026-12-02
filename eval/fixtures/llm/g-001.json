@@ -1,0 +1,26 @@
+{
+  "caseId": "g-001",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "quarantine_days-6",
+      "quote": "隔离120天左右",
+      "start": 6,
+      "end": 14,
+      "topic": "quarantine_days",
+      "asserted": "120天左右",
+      "value": 120,
+      "unit": "days"
+    },
+    {
+      "id": "prep_lead_time-17",
+      "quote": "提前半年准备",
+      "start": 17,
+      "end": 23,
+      "topic": "prep_lead_time",
+      "asserted": "半年",
+      "value": 6,
+      "unit": "months"
+    }
+  ]
+}

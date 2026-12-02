@@ -1,0 +1,16 @@
+{
+  "caseId": "r-001",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "quarantine_days-0",
+      "quote": "内地猫狗入港必须隔离120天左右",
+      "start": 0,
+      "end": 16,
+      "topic": "quarantine_days",
+      "asserted": "120天左右",
+      "value": 120,
+      "unit": "days"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "caseId": "r-008",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "quarantine_days-0",
+      "quote": "入境后可能需要隔离检疫数天至数月",
+      "start": 0,
+      "end": 16,
+      "topic": "quarantine_days",
+      "asserted": "数天至数月"
+    }
+  ]
+}

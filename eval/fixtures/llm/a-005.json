@@ -1,0 +1,16 @@
+{
+  "caseId": "a-005",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "quarantine_days-0",
+      "quote": "隔离120天",
+      "start": 0,
+      "end": 6,
+      "topic": "quarantine_days",
+      "asserted": "120",
+      "value": 120,
+      "unit": "days"
+    }
+  ]
+}

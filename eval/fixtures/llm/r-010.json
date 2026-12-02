@@ -1,0 +1,16 @@
+{
+  "caseId": "r-010",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "pet_limit-0",
+      "quote": "每人每次限带1只",
+      "start": 0,
+      "end": 8,
+      "topic": "pet_limit",
+      "asserted": "每人每次限带1只",
+      "value": 1,
+      "unit": "count"
+    }
+  ]
+}

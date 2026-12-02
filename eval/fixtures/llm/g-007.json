@@ -1,0 +1,14 @@
+{
+  "caseId": "g-007",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "port_hours-0",
+      "quote": "周六到澳门",
+      "start": 0,
+      "end": 5,
+      "topic": "port_hours",
+      "asserted": "周六到澳门"
+    }
+  ]
+}

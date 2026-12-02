@@ -1,0 +1,16 @@
+# BayBridge AI — 挂载在共享 HTTPS 站点的 /baybridge 子路径。
+# 目标位置：/var/lib/acli/caddy-manager/generations/<current>/routes/00-baybridge.caddy
+# ACLI 轮换 generation 目录后需重新投放本文件并重启 Caddy（配置为 admin off，reload 不可用）。
+redir /baybridge /baybridge/ 308
+
+handle_path /baybridge/* {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	reverse_proxy 127.0.0.1:3001 {
+		flush_interval -1
+	}
+}

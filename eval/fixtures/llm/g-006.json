@@ -1,0 +1,16 @@
+{
+  "caseId": "g-006",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "cert_window-0",
+      "quote": "证书提前一个月办就行",
+      "start": 0,
+      "end": 10,
+      "topic": "cert_window",
+      "asserted": "证书提前一个月办理",
+      "value": 1,
+      "unit": "months"
+    }
+  ]
+}

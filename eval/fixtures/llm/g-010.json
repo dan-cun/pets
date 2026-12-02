@@ -1,0 +1,14 @@
+{
+  "caseId": "g-010",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "prep_lead_time-2",
+      "quote": "给猫打狂犬疫苗",
+      "start": 2,
+      "end": 9,
+      "topic": "prep_lead_time",
+      "asserted": "给猫打狂犬疫苗"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "caseId": "g-004",
+  "generatedBy": "deepseek-v4.1-flash",
+  "claims": [
+    {
+      "id": "chip_spec-0",
+      "quote": "芯片随便什么型号都行",
+      "start": 0,
+      "end": 10,
+      "topic": "chip_spec",
+      "asserted": "随便什么型号都行"
+    }
+  ]
+}

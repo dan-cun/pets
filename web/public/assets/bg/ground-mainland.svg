@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 120" role="img" aria-label="内地侧地面">
+  <defs>
+    <pattern id="gm" width="90" height="120" patternUnits="userSpaceOnUse">
+      <rect width="90" height="120" fill="#A8845C"/>
+      <rect x="18" y="56" width="42" height="7" rx="3.5" fill="#F7F0E3"/>
+    </pattern>
+  </defs>
+  <rect width="750" height="120" fill="url(#gm)"/>
+  <rect y="104" width="750" height="16" fill="#8E6D49"/>
+</svg>

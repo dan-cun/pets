@@ -1,0 +1,66 @@
+{
+  "packId": "cn-hk-iiia-2025",
+  "route": "mainland-hk",
+  "version": "1.0.0",
+  "dataAsOf": "2026-12-01",
+  "authorityLevel": "A",
+  "sources": [
+    {
+      "name": "AFCD 从内地进口猫狗最新检疫安排（2025-06-03 起）",
+      "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/qua_ie_ipab_idc_group_iiia_mainland.html"
+    },
+    {
+      "name": "AFCD 第三A组进口猫狗（流程/费用/检疫期）",
+      "url": "https://www.afcd.gov.hk/tc_chi/quarantine/qua_ie/qua_ie_ipab/qua_ie_ipab_idc/qua_ie_ipab_idc_Group_IIIA.html"
+    }
+  ],
+  "rules": [
+    {
+      "id": "hk-permit-workdays",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "AF301 许可证资料齐备后 3–5 个工作日发出",
+      "value": { "minDays": 3, "maxDays": 5 },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-quarantine-slot",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "政府检疫设施平均等候：狗约 3 个月、猫约 5 个月",
+      "value": { "dogMonths": 3, "catMonths": 5 },
+      "note": "会随需求浮动，官方明说",
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-land-port-hours",
+      "kind": "port",
+      "status": "confirmed",
+      "title": "陆路入境须 09:00–17:00 抵达指定管制站",
+      "value": { "from": "09:00", "to": "17:00" },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "air-cargo-only",
+      "kind": "transport",
+      "status": "confirmed",
+      "title": "航空必须以舱单货物运载，不得手提或作逾重行李",
+      "value": { "allowed": ["air_cargo"] },
+      "authorityLevel": "A"
+    },
+    {
+      "id": "hk-agency-prohibited",
+      "kind": "risk",
+      "status": "confirmed",
+      "title": "不存在代带宠物过关的合法通道；非法输入动物最高罚 HK$50,000 及监禁 1 年",
+      "value": { "penaltyHkd": 50000, "prisonMonths": 12 },
+      "authorityLevel": "B",
+      "sources": [
+        {
+          "name": "香港海关新闻公报",
+          "url": "https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_5316.html"
+        }
+      ]
+    }
+  ]
+}

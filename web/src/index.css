@@ -1,0 +1,275 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  font-size: var(--bb-font-base);
+}
+
+body {
+  margin: 0;
+  background: var(--bb-page-bg);
+  color: var(--bb-ink);
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans HK', 'Noto Sans SC', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--bb-dur-enter) var(--bb-ease-out), color var(--bb-dur-enter) var(--bb-ease-out);
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border p-5;
+    background: var(--bb-card);
+    border-color: var(--bb-line);
+    box-shadow: var(--bb-shadow-card);
+  }
+  .card-tight {
+    @apply rounded-xl border p-4;
+    background: var(--bb-card);
+    border-color: var(--bb-line);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition;
+    min-height: var(--bb-tap);
+    border: 1px solid var(--bb-line);
+    background: var(--bb-card);
+    color: var(--bb-ink);
+    transition-duration: var(--bb-dur-tap);
+  }
+  .btn:hover {
+    border-color: var(--bb-accent);
+    color: var(--bb-accent-ink);
+  }
+  .btn-primary {
+    @apply text-white;
+    background: linear-gradient(120deg, #0f766e, #0d9488 55%, #14b8a6);
+    border-color: transparent;
+  }
+  .btn-primary:hover {
+    color: #ffffff;
+    filter: brightness(1.05);
+  }
+  .btn-ghost {
+    background: transparent;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
+    background: var(--bb-accent-soft);
+    color: var(--bb-accent-ink);
+  }
+  .input {
+    @apply w-full rounded-xl border px-3 py-2 text-sm outline-none;
+    min-height: var(--bb-tap);
+    background: var(--bb-card);
+    border-color: var(--bb-line);
+    color: var(--bb-ink);
+  }
+  .input:focus {
+    border-color: var(--bb-accent);
+    box-shadow: 0 0 0 3px var(--bb-accent-soft);
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold;
+    color: var(--bb-muted);
+  }
+  .muted {
+    color: var(--bb-muted);
+  }
+  .tab {
+    @apply flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition;
+    color: var(--bb-muted);
+  }
+  .tab-active {
+    background: var(--bb-card);
+    color: var(--bb-ocean);
+    box-shadow: var(--bb-shadow-card);
+    border: 1px solid var(--bb-line);
+  }
+  .severity-danger {
+    border-left: 4px solid var(--bb-danger);
+  }
+  .severity-warning {
+    border-left: 4px solid var(--bb-gold);
+  }
+  .severity-info {
+    border-left: 4px solid #0ea5e9;
+  }
+}
+
+.btn:focus-visible,
+.input:focus-visible,
+.tab:focus-visible,
+.chip:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--bb-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Pet scene motion (design-kit specs/motion.md) ---------- */
+@keyframes bb-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.012);
+  }
+}
+
+@keyframes bb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes bb-shake-once {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-2px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes bb-scan {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(58px);
+    opacity: 0;
+  }
+}
+
+@keyframes bb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bb-breathe {
+  animation: bb-breathe var(--bb-dur-breathe) var(--bb-ease-in-out) infinite;
+  transform-origin: 50% 100%;
+}
+
+.bb-float {
+  animation: bb-float 2.8s var(--bb-ease-in-out) infinite;
+}
+
+.bb-shake-once {
+  animation: bb-shake-once var(--bb-dur-shake) var(--bb-ease-in-out) 1;
+}
+
+.bb-scan {
+  animation: bb-scan 1.4s var(--bb-ease-in-out) 1;
+}
+
+.bb-rise {
+  animation: bb-rise var(--bb-dur-enter) var(--bb-ease-out) both;
+}
+
+/* Result cards arrive one after another, 40ms apart. */
+.result-stagger > * {
+  animation: bb-rise var(--bb-dur-enter) var(--bb-ease-out) both;
+}
+.result-stagger > *:nth-child(1) {
+  animation-delay: calc(var(--bb-stagger) * 0);
+}
+.result-stagger > *:nth-child(2) {
+  animation-delay: calc(var(--bb-stagger) * 1);
+}
+.result-stagger > *:nth-child(3) {
+  animation-delay: calc(var(--bb-stagger) * 2);
+}
+.result-stagger > *:nth-child(4) {
+  animation-delay: calc(var(--bb-stagger) * 3);
+}
+.result-stagger > *:nth-child(5) {
+  animation-delay: calc(var(--bb-stagger) * 4);
+}
+.result-stagger > *:nth-child(6) {
+  animation-delay: calc(var(--bb-stagger) * 5);
+}
+.result-stagger > *:nth-child(7) {
+  animation-delay: calc(var(--bb-stagger) * 6);
+}
+
+/* Speech bubble tail: a rotated square pressed into the pet outline. */
+.scene-bubble::after {
+  content: '';
+  position: absolute;
+  left: 26px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-right: 1px solid var(--bb-line);
+  border-bottom: 1px solid var(--bb-line);
+  transform: rotate(45deg);
+}
+
+/* Visual 52x32 capsule, hit area padded to 44px. */
+.scene-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 16px;
+  border-radius: var(--bb-radius-pill);
+  font-size: 11px;
+  font-weight: var(--weight-bold, 600);
+  letter-spacing: 0.02em;
+}
+.scene-cta::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.scroll-x {
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--bb-ocean) 22%, transparent);
+  border-radius: 999px;
+}

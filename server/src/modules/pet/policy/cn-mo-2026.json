@@ -1,0 +1,77 @@
+{
+  "packId": "cn-mo-2026",
+  "route": "mainland-macau",
+  "version": "1.0.0",
+  "dataAsOf": "2026-12-01",
+  "authorityLevel": "A",
+  "sources": [
+    {
+      "name": "澳门市政署 PS-1092 活动物进口准照",
+      "url": "https://www.gov.mo/zh-hans/services/ps-1092/ps-1092a/"
+    },
+    {
+      "name": "海关总署公告 2019 年第 5 号",
+      "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/04/content_5448320.htm"
+    }
+  ],
+  "rules": [
+    {
+      "id": "mo-entry-cert-window",
+      "kind": "document",
+      "status": "pending",
+      "title": "澳门入境卫生证书按离境前 7 天内签发规划（待核）",
+      "value": { "days": 7 },
+      "authorityLevel": "B",
+      "note": "沿用项目路线规划口径；官方逐条时效尚待确认，请致电市政署 853-8598 6816"
+    },
+    {
+      "id": "mo-quarantine-free",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "2026-06-12 起内地猫狗赴澳免 30 天隔离",
+      "value": { "effectiveFrom": "2026-06-12", "quarantineDays": 0 },
+      "authorityLevel": "B"
+    },
+    {
+      "id": "mo-titer-window",
+      "kind": "timing",
+      "status": "confirmed",
+      "title": "抗体采血须在赴澳前 3 个月至 1 年",
+      "value": { "minDaysBefore": 90, "maxDaysBefore": 365 },
+      "authorityLevel": "B"
+    },
+    {
+      "id": "mo-port-window",
+      "kind": "port",
+      "status": "confirmed",
+      "title": "澳门陆路口岸活动物检疫仅周一至周五 15:00–19:00",
+      "value": { "weekdays": [1, 2, 3, 4, 5], "from": "15:00", "to": "19:00", "advanceWorkdays": 1 },
+      "note": "公众假期除外；须提前至少 1 个工作日预约，热线 853-8598 6816",
+      "authorityLevel": "A"
+    },
+    {
+      "id": "mo-permit",
+      "kind": "document",
+      "status": "pending",
+      "title": "澳门市政署活动物进口准照；短期访客适用性待核",
+      "value": { "validDays": 30 },
+      "authorityLevel": "C"
+    },
+    {
+      "id": "mo-six-months",
+      "kind": "limit",
+      "status": "pending",
+      "title": "个人携带宠物赴澳每 6 个月 1 次；是否适用短暂再入境待核",
+      "value": { "months": 6 },
+      "authorityLevel": "C"
+    },
+    {
+      "id": "mo-exit-cert",
+      "kind": "document",
+      "status": "pending",
+      "title": "澳门出境官方检疫证书名称与时效待核",
+      "value": {},
+      "authorityLevel": "C"
+    }
+  ]
+}

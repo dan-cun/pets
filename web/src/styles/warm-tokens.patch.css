@@ -1,0 +1,86 @@
+/**
+ * warm-tokens.patch.css —— 暖色表面增量补丁
+ *
+ * 【用法】追加在 web/src/styles/tokens.css 之后，不覆盖它。
+ *
+ * 为什么不覆盖：web/src/styles/tokens.css（152 行）已接入 index.css:1，
+ * 含完整冷色品牌层、night 主题、page-bg 渐变、reduced-motion 与 contrast 分支，
+ * 是本工程的事实权威。本文件只补它没有的东西。
+ *
+ * 色值来源：web/src/pet-cabinet/ui.tsx（第 10–16 行的导出常量），
+ * 即当前唯一在跑、观感已验证的暖色实现。此前 tokens.css 的 --bb-warm-*
+ * 用的是 #f9eedc / #d8ab61 / #78480f，与在跑实现不一致，会在同屏产生第二套暖色。
+ */
+
+:root {
+  /* ---------- 1. 宠物柜实测色板：全量登记，供组件脱离硬编码 ---------- */
+  --bb-cabinet-bg: #f7f0e3;
+  --bb-cabinet-card: #eee7d8;
+  --bb-cabinet-card-2: #ede6d8;
+  --bb-cabinet-ink: #3b342c;
+  --bb-cabinet-muted: #7e7466;
+  --bb-cabinet-muted-2: #6f6256;
+  --bb-cabinet-hint: #b7a99a;
+  --bb-cabinet-accent: #e8752b;
+  --bb-cabinet-green: #2fa84f;
+  --bb-cabinet-red: #d64545;
+  --bb-cabinet-sheet: #fbf7ee;
+  --bb-cabinet-border: #ded5c5;
+  --bb-cabinet-track: #d8d1c3;
+}
+
+:root {
+  /* ---------- 2. 把已有 --bb-warm-* 对齐到实测值 ---------- */
+  --bb-warm-bg: var(--bb-cabinet-bg);
+  --bb-warm-accent: var(--bb-cabinet-accent);
+  --bb-warm-text: var(--bb-cabinet-ink);
+  --bb-warm-line: rgba(59, 52, 44, 0.16);
+
+  /* ---------- 3. 补齐 tokens.css 未定义的令牌 ---------- */
+  --bb-dur-shake: 240ms;
+  --bb-stagger: 40ms;
+  --bb-tap-min: var(--bb-tap);
+  --bb-design-width: 375px;
+
+  /* 五态状态点：映射到唯一实现，blocked 复用 alert 不新增第六色（资源.md §5.2） */
+  --bb-state-idle: var(--bb-cabinet-hint);
+  --bb-state-checking: var(--bb-warning);
+  --bb-state-alert: var(--bb-warning);
+  --bb-state-pass: var(--bb-cabinet-green);
+  --bb-state-blocked: var(--bb-cabinet-red);
+
+  --bb-z-sticky: 100;
+  --bb-z-sheet: 200;
+  --bb-z-modal: 300;
+  --bb-z-toast: 400;
+}
+
+/* ---------- 4. 修正适老字号 ----------
+ * tokens.css 的 .senior-mode 只抬了 --bb-font-base（旧名），
+ * 而组件若用 --bb-text-base / --bb-text-sm（新名）则不会放大，适老失效。
+ * 这里把两套名字全部抬到 19px 基准，并去掉硬阴影（设计规划 §11）。
+ */
+.senior-mode {
+  --bb-text-xs: 14px;
+  --bb-text-sm: 16px;
+  --bb-text-base: 19px;
+  --bb-text-md: 21px;
+  --bb-text-lg: 24px;
+  --bb-cabinet-muted: #3d3d3d;
+  --bb-cabinet-muted-2: #1f1f1f;
+  --bb-shadow-card: none;
+  --bb-shadow-float: none;
+}
+
+/* 适老模式禁用倾斜与位移动效，只保留淡入 */
+.senior-mode [data-rotate] {
+  transform: none !important;
+}
+
+/* ---------- 5. 纪要 ----------
+ * 迁移顺序（避免一次性大改翻车）：
+ *   1) pet-cabinet/ui.tsx 的 7 个常量改为 var(--bb-cabinet-*)；
+ *   2) pages/** 里的内联 #hex 逐个替换；
+ *   3) 最后删掉 ui.tsx 的常量导出。
+ * 每步之后跑 pnpm --filter @baybridge/web build 与 375 宽截图比对，确认无观感跳变。
+ */
