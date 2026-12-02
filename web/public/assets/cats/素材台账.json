@@ -1,0 +1,231 @@
+{
+  "tool": "Python + Pillow 13.0.0",
+  "sourceType": "用户本地已保存素材；授权沿用用户记录",
+  "entries": [
+    {
+      "source": "逆向_anon/素材库/02_图像/image/s02/icon_cat_sir.webp",
+      "output": "web/public/assets/cats/black/portrait.webp",
+      "sourceBytes": 14682,
+      "outputBytes": 10368,
+      "sourceSha256": "f2d9d747387fdfcfc34e1219e81a3a8971d6845f04b33cb6f621a6fb63be54fd",
+      "outputSha256": "f5eb6509f114f2081bb5a073c6997fe417df381b145459f2842d5aaa24989092",
+      "transform": "保留原画布和透明边界，WebP quality=84"
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_sir/middle_cat_normal.json",
+      "output": "web/public/assets/cats/black/idle.json",
+      "sourceBytes": 290398,
+      "outputBytes": 290398,
+      "sourceSha256": "a86548abdd5585e2e5e8693e371371fda03f5874367b5a44b2fd8feb42bcf466",
+      "outputSha256": "a86548abdd5585e2e5e8693e371371fda03f5874367b5a44b2fd8feb42bcf466",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "idle",
+      "playMeaning": null,
+      "seconds": 3.0
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_sir/middle_cat_eat.json",
+      "output": "web/public/assets/cats/black/eat.json",
+      "sourceBytes": 155383,
+      "outputBytes": 155383,
+      "sourceSha256": "22154af819a27d3efeebadbae169b49c5d1e2d05dbd72ba0686b08e8f326b9a9",
+      "outputSha256": "22154af819a27d3efeebadbae169b49c5d1e2d05dbd72ba0686b08e8f326b9a9",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "eat",
+      "playMeaning": null,
+      "seconds": 1.8
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_sir/middle_focus_ing.json",
+      "output": "web/public/assets/cats/black/play.json",
+      "sourceBytes": 262685,
+      "outputBytes": 262685,
+      "sourceSha256": "7fdb038eb21aa6b5529f8ea887223c489f665b54921111b63a77902b528e2efb",
+      "outputSha256": "7fdb038eb21aa6b5529f8ea887223c489f665b54921111b63a77902b528e2efb",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "play",
+      "playMeaning": "陪它画画",
+      "seconds": 3.7333333333333334
+    },
+    {
+      "source": "逆向_anon/素材库/02_图像/image/s02/icon_cat_sh.webp",
+      "output": "web/public/assets/cats/calico/portrait.webp",
+      "sourceBytes": 19110,
+      "outputBytes": 13876,
+      "sourceSha256": "3cef862abe9790e7a6f92f1d528ef462e12d2cc36722b6366f8e282b352d551c",
+      "outputSha256": "11c1a48229186f5ee8805d477bf65cef44f37614d7a96b3c58e638af90880d01",
+      "transform": "保留原画布和透明边界，WebP quality=84"
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_sh/middle_cat_normal.json",
+      "output": "web/public/assets/cats/calico/idle.json",
+      "sourceBytes": 398783,
+      "outputBytes": 398783,
+      "sourceSha256": "6064081628e0129a20525fd1bfd6346605610496793ef7dcb9f8d2282f01d129",
+      "outputSha256": "6064081628e0129a20525fd1bfd6346605610496793ef7dcb9f8d2282f01d129",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "idle",
+      "playMeaning": null,
+      "seconds": 2.0
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_sh/middle_cat_eat.json",
+      "output": "web/public/assets/cats/calico/eat.json",
+      "sourceBytes": 209406,
+      "outputBytes": 209406,
+      "sourceSha256": "a38188ded68bf74e3c79398ba143909bd426593c527c91f3bafb1c3339b2a5d7",
+      "outputSha256": "a38188ded68bf74e3c79398ba143909bd426593c527c91f3bafb1c3339b2a5d7",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "eat",
+      "playMeaning": null,
+      "seconds": 1.5833333333333333
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_sh/small_focus_ing.json",
+      "output": "web/public/assets/cats/calico/play.json",
+      "sourceBytes": 822085,
+      "outputBytes": 822085,
+      "sourceSha256": "c5ae343e1a5e39883aaaae023e3ee11866f9971badfec28f3abd9452d99b0a3c",
+      "outputSha256": "c5ae343e1a5e39883aaaae023e3ee11866f9971badfec28f3abd9452d99b0a3c",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "play",
+      "playMeaning": "玩毛线球",
+      "seconds": 9.0
+    },
+    {
+      "source": "逆向_anon/素材库/02_图像/image/s02/icon_cat_nainiu.webp",
+      "output": "web/public/assets/cats/tuxedo/portrait.webp",
+      "sourceBytes": 21616,
+      "outputBytes": 8382,
+      "sourceSha256": "2faaab3c911d22ef70b7a6cdcb77a19536ffefc874148a5e43875942a7c0ee94",
+      "outputSha256": "3e4791e40e64a17d36144b097cc30f0c89f250a3a09037b65a0fc9fa14025027",
+      "transform": "保留原画布和透明边界，WebP quality=84"
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_nainiu/middle_cat_normal.json",
+      "output": "web/public/assets/cats/tuxedo/idle.json",
+      "sourceBytes": 194758,
+      "outputBytes": 194758,
+      "sourceSha256": "7f953fb5e94abaeea0a239bee6f46548556f5300fbd5a1be647207da4a1e375e",
+      "outputSha256": "7f953fb5e94abaeea0a239bee6f46548556f5300fbd5a1be647207da4a1e375e",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "idle",
+      "playMeaning": null,
+      "seconds": 2.8333333333333335
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_nainiu/middle_cat_eat.json",
+      "output": "web/public/assets/cats/tuxedo/eat.json",
+      "sourceBytes": 93488,
+      "outputBytes": 93488,
+      "sourceSha256": "bb33c2e5602aabe5bc48adb8c1c7f1c3c97dd6991f1b92c7571d354f7f2dbf27",
+      "outputSha256": "bb33c2e5602aabe5bc48adb8c1c7f1c3c97dd6991f1b92c7571d354f7f2dbf27",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "eat",
+      "playMeaning": null,
+      "seconds": 2.0
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_nainiu/small_focus_ing.json",
+      "output": "web/public/assets/cats/tuxedo/play.json",
+      "sourceBytes": 231275,
+      "outputBytes": 231275,
+      "sourceSha256": "1914825dcbb2f2459611b17d7879249b76e88fed245b80fcd91e4b574d98d2e9",
+      "outputSha256": "1914825dcbb2f2459611b17d7879249b76e88fed245b80fcd91e4b574d98d2e9",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "play",
+      "playMeaning": "踢小足球",
+      "seconds": 2.0
+    },
+    {
+      "source": "逆向_anon/素材库/02_图像/image/s02/icon_cat_mianyin.webp",
+      "output": "web/public/assets/cats/fluffy/portrait.webp",
+      "sourceBytes": 36862,
+      "outputBytes": 15228,
+      "sourceSha256": "ea21478eeb42f63e8f07367a28db953a485c67cf8476b099f00a50b973647bdb",
+      "outputSha256": "33fdec57f5437fd75a00e4b6b59afbdb14cf67b79c36bc51f1ec7753f2617dc2",
+      "transform": "保留原画布和透明边界，WebP quality=84"
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_mianyin/middle_cat_normal.json",
+      "output": "web/public/assets/cats/fluffy/idle.json",
+      "sourceBytes": 400528,
+      "outputBytes": 400528,
+      "sourceSha256": "23dfe77882243a21dc665d9710820e53d2c4d2df6e245d535a9e15dcdaebce0e",
+      "outputSha256": "23dfe77882243a21dc665d9710820e53d2c4d2df6e245d535a9e15dcdaebce0e",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "idle",
+      "playMeaning": null,
+      "seconds": 2.8333333333333335
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_mianyin/middle_cat_eat.json",
+      "output": "web/public/assets/cats/fluffy/eat.json",
+      "sourceBytes": 142828,
+      "outputBytes": 142828,
+      "sourceSha256": "f0c2b0ba0981fddba8ae30635f9c42d27c0cd9d37fc0ba823bb143b048d6e90d",
+      "outputSha256": "f0c2b0ba0981fddba8ae30635f9c42d27c0cd9d37fc0ba823bb143b048d6e90d",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "eat",
+      "playMeaning": null,
+      "seconds": 1.0
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_mianyin/small_focus_ing.json",
+      "output": "web/public/assets/cats/fluffy/play.json",
+      "sourceBytes": 393714,
+      "outputBytes": 393714,
+      "sourceSha256": "00babef6d973de70c2c8ff60383404fd880574ca1cc2494d42bb903a31d418b9",
+      "outputSha256": "00babef6d973de70c2c8ff60383404fd880574ca1cc2494d42bb903a31d418b9",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "play",
+      "playMeaning": "玩逗猫棒",
+      "seconds": 2.4
+    },
+    {
+      "source": "逆向_anon/素材库/02_图像/image/s02/icon_cat_xian.webp",
+      "output": "web/public/assets/cats/blue/portrait.webp",
+      "sourceBytes": 51528,
+      "outputBytes": 12298,
+      "sourceSha256": "7e854172eb3994df8c559133263a947eb7257ea753e07d944fef0927230907c9",
+      "outputSha256": "71fc5f95dd56c17014c9e49306a57f08ef11453b30137afef2fcf0dc6978bff5",
+      "transform": "保留原画布和透明边界，WebP quality=84"
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_bo/small_cat_normal.json",
+      "output": "web/public/assets/cats/blue/idle.json",
+      "sourceBytes": 826855,
+      "outputBytes": 826855,
+      "sourceSha256": "6797c8db97bd7d48b9e40cab4049a09fcb186bf1d44a00794e54b448e15b4439",
+      "outputSha256": "6797c8db97bd7d48b9e40cab4049a09fcb186bf1d44a00794e54b448e15b4439",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "idle",
+      "playMeaning": null,
+      "seconds": 5.0
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_bo/middle_cat_eat.json",
+      "output": "web/public/assets/cats/blue/eat.json",
+      "sourceBytes": 172760,
+      "outputBytes": 172760,
+      "sourceSha256": "6dcf88f4b6de03db25605e41f6d8ea2009243c5bccbdef15573b5dd0cd91a07f",
+      "outputSha256": "6dcf88f4b6de03db25605e41f6d8ea2009243c5bccbdef15573b5dd0cd91a07f",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "eat",
+      "playMeaning": null,
+      "seconds": 1.0
+    },
+    {
+      "source": "逆向_anon/素材库/05_形象/猫/s02/config/assets/cat_bo/small_focus_ing.json",
+      "output": "web/public/assets/cats/blue/play.json",
+      "sourceBytes": 861237,
+      "outputBytes": 861237,
+      "sourceSha256": "314fec1d64f13180b9a3cd983d8ca312a444ab1b99fe7eb2bee7713e4c695ee2",
+      "outputSha256": "314fec1d64f13180b9a3cd983d8ca312a444ab1b99fe7eb2bee7713e4c695ee2",
+      "transform": "原样复制 Lottie JSON，保留内嵌图像",
+      "action": "play",
+      "playMeaning": "玩小鱼玩具",
+      "seconds": 10.0
+    }
+  ]
+}

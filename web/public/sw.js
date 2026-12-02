@@ -1,5 +1,5 @@
 /* BayBridge offline shell: network-first navigation, cache-first hashed assets. */
-const CACHE = 'bb-shell-v4';
+const CACHE = 'bb-shell-v5';
 const SHELL_URL = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {
@@ -19,6 +19,9 @@ self.addEventListener('install', (event) => {
         // 两个房间与角色一起保留，首次在线安装后即可断网切换。
         await cache.addAll(['room-warm.webp', 'room-spring.webp', 'cat-black.webp', 'cat-calico.webp']
           .map((name) => new URL(`assets/rooms/${name}`, SHELL_URL).href));
+        // 小体积外观图预缓存，Lottie 播放器与动作首次访问后缓存。
+        await cache.addAll(['black', 'calico', 'tuxedo', 'fluffy', 'blue']
+          .map((skin) => new URL(`assets/cats/${skin}/portrait.webp`, SHELL_URL).href));
       })
       // 核心资源未全部缓存时安装失败，保留旧 worker，避免弱网更新丢失离线能力。
       .then(() => self.skipWaiting())

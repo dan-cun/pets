@@ -1,0 +1,203 @@
+/* 长场景首页：原房间图等比放大并裁切两侧，功能独立叠加在纵向画布上。 */
+.scene-home .j-header {
+  max-width: 620px;
+  padding: 12px 16px;
+}
+.scene-home .j-logo { width: 36px; height: 36px; border-radius: 12px; }
+.scene-home .j-brand { font-size: 13px; }
+.scene-home .j-brand small { font-size: 7px; }
+.scene-home .j-settings { gap: 3px; }
+.j-main.j-page-home { width: min(100%, 600px); padding: 0 0 24px; }
+.j-page-home > .j-breadcrumb,
+.j-page-home > .j-page-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.j-page-home > .j-notice { margin: 8px 12px; }
+.j-page-home .j-home-bottom { padding: 0 16px; font-size: 11px; }
+.real-room-section { position: relative; }
+.real-room-toolbar {
+  position: absolute;
+  top: 108px;
+  left: 14px;
+  right: 14px;
+  z-index: 5;
+  margin: 0;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.real-room-toolbar > span { display: none; }
+.real-room-switch {
+  background: #fff9e8ec;
+  border: 1px solid #a18057;
+  border-radius: 24px;
+  padding: 2px;
+  box-shadow: 0 2px 0 #7e5f3420;
+}
+.real-room-switch button { font-size: 11px; padding: 6px 10px; min-height: 44px; color: #765839; border-radius: 20px; }
+.real-room-switch button[aria-pressed="true"] { background: #f3d9a8; color: #533c26; }
+.real-room {
+  width: 100%;
+  max-width: none;
+  height: max(145dvh, 1200px);
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #f6e6be;
+  overflow: hidden;
+  position: relative;
+}
+.real-room-panorama { position: absolute; inset: 0; overflow: hidden; background-color: #ffe9aa; }
+.real-room-world { position: relative; width: 100%; height: 100%; }
+.real-room-bg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; max-width: none; user-select: none; pointer-events: none; }
+.real-room-fallback { inset: 0; }
+.real-room-route {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  right: 14px;
+  width: calc(100% - 28px);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1.5px solid #9c784c;
+  background: #fff6dfed;
+  color: #584027;
+  border-radius: 24px;
+  box-shadow: 0 3px 0 #7e5f3428;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+.real-room-route-hint { margin-left: auto; font-size: 10px; font-weight: 500; color: #7c6246; }
+.real-room-status {
+  position: absolute;
+  top: 70px;
+  left: 17px;
+  right: 17px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #483d26;
+  text-shadow: 0 1px 2px #fff5d8;
+}
+.real-room-status-mark { flex-shrink: 0; width: 6px; height: 6px; background: #537447; border-radius: 50%; margin-top: 5px; }
+.real-room .real-room-hotspot,
+.real-room .cat-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 55px;
+  min-width: 55px;
+  min-height: 62px;
+  padding: 9px 3px 7px;
+  background: #fff7e4f2;
+  color: #604628;
+  border: 1.5px solid #a27d50;
+  border-radius: 50% 50% 18px 18px;
+  box-shadow: 0 3px 0 #916d3c45, inset 0 0 0 2px #fffdf5;
+  font-size: 11px !important;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 120ms, background 120ms;
+}
+.real-room .real-room-hotspot:hover,
+.real-room .cat-actions button:hover { transform: translateY(-2px); background: #fffdf3; }
+.real-room .real-room-hotspot svg { width: 22px; height: 22px; }
+.real-room .real-room-hotspot.archive { top: 28%; left: 15px; }
+.real-room .real-room-hotspot.travel { top: 41%; right: 15px; }
+.real-room .real-room-hotspot.customs { top: 58%; bottom: auto; right: 15px; }
+.real-room .real-room-pet,
+.real-room .real-room-pet.has-cat-animation {
+  width: 46%;
+  min-width: 150px;
+  height: auto;
+  aspect-ratio: 1;
+  bottom: 37%;
+  left: 50%;
+}
+.real-room .real-room-bubble {
+  top: auto;
+  bottom: 51%;
+  width: max-content;
+  max-width: 220px;
+  font-size: 12px;
+  padding: 10px 16px;
+  background: #fff9eaf0;
+  border-radius: 17px;
+}
+.real-room-bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #fff9ea;
+  border-right: 1.5px solid #9f805b;
+  border-bottom: 1.5px solid #9f805b;
+  transform: rotate(45deg);
+}
+.real-room-pet-actions { position: absolute; inset: 0; pointer-events: none; }
+.real-room .cat-companion { margin: 0; max-width: none; }
+.real-room .cat-actions { display: contents; }
+.real-room .cat-actions button { position: absolute; pointer-events: auto; z-index: 4; }
+.real-room .cat-actions button:first-child { top: 28%; right: 15px; white-space: normal; }
+.real-room .cat-actions button:nth-child(2) { bottom: 18%; left: 15px; }
+.real-room .cat-actions button:nth-child(3) { bottom: 18%; right: 85px; background: #ffe7bd; }
+.real-room .cat-actions button:nth-child(4) { bottom: 18%; right: 15px; }
+.real-room .cat-actions button[aria-pressed="true"],
+.real-room .cat-actions button[aria-expanded="true"] { border-color: #946334; background: #f5d9a7; }
+.real-room .cat-skins {
+  position: absolute;
+  z-index: 6;
+  top: 36%;
+  left: 16px;
+  right: 84px;
+  padding: 8px;
+  gap: 4px;
+  margin: 0;
+  border: 1.5px solid #a27d50;
+  border-radius: 18px;
+  background: #fff9ebfa;
+  box-shadow: 0 5px 15px #503b2924;
+  pointer-events: auto;
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+}
+.real-room .cat-skins button { background: #fffdf7; color: #604628; border-color: #d5bd99; }
+.real-room .cat-skins span { font-size: 11px; }
+.real-room .cat-skins img { max-width: 62px; }
+.real-room .cat-feedback,
+.real-room .cat-demo-note,
+.real-room .cat-companion > .journey-caption {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  color: #604c30;
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+  margin: 0 !important;
+}
+.real-room .cat-feedback { bottom: 9%; }
+.real-room .cat-demo-note { bottom: 5%; font-size: 10px; }
+.real-room .cat-companion > .journey-caption { bottom: 21%; }
+.real-room-scroll-hint { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: 10px; color: #735d3a; pointer-events: none; }
+.real-room-section > .journey-caption { position: relative; padding: 8px 14px; }
+.journey-theme.senior-mode .real-room { height: max(145dvh, 1400px); }
+.journey-theme.senior-mode .real-room .real-room-hotspot,
+.journey-theme.senior-mode .real-room .cat-actions button { width: 66px; min-width: 66px; min-height: 72px; font-size: 16px !important; }
+.journey-theme.senior-mode .real-room-status { font-size: 14px; }
+.journey-theme.senior-mode .real-room-route { font-size: 15px !important; }
+.journey-theme.senior-mode .real-room-toolbar { top: 130px; }
+.journey-theme[data-theme="night"] .real-room-bg { filter: brightness(.82) saturate(.85); }

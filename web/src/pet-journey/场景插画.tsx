@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 export type JourneyIconName =
   | "home"
   | "pet"
+  | "food"
   | "travel"
   | "customs"
   | "back"
@@ -32,6 +33,12 @@ const iconPaths: Record<JourneyIconName, ReactNode> = {
       <ellipse cx="3.5" cy="12" rx="1.5" ry="2" />
       <ellipse cx="20.5" cy="12" rx="1.5" ry="2" />
       <path d="M6 19c-2-3 1-7 6-7s8 4 6 7c-1 2-4 0-6 0s-5 2-6 0Z" />
+    </>
+  ),
+  food: (
+    <>
+      <path d="M4 10h16l-2 8H6l-2-8Z" />
+      <path d="M3 10h18M8 7h.01M12 6h.01M16 7h.01M8 21h8" />
     </>
   ),
   travel: (

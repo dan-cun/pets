@@ -29,6 +29,7 @@ import {
 import macauExample from "./offline/mainland-macau.json";
 import hkExample from "./offline/mainland-hk.json";
 import "./小屋样式.css";
+import "./长场景样式.css";
 const Cabinet = lazy(() =>
   import("../pet-cabinet/PetCabinet").then((m) => ({ default: m.PetCabinet })),
 );
@@ -502,7 +503,7 @@ export function PetJourney() {
     <TCContext.Provider
       value={{ enabled: tc, toggle: () => void toggleTC(), t }}
     >
-      <div className="journey-app">
+      <div className={`journey-app${page === "home" ? " scene-home" : ""}`}>
         <header className="j-header">
           <button
             className="j-brand"
@@ -772,12 +773,8 @@ export function PetJourney() {
               )}
               {page === "home" && (
                 <>
-                  <button className="j-route-pill" onClick={() => go("route")}>
-                    <span className="j-dot" />
-                    {t(routeTitle(input.route))}
-                    <span>{t("换一条路线")} ↗</span>
-                  </button>
                   <RealRoom
+                    route={routeTitle(input.route)}
                     species={species}
                     mood={mood}
                     happy={petHappy}
@@ -785,6 +782,7 @@ export function PetJourney() {
                     onCabinet={() => setSheet("cabinet")}
                     onTravel={() => go("travel")}
                     onCustoms={() => go("customs")}
+                    onRoute={() => go("route")}
                     bubble={t(
                       busy
                         ? "让我帮你检查一下行李…"

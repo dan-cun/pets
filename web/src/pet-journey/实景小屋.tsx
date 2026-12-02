@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTC } from "../lib/tc";
 import { JourneyIcon, PetFigure } from "./场景插画";
+import { useCatCompanion } from "./猫咪互动";
 
 type RoomId = "warm" | "spring";
 const asset = (file: string) =>
@@ -18,6 +19,7 @@ function readRoom(): RoomId {
 }
 
 export function RealRoom({
+  route,
   species,
   mood,
   bubble,
@@ -26,7 +28,9 @@ export function RealRoom({
   onCabinet,
   onTravel,
   onCustoms,
+  onRoute,
 }: {
+  route: string;
   species: "cat" | "dog";
   mood: "idle" | "checking" | "pass" | "alert";
   bubble: ReactNode;
@@ -35,16 +39,16 @@ export function RealRoom({
   onCabinet: () => void;
   onTravel: () => void;
   onCustoms: () => void;
+  onRoute: () => void;
 }) {
   const { t } = useTC();
   const [room, setRoom] = useState<RoomId>(readRoom);
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const [saveError, setSaveError] = useState(false);
+  const companion = useCatCompanion(species === "cat");
   const background = asset(
     room === "warm" ? "room-warm.webp" : "room-spring.webp",
   );
-  // 换房间保持同一旅伴；三花猫作为后续独立外观选择候选，不随背景偷换。
-  const cat = asset("cat-black.webp");
   function choose(next: RoomId) {
     setRoom(next);
     setFailed({});
@@ -84,6 +88,8 @@ export function RealRoom({
         </p>
       )}
       <div className={`real-room ${room}`} data-scene={room} data-mood={mood}>
+        <div className="real-room-panorama">
+        <div className="real-room-world">
         {!failed[background] ? (
           <img
             className="real-room-bg"
@@ -106,51 +112,46 @@ export function RealRoom({
             {t("场景图片暂不可用，功能按钮仍可使用。")}
           </div>
         )}
-        <div className="real-room-bubble" aria-live="polite">
-          {bubble}
+        </div>
         </div>
         <button
-          className="real-room-pet"
+          className={`real-room-pet${species === "cat" ? " has-cat-animation" : ""}`}
           aria-label={t("摸摸宠物")}
           onClick={onPet}
         >
-          {species === "cat" && !failed[cat] ? (
-            <img
-              src={cat}
-              alt={t("戴蓝围巾的黑猫")}
-              onError={() =>
-                setFailed((current) => ({ ...current, [cat]: true }))
-              }
-              draggable={false}
-            />
-          ) : (
+          {species === "cat" ? companion.actor : (
             <PetFigure species={species} mood={mood} />
           )}
         </button>
+        <div className="real-room-bubble" aria-live="polite">
+          {happy ? t("收到你的摸摸啦！") : species === "cat" ? companion.label : t("点一下，和它打个招呼")}
+        </div>
+        <button className="real-room-route" onClick={onRoute}>
+          <JourneyIcon name="travel" size={18} />
+          <span>{route}</span>
+          <span className="real-room-route-hint">{t("路线")}</span>
+        </button>
+        <div className="real-room-status" aria-live="polite">
+          <span className="real-room-status-mark" />
+          {bubble}
+        </div>
         <nav className="real-room-hotspots" aria-label={t("小屋功能")}>
-          <button className="real-room-hotspot archive" onClick={onCabinet}>
-            <JourneyIcon name="pet" size={22} />
-            <strong>{t("它的档案")}</strong>
-            <span className="sr-only">{t("日常照护，有迹可循")}</span>
+          <button className="real-room-hotspot archive" onClick={onCabinet} title={t("打开宠物档案")}>
+            <JourneyIcon name="pet" size={21} />
+            <span>{t("档案")}</span>
           </button>
-          <button className="real-room-hotspot travel" onClick={onTravel}>
-            <JourneyIcon name="travel" size={22} />
-            <strong>{t("准备旅行")}</strong>
-            <span className="sr-only">{t("看看这趟能不能走")}</span>
+          <button className="real-room-hotspot travel" onClick={onTravel} title={t("准备宠物旅行")}>
+            <JourneyIcon name="travel" size={21} />
+            <span>{t("旅行")}</span>
           </button>
-          <button className="real-room-hotspot customs" onClick={onCustoms}>
-            <JourneyIcon name="customs" size={22} />
-            <strong>{t("出发检查")}</strong>
-            <span className="sr-only">{t("把材料一件件装好")}</span>
+          <button className="real-room-hotspot customs" onClick={onCustoms} title={t("检查出发材料")}>
+            <JourneyIcon name="customs" size={21} />
+            <span>{t("检查")}</span>
           </button>
         </nav>
-        <span className="real-room-pet-label">
-          {t(happy ? "收到你的摸摸啦！" : "点一下，和它打个招呼")}
-        </span>
+      <div className="real-room-pet-actions" aria-label={t("宠物互动")}>{companion.controls}</div>
+      <span className="real-room-scroll-hint">{t("小屋里的准备，都会陪你去下一站。")}</span>
       </div>
-      <p className="real-room-caption">
-        {t("场景随心换，旅行档案和准备进度都会保留。")}
-      </p>
     </section>
   );
 }
