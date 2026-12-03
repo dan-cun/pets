@@ -152,7 +152,7 @@ export async function runGuideCheck(
   );
 
   return {
-    summary: { total: guarded.claims.length, ...counts, score: Math.round(score) },
+    summary: { total: guarded.claims.length, ...counts, score: guarded.claims.length === 0 || counts.pending === guarded.claims.length ? null : Math.round(score) },
     claims: guarded.claims.map(toResult),
     meta: {
       asOf: getRoutePack(req.route).dataAsOf,

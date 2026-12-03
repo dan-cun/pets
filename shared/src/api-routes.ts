@@ -6,6 +6,8 @@ export const API_ROUTES = {
   COMPARE_INTEL: '/api/compare-intel',
   ACTION_CARD: '/api/action-card',
   GUIDE_CHECK: '/api/guide/check',
+  PET_READINESS: '/api/pet/readiness',
+  PET_READINESS_CHAT: '/api/pet/readiness/chat',
   CHAT_STREAM: '/api/chat/stream',
   AUTH_ME: '/api/auth/me',
   AUTH_ZHIHU_LOGIN: '/api/auth/zhihu/login',

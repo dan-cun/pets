@@ -49,7 +49,7 @@ const DualIntel = lazy(() =>
   })),
 );
 const GuideCheck = lazy(() =>
-  import("./攻略体检").then((m) => ({ default: m.GuideCheck })),
+  import("./出行准备度").then((m) => ({ default: m.TravelReadiness })),
 );
 const Charts = lazy(() =>
   import("../components/shared/ResultCharts").then((m) => ({
@@ -817,6 +817,9 @@ export function PetJourney() {
                 page === "landing") && (
                 <>
                   {renderData()}
+                  {page === 'travel' && <button className="j-button primary" onClick={() => setSheet('guide')}>
+                    <JourneyIcon name="chat" size={18} />{t('评估出行准备度')}
+                  </button>}
                   {extra && (
                     <>
                       <div className={`j-verdict ${tone}`} aria-live="polite">
@@ -1138,13 +1141,6 @@ export function PetJourney() {
                             >
                               <JourneyIcon name="chat" size={18} />
                               {t("问问助手")}
-                            </button>
-                            <button
-                              className="j-button"
-                              onClick={() => setSheet("guide")}
-                            >
-                              <JourneyIcon name="book" size={18} />
-                              {t("体检一篇攻略")}
                             </button>
                           </div>
                           {!canAct && (

@@ -377,7 +377,7 @@ export const GuideCheckResponseSchema = z.object({
     overgeneralized: z.number().int().min(0),
     pending: z.number().int().min(0),
     consistent: z.number().int().min(0),
-    score: z.number().min(0).max(100),
+    score: z.number().min(0).max(100).nullable(),
   }),
   claims: z.array(GuideClaimResultSchema).max(12),
   meta: z.object({

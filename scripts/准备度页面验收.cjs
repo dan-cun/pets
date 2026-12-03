@@ -1,0 +1,74 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const output = '验收记录/准备度-20261203';
+  fs.mkdirSync(output, { recursive: true });
+  try {
+    await page.goto(process.env.PREVIEW_URL || 'http://127.0.0.1:5173/');
+    await page.getByRole('button', { name: '推门进入', exact: true }).click();
+    await page.getByRole('button', { name: '猫咪 好奇心也一起打包' }).click();
+    await page.getByRole('button', { name: '收好路线，进入小屋' }).click();
+    await page.getByRole('button', { name: '旅行', exact: true }).click();
+    await page.getByRole('button', { name: '评估出行准备度', exact: true }).click();
+    await page.getByRole('heading', { name: '出行准备度评估', exact: true }).waitFor();
+    await page.getByRole('button', { name: '评估本次准备度', exact: true }).click();
+    await page.getByText('未评估，请填写问卷').waitFor();
+    const form = page.locator('fieldset');
+    const selects = form.locator('section select');
+    for (let i = 0; i < await selects.count(); i++) await selects.nth(i).selectOption('no');
+    await page.getByRole('button', { name: '评估本次准备度', exact: true }).click();
+    await page.getByText('填写率 100%', { exact: false }).waitFor();
+    assert.match(await page.locator('section[aria-live="polite"]').innerText(), /0\/100/);
+    for (let i = 0; i < await selects.count(); i++) await selects.nth(i).selectOption('unknown');
+    await page.getByRole('button', { name: '评估本次准备度', exact: true }).click();
+    await page.getByText('资料不足，暂不评分').waitFor();
+    // 展开所有动态字段，并核实路线/物种切换不会带入旧答案。
+    await page.getByLabel('路线', { exact: true }).selectOption('hk-mainland');
+    assert.equal(await form.locator('section select').first().inputValue(), '');
+    await page.getByLabel('计划出发日', { exact: true }).fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+    const yesSelects = form.locator('section > label > select');
+    for (let i = 0; i < await yesSelects.count(); i++) await yesSelects.nth(i).selectOption('yes');
+    await page.getByLabel('芯片号', { exact: true }).fill('156100000000001');
+    await page.getByLabel('芯片植入日', { exact: true }).fill('2025-01-01');
+    await page.getByLabel('芯片制式', { exact: true }).selectOption('iso11784_11785');
+    await page.getByLabel('目前能否读取芯片', { exact: true }).selectOption('true');
+    await page.getByLabel('首次狂犬接种日', { exact: true }).fill('2025-02-01');
+    await page.getByLabel('最近狂犬接种日', { exact: true }).fill('2026-10-01');
+    await page.getByLabel('全面免疫记录日期', { exact: true }).fill('2026-10-01');
+    await page.getByLabel('年龄（日龄）', { exact: true }).fill('700');
+    await page.getByLabel('怀孕周数（未怀孕填0）', { exact: true }).fill('0');
+    await page.getByLabel('证书签发日', { exact: true }).fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+    await page.getByRole('button', { name: '评估本次准备度', exact: true }).click();
+    await page.getByText('当前填写范围内未发现阻断', { exact: true }).waitFor();
+    assert.match(await page.locator('section[aria-live="polite"]').innerText(), /100\/100/);
+    await page.getByLabel('宠物数量', { exact: true }).fill('2');
+    await page.getByLabel('同行人数', { exact: true }).fill('2');
+    await form.locator('section > label > select').first().selectOption('yes');
+    await page.getByRole('button', { name: '评估本次准备度', exact: true }).click();
+    await page.getByText('资料不足，暂不评分').waitFor();
+    await page.getByLabel('宠物', { exact: true }).selectOption('dog');
+    await page.getByLabel('年龄、怀孕情况及品种已核对？', { exact: true }).selectOption('yes');
+    await page.getByLabel('犬品种', { exact: true }).fill('比特犬');
+    await page.getByLabel('宠物', { exact: true }).selectOption('cat');
+    assert.equal(await page.getByLabel('犬品种', { exact: true }).count(), 0);
+    assert.equal(await form.locator('section > label > select').first().inputValue(), '');
+    const widths = [];
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await form.evaluate((element) => element.scrollWidth > element.clientWidth + 2);
+      widths.push({ width, overflow });
+      assert.equal(overflow, false);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: `${output}/问卷手机.png` });
+    assert.equal(errors.length, 0);
+    const report = { passed: true, at: new Date().toISOString(), widths, errors, source: '真实浏览器与本地实际后端，无请求拦截；问卷无模型判断', modelCalls: 0 };
+    fs.writeFileSync(`${output}/页面验收.json`, JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report));
+  } finally { await browser.close(); }
+})().catch((error) => { console.error(error); process.exit(1); });

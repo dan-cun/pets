@@ -110,7 +110,7 @@ export function GuideCheck({
       {result && (
         <div className="journey-stack" aria-live="polite">
           <div className="j-notice">
-            {t("核对得分")} {result.summary.score}/100 · {result.summary.total}{" "}
+            {result.summary.score === null ? t('未评分：没有足够的核验依据') : `${t('核对得分')} ${result.summary.score}/100`} · {result.summary.total}{" "}
             {t("条表述")}
             <br />
             {t("依据日期")} {result.meta.asOf}

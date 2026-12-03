@@ -44,7 +44,7 @@ export async function completeStructuredJson<T>(
   tier: LlmTier,
   schema: ZodType<T>,
   messages: LlmMessage[],
-  options: { signal?: AbortSignal } = {}
+  options: { signal?: AbortSignal; maxTokens?: number } = {}
 ): Promise<{ data: T; model: string } | null> {
   const ep = getEndpoint(tier);
   if (!ep) return null;
@@ -60,6 +60,7 @@ export async function completeStructuredJson<T>(
       messages,
       temperature: tier === 'fast' ? 0.2 : 0.4,
       response_format: { type: 'json_object' },
+      ...(options.maxTokens ? { max_tokens: Math.min(4096, Math.max(1, Math.floor(options.maxTokens))) } : {}),
     }),
     signal: options.signal
       ? AbortSignal.any([options.signal, AbortSignal.timeout(appConfig.LLM_TIMEOUT_MS)])
@@ -70,8 +71,9 @@ export async function completeStructuredJson<T>(
     throw new Error(`LLM ${ep.model} HTTP ${res.status}`);
   }
   const json = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
   };
+  if (json.choices?.[0]?.finish_reason && json.choices[0].finish_reason !== 'stop') throw new Error(`LLM ${ep.model} interrupted: ${json.choices[0].finish_reason}`);
   const content = json.choices?.[0]?.message?.content;
   if (!content) {
     throw new Error(`LLM ${ep.model} returned empty content`);
