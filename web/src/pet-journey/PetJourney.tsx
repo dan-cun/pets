@@ -26,6 +26,7 @@ import { DepartureCheck, CrossingMode, PendingMailbox } from "./过关与纪念"
 import { JourneyIcon } from "./场景插画";
 import { CompanionPortrait, JourneyKeepsakes, TravelSticker } from "./旅行手作";
 import { PawPageTransition } from "./猫爪转场";
+import { closeTopTravelDialog } from "./旅行相册";
 import {
   ROUTES,
   loadSave,
@@ -221,6 +222,7 @@ export function PetJourney() {
     window.scrollTo({ top: 0 });
   }
   function back() {
+    if (closeTopTravelDialog()) return true;
     if (selectedMaterialId) { setSelectedMaterialId(null); return true; }
     if (sheet === "cabinet" && cabinetBack.current()) return true;
     if (sheet) {
@@ -886,7 +888,7 @@ export function PetJourney() {
                   <section className="prep-paper-card"><span className="prep-kicker">{t("把问题，一件一件弄清楚")}</span><h2>{t("这趟旅行的准备助手")}</h2>
                     <div className="scrapbook-assistant-letter"><TravelSticker kind="letter" /><p>{t("写下你的疑问，让准备多一点底气。")}</p><span aria-hidden="true">♡</span></div>
                     <p>{t("可带着当前路线、档案与测算结果继续提问，也可以核对网上看到的攻略。")}</p>
-                    <div className="prep-button-row"><button className="j-button primary" disabled={!canAct} onClick={() => setSheet("chat")}><JourneyIcon name="chat" size={18} />{t("带着档案问助手")}</button><button className="j-button" onClick={() => setSheet("guide")}>{t("体检一篇攻略")}</button></div>
+                    <div className="prep-button-row"><button className="j-button primary" disabled={!canAct} onClick={() => setSheet("chat")}><JourneyIcon name="chat" size={18} />{t("带着档案问助手")}</button><button className="j-button" onClick={() => setSheet("guide")}>{t("聊聊出行准备")}</button></div>
                     {!canAct && <p className="j-notice amber">{t("AI 追问需要当前档案的在线测算结果。离线时仍可查看清单、依据和已保存的个人记录。")}</p>}
                   </section>
                   <section className="prep-paper-card"><h2>{t("把重要信息带在身边")}</h2><div className="prep-button-row">

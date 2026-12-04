@@ -51,9 +51,12 @@ function assertCalc(mod, res) {
 }
 
 const results = {};
+let hasFastLlm = false;
+const modelStages = [];
 
 try {
   const health = await call('GET', '/api/health');
+  hasFastLlm = health.json.flags?.hasFastLlm === true;
   log(health.status === 200 && health.json.ok === true, 'GET /api/health', JSON.stringify(health.json.modules ?? health.json));
 
   const modulesRes = await call('GET', '/api/modules');
@@ -102,10 +105,12 @@ try {
     guide.status === 200 &&
       Array.isArray(guide.json.claims) &&
       guide.json.claims.length >= 2 &&
-      guide.json.claims.some((c) => c.verdict === 'contradicted'),
+      guide.json.claims.some((c) => c.verdict === 'contradicted') &&
+      hasFastLlm && guide.json.meta?.modelCalls > 0 && !guide.json.meta?.degraded && !String(guide.json.meta?.generatedBy).startsWith('regex'),
     'POST /api/guide/check [pet]',
     `claims=${guide.json?.claims?.length} generatedBy=${guide.json?.meta?.generatedBy}`
   );
+  modelStages.push({ stage: 'guide', model: guide.json.meta?.generatedBy, calls: guide.json.meta?.modelCalls ?? 0, degraded: guide.json.meta?.degraded, configured: hasFastLlm });
 
   const login = await call('POST', '/api/auth/mock-login', { fullname: '烟雾测试用户' });
   log(login.status === 200 && login.json.user?.provider === 'mock', 'POST /api/auth/mock-login', login.json.user?.id);
@@ -153,7 +158,9 @@ try {
     }),
   });
   const chatText = await chatRes.text();
-  log(chatRes.status === 200 && chatText.includes('event: done'), 'POST /api/chat/stream (SSE)');
+  const chatModels = [...new Set([...chatText.matchAll(/"model":"([^"]+)"/g)].map(match => match[1]))];
+  log(chatRes.status === 200 && chatText.includes('event: done') && !chatText.includes('event: error') && hasFastLlm && chatModels.length > 0 && !chatModels.some(model => model.includes('fallback')), 'POST /api/chat/stream (SSE)', chatModels.join(', ') || '模型未配置或未返回真实流');
+  modelStages.push({ stage: 'chat', models: chatModels, calls: hasFastLlm ? 1 : 0, configured: hasFastLlm });
 
   const logout = await call('POST', '/api/auth/logout');
   log(logout.status === 200 && logout.json.ok === true, 'POST /api/auth/logout');
@@ -162,4 +169,5 @@ try {
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
+console.log(JSON.stringify({ source: '实际HTTP、项目真实模型；演示登录仅用于临时内存库', modelStages, limitations: ['情报或行动卡fallback仅验证响应契约，不表示缺配置的知乎/深度模型联网通过', '官方来源可达不等于政策事实已重新核准'] }));
 process.exit(failed === 0 ? 0 : 1);

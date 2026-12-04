@@ -4,7 +4,7 @@
  * 用法：pnpm run verify
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import net from 'node:net';
 
@@ -54,9 +54,9 @@ step('主仓未混入参考仓库 借鉴/', !existsSync(referenceRepo));
 // ---------- 2. 密钥扫描 ----------
 section('2/4 密钥与敏感信息扫描');
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'data', '.git', 'coverage', '.turbo']);
-const SKIP_FILE = /^\.env(\.local|\.development|\.production|\.test)?$/;
-const BINARY_EXT = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|db|db-wal|db-shm|pdf|zip|gz)$/i;
+const isEnv = (file) => /(^|\/)\.env(?:\.|$)/.test(file);
+const isTemplate = (file) => /(^|\/)\.env(?:\.[^/]*)?\.example$/.test(file);
+const BINARY_EXT = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|eot|db|db-wal|db-shm|pdf|zip|gz|jar|mp3|wav|mp4)$/i;
 
 const SECRET_RULES = [
   {
@@ -69,36 +69,25 @@ const SECRET_RULES = [
 
 const findings = [];
 
-function scanDir(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(entry.name)) continue;
-      scanDir(join(dir, entry.name));
-      continue;
-    }
-    if (!entry.isFile()) continue;
-    if (SKIP_FILE.test(entry.name)) continue;
-    if (BINARY_EXT.test(entry.name)) continue;
-    const full = join(dir, entry.name);
-    if (statSync(full).size > 512 * 1024) continue;
-    let text;
-    try {
-      text = readFileSync(full, 'utf8');
-    } catch {
-      continue;
-    }
+// 扫描实际发布的源码及未忽略新文件，避免把SDK、凭证和本机验收目录当源码。
+const sourceFiles = spawnSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { cwd: ROOT, encoding: 'utf8' });
+step('Git源码清单可读取', sourceFiles.status === 0);
+for (const file of new Set((sourceFiles.stdout || '').split('\0').filter(Boolean))) {
+    if ((isEnv(file) && !isTemplate(file)) || BINARY_EXT.test(file)) continue;
+    const full = join(ROOT, file);
+    if (!existsSync(full)) continue;
+    const buffer = readFileSync(full);
+    if (buffer.includes(0)) continue;
+    const text = buffer.toString('utf8');
     const lines = text.split('\n');
     for (let i = 0; i < lines.length; i += 1) {
       for (const rule of SECRET_RULES) {
         if (rule.re.test(lines[i])) {
-          findings.push(`${full.slice(ROOT.length + 1)}:${i + 1} ${rule.name}`);
+          findings.push(`${file}:${i + 1} ${rule.name}`);
         }
       }
     }
-  }
 }
-
-scanDir(ROOT);
 step('源码/文档无明文密钥', findings.length === 0, findings.slice(0, 5).join(' | '));
 
 const gitCheck = spawnSync('git rev-parse --is-inside-work-tree', {
@@ -107,11 +96,11 @@ const gitCheck = spawnSync('git rev-parse --is-inside-work-tree', {
   shell: true,
 });
 if (gitCheck.status === 0 && gitCheck.stdout.trim() === 'true') {
-  const tracked = spawnSync('git ls-files', { cwd: ROOT, encoding: 'utf8', shell: true });
+  const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' });
   const leaked = (tracked.stdout || '')
-    .split('\n')
-    .filter((f) => /(^|\/)\.env(\.|$)/.test(f) && !f.endsWith('.env.example'));
-  step('Git 未跟踪 .env', leaked.length === 0, leaked.join(', '));
+    .split('\0')
+    .filter((f) => isEnv(f) && !isTemplate(f));
+  step('Git 未跟踪 .env', tracked.status === 0 && leaked.length === 0, leaked.join(', '));
 } else {
   step('Git 未跟踪 .env', true, '当前目录非 Git 仓库，跳过');
 }
@@ -187,9 +176,7 @@ if (!hardFailed) {
       APP_ORIGIN: baseUrl,
       SQLITE_PATH: ':memory:',
       ENABLE_DEV_MOCK_OAUTH: 'true',
-      // 验收必须离线：显式清空模型 Key，避免 CI 依赖外部 LLM
-      FAST_LLM_API_KEY: '',
-      DEEP_LLM_API_KEY: '',
+      // 保留真实模型配置；缺配置应明确阻塞模型验收，不能清Key后冒充通过。
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

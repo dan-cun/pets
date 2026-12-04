@@ -6,6 +6,14 @@ import { downloadLocalFile } from "./准备模型";
 
 export interface TravelMoment { id: string; place: string; caption: string; createdAt: string; photo: Blob }
 const ALBUM_EVENT = "pet-travel-album-change";
+const dialogBackStack: Array<{ key: symbol; close: () => void }> = [];
+/** 与Web关闭动作共用，Android返回键优先关闭最顶层模态。 */
+export function closeTopTravelDialog(): boolean {
+  const top = dialogBackStack.at(-1);
+  if (!top) return false;
+  top.close();
+  return true;
+}
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("pet-travel-album", 1);
@@ -43,13 +51,17 @@ export function useTravelAlbumCount() {
 /** 原生模态层提供焦点约束；退出后归还焦点，不让 Escape 触发后方页面。 */
 export function TravelDialog({ label, className = "", children, onClose }: { label: string; className?: string; children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const dialog = ref.current!;
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
-    return () => { dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
+    const entry = { key: Symbol(label), close: () => closeRef.current() };
+    dialogBackStack.push(entry);
+    return () => { const index = dialogBackStack.findIndex(layer => layer.key === entry.key); if (index >= 0) dialogBackStack.splice(index, 1); dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
   }, []);
   return <dialog ref={ref} className={"pet-travel-dialog " + className} aria-label={label} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}
     onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}>{children}</dialog>;
