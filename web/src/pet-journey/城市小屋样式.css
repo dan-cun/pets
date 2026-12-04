@@ -1,0 +1,70 @@
+/* 城市背景按原图 1120×970 完整展示，文字与操作不再依赖长图裁切。 */
+.city-room-section .city-room-heading { padding: 12px 16px 0; }
+.city-room-section .real-room-route { position: relative; inset: auto; width: 100%; }
+.city-room-section .real-room-status { position: relative; inset: auto; margin: 10px 3px 0; min-height: 22px; font-size: 12px; color: var(--j-ink); text-shadow: none; }
+.city-room-section .real-room-toolbar { position: relative; inset: auto; padding: 10px 16px 12px; justify-content: space-between; gap: 8px; z-index: 3; }
+.city-room-section .real-room-toolbar > span { display: flex; flex-shrink: 0; font-size: 11px; }
+.city-room-section .real-room-switch { gap: 1px; }
+.city-room-section .real-room-switch button { padding: 6px 9px; font-size: 11px; }
+.city-room-section .city-room { height: auto; min-height: 0; aspect-ratio: 1120 / 970; margin: 0; max-width: none; }
+.city-room .real-room-panorama { background: #f1dfbc; }
+.city-room .real-room-bg { object-fit: contain; }
+.city-room .real-room-pet,
+.city-room .real-room-pet.has-cat-animation { width: 31%; min-width: 0; min-height: 0; height: auto; aspect-ratio: 1; bottom: 8%; left: 50%; }
+.city-room .real-room-pet-body { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 92%; pointer-events: none; z-index: 1; }
+.city-room .real-room-pet-body > img,
+.city-room .real-room-pet-body > svg { display: block; width: 100%; max-height: none; height: 100%; object-fit: contain; pointer-events: none; }
+.city-room .real-room-pet-shadow { position: absolute; left: 27%; bottom: 6%; width: 46%; height: 7%; border-radius: 50%; background: #553d27; filter: blur(2px); opacity: .17; pointer-events: none; }
+.city-room .has-cat-animation .real-room-pet-shadow { bottom: 10%; }
+.city-room .real-room-pet.has-cat-animation { width: 34%; bottom: 7%; }
+.city-room .real-room-bubble { bottom: 46%; max-width: 62%; width: max-content; padding: 7px 12px; font-size: 11px; z-index: 2; }
+.city-room .real-room-hotspot.archive { top: 35%; left: 12px; }
+.city-room .real-room-hotspot.travel { top: 44%; right: 12px; }
+.city-room .real-room-hotspot.customs { top: 65%; right: 12px; bottom: auto; }
+.city-room[data-mood] .real-room-pet { animation: none; touch-action: manipulation; cursor: pointer; }
+.city-room .real-room-pet:focus-visible,
+.city-room .real-room-hotspot:focus-visible { outline: 3px solid #3d6d63; outline-offset: 3px; }
+.city-room-companion { padding: 12px 16px 0; }
+.city-room-companion .cat-companion { margin: 0; }
+.city-room-companion .cat-actions { display: flex; gap: 6px; }
+.city-room-companion .cat-actions button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; white-space: normal; }
+.city-room-companion .cat-actions button:first-child { flex: 1; }
+.city-room-companion .cat-feedback { margin: 10px 0 3px !important; font-size: 11px; }
+.city-room-companion .cat-demo-note { font-size: 10px; }
+.city-room-caption { margin: 0 !important; padding: 10px 16px 14px; text-align: center; font-size: 11px; line-height: 1.6; color: var(--j-muted); }
+.dog-appearance-picker { padding: 12px 16px 0; }
+.dog-appearance-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; border: 1px solid var(--j-line); border-radius: 14px; padding: 10px 12px; background: var(--j-paper); color: var(--j-ink); font-size: 12px; }
+.dog-appearance-toggle-hint { margin-left: auto; color: var(--j-muted); font-size: 11px; }
+.dog-appearance-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.dog-appearance-options button { display: grid; justify-items: center; gap: 5px; padding: 8px 4px; min-width: 0; min-height: 44px; border: 1px solid var(--j-line); border-radius: 16px; background: var(--j-paper); color: var(--j-ink); font-size: 12px; }
+.dog-appearance-options button[aria-pressed="true"] { background: var(--j-peach); border-color: #966537; box-shadow: inset 0 0 0 1px #966537; }
+.dog-appearance-options img { display: block; width: 100%; max-width: 94px; height: auto; aspect-ratio: 1; object-fit: contain; }
+.dog-appearance-note { margin: 7px 0 0 !important; color: var(--j-muted); font-size: 10px; line-height: 1.7; }
+.dog-appearance-toggle:focus-visible,
+.dog-appearance-options button:focus-visible { outline: 3px solid #3d6d63; outline-offset: 3px; }
+.journey-theme.senior-mode .dog-appearance-toggle,
+.journey-theme.senior-mode .dog-appearance-options button { font-size: 16px; min-height: 52px; }
+.journey-theme.senior-mode .dog-appearance-toggle-hint,
+.journey-theme.senior-mode .dog-appearance-note { font-size: 13px; }
+.j-customs-gate:has(.check-room) { padding: 0 0 20px; gap: 14px; overflow: hidden; border-style: solid; }
+.check-room { position: relative; width: 100%; aspect-ratio: 1120 / 970; overflow: hidden; isolation: isolate; background: #c0e6ed; }
+.check-room-background { display: block; width: 100%; height: 100%; object-fit: contain; }
+.check-room-label { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 36px; border: 1px solid #55766b; border-radius: 20px; background: #fffbeded; color: #35594f; font-size: 12px; font-weight: 700; }
+.check-room-pet { position: absolute; width: 30%; aspect-ratio: 1; left: 50%; bottom: 8%; transform: translateX(-50%); }
+.check-room-pet > img,
+.check-room-pet > svg { width: 100%; height: 100%; object-fit: contain; }
+.journey-theme.senior-mode .city-room-section .city-room { height: auto; }
+.journey-theme.senior-mode .city-room-section .real-room-toolbar { top: auto; flex-wrap: wrap; }
+.journey-theme.senior-mode .city-room-section .real-room-status { font-size: 14px; }
+.journey-theme.senior-mode .city-room .real-room-bubble { font-size: 13px; }
+.journey-theme[data-theme="night"] .check-room-background { filter: brightness(.82) saturate(.85); }
+@media (max-width: 380px) {
+  .city-room-section .real-room-toolbar > span { display: none; }
+  .city-room-section .real-room-toolbar { justify-content: flex-end; }
+  .city-room .real-room-hotspot { min-width: 48px; width: 48px; min-height: 54px; padding: 6px 2px; }
+  .city-room .real-room-bubble { font-size: 10px; padding: 6px 9px; }
+  .city-room-companion .cat-actions button { flex-direction: column; gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-room .real-room-pet { animation: none !important; }
+}

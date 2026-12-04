@@ -1,5 +1,5 @@
 /* BayBridge offline shell: network-first navigation, cache-first hashed assets. */
-const CACHE = 'bb-shell-v5';
+const CACHE = 'bb-shell-v29-half-window-pet-turn';
 const SHELL_URL = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {
@@ -16,12 +16,29 @@ self.addEventListener('install', (event) => {
           .map((match) => new URL(match[1], SHELL_URL).href)
           .filter((url) => new URL(url).origin === self.location.origin);
         await cache.addAll([...new Set(assets)]);
-        // 两个房间与角色一起保留，首次在线安装后即可断网切换。
-        await cache.addAll(['room-warm.webp', 'room-spring.webp', 'cat-black.webp', 'cat-calico.webp']
+        // 城市小屋与检查室随离线壳预缓存，原有场景保留以兼容已打开的页面。
+        await cache.addAll(['room-hk.webp', 'room-macau.webp', 'room-macau-window-leaves.webp', 'room-macau-window-railing.webp', 'room-quarantine.webp', 'room-warm.webp', 'room-spring.webp', 'cat-black.webp', 'cat-calico.webp']
           .map((name) => new URL(`assets/rooms/${name}`, SHELL_URL).href));
+        // 新版23张已审核插画；萨摩耶核对图仍有多肢问题，不发布也不缓存。
+        const dogArt = {
+          shiba: ['portrait', 'checking', 'pass', 'alert'],
+          corgi: ['portrait', 'checking', 'pass', 'alert'],
+          husky: ['portrait', 'checking', 'pass', 'alert'],
+          samoyed: ['portrait', 'pass', 'alert'],
+          poodle: ['portrait', 'checking', 'pass', 'alert'],
+          dachshund: ['portrait', 'checking', 'pass', 'alert'],
+        };
+        await cache.addAll(Object.entries(dogArt).flatMap(([breed, poses]) =>
+          poses.map((pose) => new URL(`assets/dog-breeds/${breed}/${pose}.webp`, SHELL_URL).href)));
         // 小体积外观图预缓存，Lottie 播放器与动作首次访问后缓存。
         await cache.addAll(['black', 'calico', 'tuxedo', 'fluffy', 'blue']
-          .map((skin) => new URL(`assets/cats/${skin}/portrait.webp`, SHELL_URL).href));
+          .flatMap((skin) => ["portrait", "walk"].map(pose => new URL(`assets/cats/${skin}/${pose}.webp`, SHELL_URL).href)));
+        await cache.addAll(['black', 'calico', 'tuxedo', 'fluffy', 'blue']
+          .map((skin) => new URL(`assets/cats/${skin}/idle.json`, SHELL_URL).href));
+        await cache.addAll(['cat-meow-gentle.wav', 'dog-bark-natural.wav', '音源说明.json']
+          .map((file) => new URL(`assets/pet-audio/${file}`, SHELL_URL).href));
+        await cache.addAll(['street-macau.webp', 'street-hk.webp', 'street-macau-loop.webp', 'street-hk-loop.webp', ...Object.keys(dogArt).map(breed => `${breed}-walk.webp`)]
+          .map(file => new URL(`assets/walk/${file}`, SHELL_URL).href));
       })
       // 核心资源未全部缓存时安装失败，保留旧 worker，避免弱网更新丢失离线能力。
       .then(() => self.skipWaiting())

@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnimationItem } from "lottie-web";
 import { useTC } from "../lib/tc";
 import { JourneyIcon, PetFigure } from "./场景插画";
+import { LivingCat, useCatLife, type CatReaction } from "./猫咪生活";
+import { CAT_SKIN_STORAGE_KEY, readCatSkin } from "./猫咪外观";
+import { PetSoundCredit } from "./宠物声音";
 
-export const CAT_SKIN_STORAGE_KEY = "bb.pet.skin.v1";
+export { CAT_SKIN_STORAGE_KEY } from "./猫咪外观";
 const SKINS = [
   { id: "black", name: "黑猫", play: "陪它画画" },
   { id: "calico", name: "三花猫", play: "玩毛线球" },
@@ -13,13 +16,17 @@ const SKINS = [
 ] as const;
 type SkinId = (typeof SKINS)[number]["id"];
 type Action = "idle" | "eat" | "play";
+const CAT_LINES: Record<SkinId, Partial<Record<CatReaction, string>>> = {
+  black: { rest: "喵，我在这儿陪你。", curious: "嗯？你手里拿着什么呀？" },
+  calico: { rest: "今天去哪儿呀？我已经坐好啦。", curious: "是不是有新玩具？让我看看！", nuzzle: "呼噜噜……再摸一下耳朵旁边嘛。" },
+  tuxedo: { rest: "我就坐在这里，等你忙完。", curious: "喵？是在叫我吗？", nuzzle: "嗯，就这样摸，正正好。" },
+  fluffy: { rest: "这里软软的，我想多待一会儿。", curious: "你回来啦？让我闻闻。", nuzzle: "呼噜噜，靠着你好暖呀。" },
+  blue: { rest: "喵呜，今天也要陪着我哦。", curious: "咦？有什么好玩的呀？", nuzzle: "最喜欢你摸摸我啦。" },
+};
 const asset = (skin: SkinId, file: string) =>
   `${import.meta.env.BASE_URL}assets/cats/${skin}/${file}`;
 function readSkin(): SkinId {
-  try {
-    const value = localStorage.getItem(CAT_SKIN_STORAGE_KEY);
-    return SKINS.find((skin) => skin.id === value)?.id ?? "black";
-  } catch { return "black"; }
+  return readCatSkin();
 }
 
 /** 播放器独立销毁；切猫或切动作时中断旧请求，旧 complete 不会结束新动作。 */
@@ -119,6 +126,7 @@ export function useCatCompanion(enabled: boolean) {
   const [message, setMessage] = useState("");
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const chosen = SKINS.find((s) => s.id === skin)!;
+  const life = useCatLife(enabled, action === "idle", reduced);
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(query.matches);
@@ -126,9 +134,10 @@ export function useCatCompanion(enabled: boolean) {
     return () => query.removeEventListener("change", update);
   }, []);
   const finish = useCallback(() => {
+    if (action === "eat") { setMessage("啊呜，吃饱啦！我还想在碗边待一会儿。"); return; }
     setAction("idle");
-    setMessage("互动结束啦，它又安静地陪着你。");
-  }, []);
+    setMessage("喵，玩累啦，陪你坐一会儿。");
+  }, [action]);
   const playerStatus = useCallback((value: "loading" | "ready" | "static") => setStatus(value), []);
   useEffect(() => {
     if (!enabled || action === "idle" || status !== "static") return;
@@ -136,12 +145,14 @@ export function useCatCompanion(enabled: boolean) {
     return () => window.clearTimeout(timer);
   }, [enabled, action, sequence, status, finish]);
   function start(next: Action) {
+    life.stop();
     setStatus(reduced ? "static" : "loading");
     setSequence((value) => value + 1);
     setAction(next);
     setMessage(next === "eat" ? "开饭啦，给它一点好心情。" : next === "play" ? chosen.play : "它正安静地陪着你。");
   }
   function choose(next: SkinId) {
+    life.stop();
     setSkin(next);
     setAction("idle");
     setSequence((value) => value + 1);
@@ -149,12 +160,18 @@ export function useCatCompanion(enabled: boolean) {
     setMessage("外观换好了，旅行档案仍然保留。");
     try {
       localStorage.setItem(CAT_SKIN_STORAGE_KEY, next);
+      window.dispatchEvent(new Event("cat-appearance-change"));
       setSaveError(false);
     } catch { setSaveError(true); }
   }
   return {
-    actor: enabled ? <CatAnimation key={`${skin}-${action}-${sequence}-${reduced}`} skin={skin} action={action} reduced={reduced} onComplete={finish} onStatus={playerStatus} /> : null,
-    label: t(action === "eat" ? "正在喂食" : action === "play" ? chosen.play : "点一下，和它打个招呼"),
+    actor: enabled ? <span className="cat-life-host" ref={life.host}>
+      {action === "idle" ? <span className="cat-actor" data-skin={skin} data-action="idle" data-renderer="svg"><LivingCat skin={skin} reaction={life.reaction} reduced={reduced} paused={life.paused} /></span>
+        : <CatAnimation key={`${skin}-${action}-${sequence}-${reduced}`} skin={skin} action={action} reduced={reduced} onComplete={finish} onStatus={playerStatus} />}
+    </span> : null,
+    pat: life.pat,
+    sound: life.sound, toggleSound: life.toggleSound, soundError: life.soundError,
+    label: t(action === "eat" ? "啊呜，好香呀！给我留一小口～" : action === "play" ? "这个好玩！再陪我玩一会儿嘛。" : CAT_LINES[skin][life.speechReaction] || life.label),
     controls: enabled ? (
       <div className="cat-companion">
         <div className="cat-actions" role="group" aria-label={t("猫咪互动")}>
@@ -170,11 +187,13 @@ export function useCatCompanion(enabled: boolean) {
           </button>)}
         </div>}
         <p className="cat-feedback" role="status">{t(message || "它正安静地陪着你。")}
-          {status === "loading" && ` ${t("动画加载中…")}`}
-          {status === "static" && ` ${t(reduced ? "已按减少动态效果偏好使用静态展示。" : "动画暂不可用，已使用静态展示。")}`}
+          {action !== "idle" && status === "loading" && ` ${t("动画加载中…")}`}
+          {reduced ? ` ${t("已按减少动态效果偏好使用静态展示。")}` : action !== "idle" && status === "static" && ` ${t("动画暂不可用，已使用静态展示。")}`}
         </p>
         {saveError && <p className="journey-caption" role="status">{t("浏览器无法保存外观，本次选择仍然有效。")}</p>}
         <p className="cat-demo-note">{t("互动演示 · 喂食与陪玩不会扣减物资，也不计入健康记录。")}</p>
+        <p className="cat-demo-note">{t("保留各猫咪原始表情：摸摸它，会眯眼回应、看看你，或轻轻喵一声。喂食后会留在碗边，点待机再回来。猫叫使用真实录音，可随时关闭。")}</p>
+        <PetSoundCredit species="cat" />
       </div>
     ) : null,
   };

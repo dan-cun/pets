@@ -72,6 +72,9 @@ export type PageId =
   | "travel"
   | "customs"
   | "landing"
+  | "materials"
+  | "assistant"
+  | "crossing"
   | "blocked";
 export const SAVE_KEY = "bb.pet.journey.v1";
 export function emptySave(): JourneySave {
