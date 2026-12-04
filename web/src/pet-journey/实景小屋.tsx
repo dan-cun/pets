@@ -12,6 +12,8 @@ import { RoomFurniture } from "./小屋家具";
 import type { PreparationFeedback } from "./准备手账";
 import { TravelSticker } from "./旅行手作";
 import { downloadLocalFile } from "./准备模型";
+import { CityWalk, WindowFrame } from "./城市散步";
+import { TravelAlbum, saveTravelMoment, useTravelAlbumCount } from "./旅行相册";
 
 type RoomId = "auto" | "macau" | "hk";
 type Mood = "idle" | "checking" | "pass" | "alert";
@@ -27,7 +29,7 @@ function readRoom(): RoomId {
 /** 场景偏好只更换背景，不修改旅行路线、宠物身份或档案。 */
 export function RealRoom({
   route, routeId, species, mood, bubble, happy, onPet, dogAppearance, onDogAppearanceChange,
-  onCabinet, onTravel, onCustoms, onRoute, onProfile, onMaterials, onPending, progress, feedback, hideHeading,
+  onCabinet, onTravel, onCustoms, onRoute, onProfile, onMaterials, onPending, progress, feedback, hideHeading, petName = "毛孩子",
 }: {
   route: string;
   routeId: RouteId;
@@ -48,6 +50,7 @@ export function RealRoom({
   progress: { count: number; total: number; chip: boolean; pending: number };
   feedback: PreparationFeedback | null;
   hideHeading?: boolean;
+  petName?: string;
 }) {
   const { t } = useTC();
   const [preference, setPreference] = useState<RoomId>(readRoom);
@@ -56,8 +59,11 @@ export function RealRoom({
   const roomPhoto = useRef<HTMLDivElement>(null);
   const [takingPhoto, setTakingPhoto] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
-  const cat = useCatCompanion(species === "cat");
-  const dog = useDogCompanion(species === "dog", dogAppearance);
+  const [walkOpen, setWalkOpen] = useState(false);
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const albumCount = useTravelAlbumCount();
+  const cat = useCatCompanion(species === "cat" && !walkOpen && !albumOpen);
+  const dog = useDogCompanion(species === "dog" && !walkOpen && !albumOpen, dogAppearance);
   const companion = species === "cat" ? cat : dog;
   const room = preference === "auto" ? (routeId.includes("hk") ? "hk" : "macau") : preference;
   const background = asset("room-" + room + ".webp");
@@ -68,8 +74,12 @@ export function RealRoom({
       await Promise.all(Array.from(roomPhoto.current.querySelectorAll("img")).map(image => image.decode().catch(() => undefined)));
       const url = await toPng(roomPhoto.current, { pixelRatio: 2, skipFonts: true });
       const response = await fetch(url);
-      downloadLocalFile(await response.blob(), "宠物行李箱-小屋合照.png");
-      setPhotoMessage("小屋合照已生成，已发起保存。");
+      const photo = await response.blob();
+      downloadLocalFile(photo, "宠物行李箱-小屋合照.png");
+      try {
+        await saveTravelMoment(photo, (room === "hk" ? "香港" : "澳门") + " · 出发小屋", petName + "的小屋合照");
+        setPhotoMessage("小屋合照已收进旅行相册，也已发起下载。");
+      } catch (reason) { setPhotoMessage("已发起下载；" + (reason instanceof Error ? reason.message : "本机相册保存失败，请重试。")); }
     } catch { setPhotoMessage("这次没拍好，请稍后再试。"); }
     finally { setTakingPhoto(false); }
   }
@@ -113,6 +123,9 @@ export function RealRoom({
           </div>
         </div>
         <div className="scrapbook-room-light" aria-hidden="true" /><div className="scrapbook-room-stars" aria-hidden="true"><i /><i /><i /></div>
+        <button className="room-walk-window" onClick={() => setWalkOpen(true)} aria-label={t("打开窗户，出去散步")}>
+          <WindowFrame city={room} /><span className="room-window-label">{t("出去逛逛")} ↗</span>
+        </button>
         <button className={"real-room-pet" + (species === "cat" ? " has-cat-animation" : "")}
           aria-label={t("摸摸宠物")} onClick={() => { onPet(); companion.pat(); }}>
           <span className="real-room-pet-shadow" aria-hidden="true" />
@@ -134,10 +147,13 @@ export function RealRoom({
       {companion.soundError && <p className="cat-life-caption" role="status">{t(companion.soundError)}</p>}
       {photoMessage && <p className="scrapbook-photo-message" role="status">{t(photoMessage)}</p>}
       <details className="prep-companion-details"><summary>{t("陪伴与外观")}<span>{t("换外观，或陪它待一会儿")}</span></summary>
+        <button className="room-album-button" onClick={() => setAlbumOpen(true)}><JourneyIcon name="book" />{t("旅行相册")}<span>{albumCount ? `${albumCount} ${t("张一起走过的回忆")}` : t("第一张回忆，等你来拍")} ↗</span></button>
         {<div className="city-room-companion" aria-label={t("宠物互动")}>{companion.controls}</div>}
         {species === "dog" && <DogAppearancePicker value={dogAppearance} onChange={onDogAppearanceChange} />}
         <button className="j-text-button prep-daily-cabinet" onClick={onCabinet}>{t("打开日常档案柜")} ↗</button>
       </details>
+      {walkOpen && <CityWalk initialCity={room} species={species} dogAppearance={dogAppearance} petName={petName} onClose={() => setWalkOpen(false)} />}
+      {albumOpen && <TravelAlbum onClose={() => setAlbumOpen(false)} />}
     </section>
   );
 }

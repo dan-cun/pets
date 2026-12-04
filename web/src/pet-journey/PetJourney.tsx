@@ -830,7 +830,7 @@ export function PetJourney() {
                   </section>
                   <div className="prep-dashboard">
                     <div className="prep-home-scene">
-                      <RealRoom route={routeTitle(input.route)} routeId={input.route} species={species} mood={mood}
+                      <RealRoom petName={save.name} route={routeTitle(input.route)} routeId={input.route} species={species} mood={mood}
                         happy={petHappy} onPet={() => setPetHappy(true)} dogAppearance={dogAppearance} onDogAppearanceChange={setDogAppearance}
                         onCabinet={() => setSheet("cabinet")} onProfile={openProfile}
                         onTravel={() => showStage("procedures")} onMaterials={() => go("materials")}
