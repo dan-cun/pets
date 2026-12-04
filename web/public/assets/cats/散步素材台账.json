@@ -1,0 +1,32 @@
+[
+  {
+    "skin": "black",
+    "file": "web/public/assets/cats/black/walk.webp",
+    "sha256": "f290b56aff467a7e7d7a040049486b2603913961df76dc755a48b118838f930d",
+    "source": "User-supplied pet-cat-walk.zip; 300x300 transparent side-view artwork"
+  },
+  {
+    "skin": "calico",
+    "file": "web/public/assets/cats/calico/walk.webp",
+    "sha256": "07209827f0370adf1fe1ed7fa35ebc1d457291c5db8e7fc781580973d3c74630",
+    "source": "User-supplied pet-cat-walk.zip; 300x300 transparent side-view artwork"
+  },
+  {
+    "skin": "tuxedo",
+    "file": "web/public/assets/cats/tuxedo/walk.webp",
+    "sha256": "2601481ee9a2964ba92e171399120f38e53be7341262a5828f63540a56a82d50",
+    "source": "User-supplied pet-cat-walk.zip; 300x300 transparent side-view artwork"
+  },
+  {
+    "skin": "fluffy",
+    "file": "web/public/assets/cats/fluffy/walk.webp",
+    "sha256": "adb2cdc704c586c0040866226464515dd2bb486cb95a67179a5974e89127d069",
+    "source": "User-supplied pet-cat-walk.zip; 300x300 transparent side-view artwork"
+  },
+  {
+    "skin": "blue",
+    "file": "web/public/assets/cats/blue/walk.webp",
+    "sha256": "b9c9f2cad5444c977122eb21b5c6aa7130a04a428ab205a407820bcd71dd31c6",
+    "source": "User-supplied pet-cat-walk.zip; 300x300 transparent side-view artwork"
+  }
+]
