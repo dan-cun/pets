@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build": "tsc -p tsconfig.json --noEmit && vite build --configLoader runner",
     "build:android": "tsc -p tsconfig.json --noEmit && vite build --mode android && cap sync android",
     "apk:debug": "node ../scripts/build-apk.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
