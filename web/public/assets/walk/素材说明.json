@@ -1,0 +1,11 @@
+{
+  "source": "用户提供 pet-dog-walk.zip",
+  "scenes": [
+    "street-macau.webp",
+    "street-hk.webp"
+  ],
+  "pets": "六种狗狗原始透明单帧立绘；不把单帧素材标作逐帧步行动画。",
+  "processing": "街景由原始无宠物背景转换WebP，角色独立叠加；未使用包含固定宠物的合成预览图。",
+  "walkAnimation": "六种原立绘各12帧局部腿部变形；身体、头、花纹保持固定。非生成模型新绘素材。",
+  "loopScenes": "原始街景与镜像端对端拼接，不使用带重影的淡化接缝版本。"
+}
