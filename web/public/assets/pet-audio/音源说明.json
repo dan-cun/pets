@@ -1,0 +1,48 @@
+{
+  "reviewedOn": "2026-12-04",
+  "description": "真实动物录音，无变调。猫叫保留自然起落音；犬吠换为梗犬实录，仅移除直流偏置、裁剪、衰减及边缘淡入淡出。保留原始录音。",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "entries": [
+    {
+      "file": "cat-meow-gentle.wav",
+      "title": "cat meow",
+      "author": "tuberatanka",
+      "description": "my hungry cat meowing",
+      "source": "https://freesound.org/people/tuberatanka/sounds/110011/",
+      "download": "https://cdn.freesound.org/previews/110/110011_1537422-lq.mp3",
+      "sourceDurationSeconds": 1.544,
+      "originalFile": "cat-meow.mp3",
+      "cleanup": {
+        "file": "cat-meow-gentle.wav",
+        "durationSeconds": 1.375,
+        "fadeInMs": 95.0,
+        "fadeOutMs": 250.0,
+        "peak": 0.68,
+        "processing": "120-5500 Hz; smoothed spectral denoise; natural onset/tail retained; cosine fade; no pitch shift",
+        "sha256": "ef4f7355ed3947a867b9e78223720d9831c2e56f8c5c5b79dbb0ad7c5988fc70"
+      },
+      "sha256": "ef4f7355ed3947a867b9e78223720d9831c2e56f8c5c5b79dbb0ad7c5988fc70"
+    },
+    {
+      "file": "dog-bark-natural.wav",
+      "title": "Dog bark2.wav",
+      "author": "MisterTood",
+      "description": "Small terrier dog barking in a happy manner and some jingling of the dog tags.",
+      "source": "https://freesound.org/people/MisterTood/sounds/9032/",
+      "download": "https://cdn.freesound.org/previews/9/9032_22734-lq.mp3",
+      "originalFile": "dog-happy-original.mp3",
+      "sourceDurationSeconds": 2.831,
+      "cleanup": {
+        "durationSeconds": 0.765,
+        "sourceStartSeconds": 0.75,
+        "sourceEndSeconds": 1.4,
+        "fadeInMs": 12,
+        "fadeOutMs": 75,
+        "peak": 0.55,
+        "processing": "DC offset removal; trim two barks; attenuation and cosine edge fades only; no denoise, pitch shift or time stretch"
+      },
+      "sha256": "ed7040b5de6ca8992ee268109ad1df616306ad0b794cb2c8434e487400ca0e1e"
+    }
+  ]
+}
