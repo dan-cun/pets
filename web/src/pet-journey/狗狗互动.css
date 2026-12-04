@@ -1,0 +1,19 @@
+.dog-companion-actor { display: block; position: relative; width: 100%; height: 100%; pointer-events: none; }
+.dog-companion-body { display: block; width: 100%; height: 100%; }
+.dog-companion-body > img, .dog-companion-body > svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.dog-food-bowl { position: absolute; bottom: -4%; left: 28%; width: 44%; height: auto; }
+.dog-food-bowl ellipse[fill="#b28a60"] { animation: dog-food-nibble 2s ease-in-out 2; }
+@keyframes dog-food-nibble { 50% { opacity: .3; } }
+.dog-play-ball { position: absolute; bottom: 0; right: -4%; width: 24%; height: auto; animation: dog-ball-roll 3.6s ease-in-out infinite; }
+@keyframes dog-ball-roll { 0%,100% { transform: translateX(-3px) rotate(-15deg); } 50% { transform: translateX(6px) rotate(18deg); } }
+.dog-affection { position: absolute; top: 20%; right: 3%; font-size: 23px; color: #bf8493; animation: dog-heart-fade 2.1s ease-out both; }
+@keyframes dog-heart-fade { 0%,100% { opacity: 0; } 35%,65% { opacity: .8; } }
+.dog-dozing { position: absolute; top: 6%; right: 5%; color: #9e8cae; font-size: 17px; letter-spacing: 6px; }
+.dog-actions { display: flex; gap: 7px; margin: 8px 0; }
+.dog-actions button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 45px; padding: 8px; background: var(--j-paper); color: var(--j-ink); border: 1px solid var(--j-line); border-radius: 13px; font-size: 12px; }
+.dog-actions button[aria-pressed="true"] { background: var(--j-mint); border-color: #98ac84; }
+.dog-companion-controls > p { font-size: 11px; color: var(--j-muted); line-height: 1.7; }
+.dog-companion-actor[data-paused="true"] * { animation-play-state: paused !important; }
+.prep-passport-pet { display: block; width: 88px; height: 88px; flex-shrink: 0; }
+.prep-passport-pet > img, .prep-passport-pet > svg { width: 100%; height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .dog-companion-actor * { animation: none !important; } }

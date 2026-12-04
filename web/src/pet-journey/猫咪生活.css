@@ -1,0 +1,15 @@
+.cat-life-host, .living-cat { display: block; width: 100%; height: 100%; pointer-events: none; }
+.cat-original-frame { display: block; width: 100%; height: 100%; object-fit: contain; }
+.original-cat { position: relative; }
+.cat-expression-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.original-cat[data-paused="true"] .cat-original-frame, .original-cat[data-reduced="true"] .cat-original-frame { animation: none; }
+.city-room .has-cat-animation .real-room-pet-shadow { opacity: 0; }
+.cat-sound-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 5px 9px; color: var(--j-muted); background: var(--j-bg); border: 1px solid var(--j-line); border-radius: 11px; font-size: 11px; }
+.cat-sound-toggle[aria-pressed="true"] { background: var(--j-mint); color: var(--j-ink); }
+.cat-sound-toggle > svg { width: 17px; height: 17px; }
+.scrapbook-room-moments:has(.cat-sound-toggle) { flex-wrap: wrap; }
+.scrapbook-room-moments .cat-sound-toggle { margin-left: auto; }
+.cat-life-caption { color: var(--j-muted); font-size: 11px; line-height: 1.7; padding: 5px 12px; }
+.pet-sound-credit { font-size: 10px; line-height: 1.8; color: var(--j-muted); margin-top: 5px !important; }
+.pet-sound-credit a { color: var(--bb-accent-ink); text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cat-original-frame { animation: none; } .cat-expression-frame { transition: none; } }

@@ -15,8 +15,17 @@ import { InputForm } from "../components/InputForm";
 import { Drawer } from "../components/shared/Drawer";
 import { petFields } from "../modules/pet/PetModule";
 import { PanelBoundary } from "./面板边界";
-import { RealRoom } from "./实景小屋";
-import { SceneArt, JourneyIcon } from "./场景插画";
+import { RealRoom, CheckRoom } from "./实景小屋";
+import { readDogAppearance } from "./狗狗外观";
+import { usePreparationNotebook } from "./准备手账";
+import { MATERIAL_FIELD_KEYS, materialCounts, downloadOfflineGuide, type PreparationStage } from "./准备模型";
+import { NextTaskCard, RecordSummary, SuitcaseArt, PreparationBottomNav } from "./准备共用";
+import { PreparationPlan } from "./分阶段准备";
+import { MaterialsSuitcase, MaterialDetail } from "./材料行李箱";
+import { DepartureCheck, CrossingMode, PendingMailbox } from "./过关与纪念";
+import { JourneyIcon } from "./场景插画";
+import { CompanionPortrait, JourneyKeepsakes, TravelSticker } from "./旅行手作";
+import { PawPageTransition } from "./猫爪转场";
 import {
   ROUTES,
   loadSave,
@@ -30,6 +39,9 @@ import macauExample from "./offline/mainland-macau.json";
 import hkExample from "./offline/mainland-hk.json";
 import "./小屋样式.css";
 import "./长场景样式.css";
+import "./城市小屋样式.css";
+import "./出发准备样式.css";
+import "./旅行手账样式.css";
 const Cabinet = lazy(() =>
   import("../pet-cabinet/PetCabinet").then((m) => ({ default: m.PetCabinet })),
 );
@@ -57,7 +69,7 @@ const Charts = lazy(() =>
   })),
 );
 type Sheet =
-  "profile" | "sources" | "guide" | "card" | "chat" | "cabinet" | null;
+  "profile" | "sources" | "guide" | "card" | "chat" | "cabinet" | "pending" | null;
 const STATUS = {
   have: "已记录",
   missing: "待补充",
@@ -72,6 +84,9 @@ const PAGES: PageId[] = [
   "travel",
   "customs",
   "landing",
+  "materials",
+  "assistant",
+  "crossing",
   "blocked",
 ];
 const EXAMPLES = [macauExample, hkExample];
@@ -107,10 +122,20 @@ function Loading() {
   );
 }
 export function PetJourney() {
+  const pageContent = useRef<HTMLElement>(null);
   const [initial] = useState(loadSave);
   const [save, setSave] = useState(initial.save);
-  const [page, setPage] = useState<PageId>("cover");
+  const [page, setPage] = useState<PageId>(() => {
+    const candidate = window.location.hash.slice(1) as PageId;
+    if (!initial.save.configured) return ["species", "route", "blocked"].includes(candidate) ? candidate : "cover";
+    if (initial.save.species === "other") return "blocked";
+    return PAGES.includes(candidate) ? candidate : "home";
+  });
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [preparationStage, setPreparationStage] = useState<PreparationStage>("profile");
+  const [selectedMaterialId, setSelectedMaterialId] = useState<string | null>(null);
+  const [profileFocus, setProfileFocus] = useState<string | null>(null);
+  const [showIntel, setShowIntel] = useState(false);
   const [cached] = useState(readJourneyResult);
   const [record, setRecord] = useState<{
     inputKey: string;
@@ -139,6 +164,7 @@ export function PetJourney() {
   const [roundTrip, setRoundTrip] = useState(false);
   const [scan, setScan] = useState<string | null>(null);
   const [petHappy, setPetHappy] = useState(false);
+  const [dogAppearance, setDogAppearance] = useState(readDogAppearance);
   const [retry, setRetry] = useState(0);
   const [showCharts, setShowCharts] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -165,6 +191,8 @@ export function PetJourney() {
     ? PetExtraSchema.safeParse(result.extra?.pet)
     : null;
   const extra = extraParse?.success ? extraParse.data : null;
+  const book = usePreparationNotebook(input, extra, !preview && !busy && Boolean(matching));
+  const counts = materialCounts(extra);
   const outbound =
     input.route === "mainland-hk" || input.route === "mainland-macau";
   const t = (value: string) => (tc ? toHongKong(value) : value);
@@ -177,7 +205,7 @@ export function PetJourney() {
       return "blocked";
     if (
       !current.configured &&
-      ["home", "travel", "customs", "landing"].includes(next)
+      ["home", "travel", "customs", "landing", "materials", "assistant", "crossing"].includes(next)
     )
       return "route";
     return next;
@@ -189,9 +217,11 @@ export function PetJourney() {
     else window.history.pushState({ journeyPage: next }, "", `#${next}`);
     setPage(next);
     setSheet(null);
+    setSelectedMaterialId(null);
     window.scrollTo({ top: 0 });
   }
   function back() {
+    if (selectedMaterialId) { setSelectedMaterialId(null); return true; }
     if (sheet === "cabinet" && cabinetBack.current()) return true;
     if (sheet) {
       setSheet(null);
@@ -203,14 +233,14 @@ export function PetJourney() {
   }
   backRef.current = back;
   useEffect(() => {
-    window.history.replaceState({ journeyPage: "cover" }, "", "#cover");
-    const onPop = (event: PopStateEvent) => {
+    window.history.replaceState({ journeyPage: page }, "", "#" + page);
+    const onNavigation = () => {
+      const candidate = window.location.hash.slice(1) as PageId;
       setSheet(null);
+      setSelectedMaterialId(null);
       setPage(
         safePage(
-          PAGES.includes(event.state?.journeyPage)
-            ? event.state.journeyPage
-            : "cover",
+          PAGES.includes(candidate) ? candidate : saveRef.current.configured ? "home" : "cover",
         ),
       );
       window.scrollTo({ top: 0 });
@@ -218,7 +248,8 @@ export function PetJourney() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") backRef.current();
     };
-    window.addEventListener("popstate", onPop);
+    window.addEventListener("popstate", onNavigation);
+    window.addEventListener("hashchange", onNavigation);
     window.addEventListener("keydown", onKey);
     let cleanup: (() => void) | undefined;
     let cancelled = false;
@@ -229,7 +260,8 @@ export function PetJourney() {
     return () => {
       cancelled = true;
       cleanup?.();
-      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("popstate", onNavigation);
+      window.removeEventListener("hashchange", onNavigation);
       window.removeEventListener("keydown", onKey);
     };
   }, []);
@@ -381,7 +413,19 @@ export function PetJourney() {
       setNotice("当前是预置示例，请先退出示例，再编辑自己的档案。");
       return;
     }
+    setProfileFocus(null);
+    setSelectedMaterialId(null);
     setSheet("profile");
+  }
+  function editMaterial(id: string) { openProfile(); setProfileFocus(id); }
+  function openMaterial(id: string) { setSheet(null); setSelectedMaterialId(id); }
+  function openSources(ids?: string[]) { setSelectedMaterialId(null); setSourceIds(ids ?? null); setSheet("sources"); }
+  function showStage(stage: PreparationStage) { setPreparationStage(stage); go("travel"); }
+  function openPending() { setSelectedMaterialId(null); book.acknowledgePolicy(); setSheet("pending"); }
+  function toggleReturnTask(taskId: string) {
+    if (preview) return;
+    const id = input.route + ":" + species + ":" + taskId;
+    setSave(current => ({ ...current, landingChecked: current.landingChecked.includes(id) ? current.landingChecked.filter(value => value !== id) : [...current.landingChecked, id] }));
   }
   async function toggleTC() {
     if (tc) {
@@ -408,10 +452,10 @@ export function PetJourney() {
         : "mint";
   const mood = busy
     ? "checking"
-    : petHappy
-      ? "pass"
-      : extra?.feasibility.status === "blocked"
-        ? "alert"
+    : extra?.feasibility.status === "blocked" || extra?.feasibility.status === "conditional" || warnings > 0
+      ? "alert"
+      : extra?.feasibility.status === "feasible" && !extra.touchpoints.some(item => item.pending)
+        ? "pass"
         : "idle";
   const subtitle =
     page === "home"
@@ -429,6 +473,9 @@ export function PetJourney() {
     travel: "一起准备这趟旅行",
     customs: "出发前，检查一下",
     landing: outbound ? "回程与落地" : "入境与落地",
+    materials: "收好这趟旅行的材料",
+    assistant: "有问题，一起弄清楚",
+    crossing: "过关模式",
     blocked: "先为它换个安排",
   };
   const evidenceButton = (ids?: string[]) => (
@@ -503,7 +550,7 @@ export function PetJourney() {
     <TCContext.Provider
       value={{ enabled: tc, toggle: () => void toggleTC(), t }}
     >
-      <div className={`journey-app${page === "home" ? " scene-home" : ""}`}>
+      <div className={`journey-app preparation-experience${page === "home" ? " scene-home" : ""}`}>
         <header className="j-header">
           <button
             className="j-brand"
@@ -547,7 +594,7 @@ export function PetJourney() {
             </button>
           </div>
         </header>
-        <main className={`j-main j-page-${page}`}>
+        <main className={`j-main j-page-${page}`} ref={pageContent}>
           {preview && (
             <div className="j-notice amber">
               {t("正在浏览预置示例，不会覆盖你的档案。 ")}
@@ -598,7 +645,10 @@ export function PetJourney() {
                   <JourneyIcon name="spark" size={17} />
                   {t("我们的旅行，从小屋开始")}
                 </span>
-                <SceneArt species={species} variant="cover" />
+                <div className="scrapbook-cover-scene" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}assets/rooms/room-macau.webp)` }}><div className="scrapbook-cover-pet"><CompanionPortrait species={species} appearance={dogAppearance} /></div>
+                  <span className="scrapbook-cover-bag"><TravelSticker kind="suitcase" /></span><span className="scrapbook-cover-passport"><TravelSticker kind="passport" /></span>
+                  <span className="scrapbook-cover-note">{t("下一站，和你一起")} ♡</span>
+                </div>
               </div>
               <div className="j-cover-actions">
                 <button
@@ -653,7 +703,8 @@ export function PetJourney() {
                         onClick={() => chooseSpecies(value)}
                       >
                         <div className="j-pet-preview">
-                          <SceneArt species={value} />
+                          <CompanionPortrait species={value} appearance={dogAppearance} />
+                          <span className="scrapbook-pet-label">{value === "cat" ? "CURIOUS LITTLE SOUL" : "YOUR LOYAL COMPANION"}</span>
                         </div>
                         <h2>{t(value === "cat" ? "猫咪" : "狗狗")}</h2>
                         <span>
@@ -772,578 +823,83 @@ export function PetJourney() {
                 </Panel>
               )}
               {page === "home" && (
-                <>
-                  <RealRoom
-                    route={routeTitle(input.route)}
-                    species={species}
-                    mood={mood}
-                    happy={petHappy}
-                    onPet={() => setPetHappy(true)}
-                    onCabinet={() => setSheet("cabinet")}
-                    onTravel={() => go("travel")}
-                    onCustoms={() => go("customs")}
-                    onRoute={() => go("route")}
-                    bubble={t(
-                      busy
-                        ? "让我帮你检查一下行李…"
-                        : extra?.feasibility.status === "blocked"
-                          ? "先别急，我们一起看看哪里要调整。"
-                          : warnings > 0
-                            ? `还有 ${warnings} 项记录需要补充或确认。`
-                            : "下一站想去哪里？我已经准备好陪你啦。",
-                    )}
-                  />
-                  <div className="j-home-bottom">
-                    <span>
-                      <JourneyIcon name="spark" size={18} />
-                      {t("小屋里的每一步，都在为出发做准备。")}
-                    </span>
-                    <button
-                      className="j-text-button"
-                      onClick={() => {
-                        setSourceIds(null);
-                        setSheet("sources");
-                      }}
-                    >
-                      <JourneyIcon name="book" size={17} />
-                      {t("政策依据")}
-                    </button>
+                <div className="prep-home">
+                  <section className="prep-trip-header" aria-label={t("这趟旅行")}>
+                    <div><span className="prep-kicker">{t("一起，把下一站准备好")}</span><h1>{t(save.name)}{t("的出发小屋")}</h1></div>
+                    <div className="prep-trip-actions"><button onClick={() => go("route")}><JourneyIcon name="travel" size={16} />{t(routeTitle(input.route))}</button><button onClick={() => editMaterial("travel-date")}><JourneyIcon name="edit" size={16} />{input.travelDate || t("设置出发日期")}</button><button aria-label={t("编辑宠物档案")} onClick={openProfile}><JourneyIcon name="pet" size={17} /></button></div>
+                  </section>
+                  <div className="prep-dashboard">
+                    <div className="prep-home-scene">
+                      <RealRoom route={routeTitle(input.route)} routeId={input.route} species={species} mood={mood}
+                        happy={petHappy} onPet={() => setPetHappy(true)} dogAppearance={dogAppearance} onDogAppearanceChange={setDogAppearance}
+                        onCabinet={() => setSheet("cabinet")} onProfile={openProfile}
+                        onTravel={() => showStage("procedures")} onMaterials={() => go("materials")}
+                        onCustoms={() => go("customs")} onPending={openPending} onRoute={() => go("route")}
+                        progress={{ count: counts.have, total: counts.total, chip: extra?.materials.some(item => item.id === "chip-scan" && item.status === "have") ?? false, pending: extra?.pending.length ?? 0 }}
+                        feedback={book.feedback} hideHeading
+                        bubble={t(busy ? "让我帮你检查一下行李…" : extra?.feasibility.status === "blocked" ? "先别急，我们一起看看哪里要调整。" : "一步一步，把准备装好。")}
+                      />
+                    </div>
+                    <aside className="prep-home-sidebar">
+                      <NextTaskCard extra={extra} input={input} onMaterial={openMaterial} onStage={showStage} onEdit={() => editMaterial("travel-date")} />
+                      <section className="prep-home-progress">
+                        <SuitcaseArt count={counts.have} total={counts.total} chip={extra?.materials.some(item => item.id === "chip-scan" && item.status === "have") ?? false} active={book.feedback?.kind === "tag" || book.feedback?.kind === "file"} />
+                        <RecordSummary extra={extra} compact />
+                        <button className="j-text-button" onClick={() => go("materials")}>{t("打开材料行李箱")} ↗</button>
+                      </section>
+                      <div className="prep-button-row"><button className="j-button" onClick={() => showStage("profile")}>{t("分阶段准备")}</button><button className="j-button" onClick={() => go("customs")}>{t("出发检查")}</button></div>
+                      {extra && book.notebook.lastPolicyVersion && book.notebook.lastPolicyVersion !== extra.asOf && <button className="j-notice amber" onClick={openPending}>{t("规则包版本有变化，请查看待核事项。")}</button>}
+                    </aside>
                   </div>
+                  <JourneyKeepsakes input={input} extra={extra} name={save.name} appearance={dogAppearance} book={book}
+                    onMaterial={openMaterial} onProfile={openProfile} onDate={() => editMaterial("travel-date")} onRoute={() => go("route")} onCheck={() => go("customs")} />
                   {renderData()}
-                </>
+                </div>
               )}
-              {(page === "travel" ||
-                page === "customs" ||
-                page === "landing") && (
-                <>
-                  {renderData()}
-                  {page === 'travel' && <button className="j-button primary" onClick={() => setSheet('guide')}>
-                    <JourneyIcon name="chat" size={18} />{t('评估出行准备度')}
-                  </button>}
-                  {extra && (
-                    <>
-                      <div className={`j-verdict ${tone}`} aria-live="polite">
-                        <span className="j-verdict-icon">
-                          <JourneyIcon
-                            name={
-                              tone === "danger"
-                                ? "close"
-                                : tone === "mint"
-                                  ? "check"
-                                  : "book"
-                            }
-                            size={27}
-                          />
-                        </span>
-                        <div>
-                          <span className="j-eyebrow">
-                            {t(
-                              resultMode === "live"
-                                ? "当前档案的规则测算"
-                                : "留存的规则测算",
-                            )}
-                          </span>
-                          <h2>
-                            {t(
-                              extra.feasibility.status === "blocked"
-                                ? "这趟行程，需要换个安排"
-                                : warnings > 0
-                                  ? "先补齐记录，再确认出发"
-                                  : "时间条件满足，继续核对手续",
-                            )}
-                          </h2>
-                          <p>{t(result!.verdict.headline)}</p>
-                          {warnings > 0 && (
-                            <p>
-                              {t(
-                                `仍有 ${warnings} 项材料待补充或确认，不能视为手续齐全。`,
-                              )}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {page === "travel" && (
-                        <div className="journey-stack">
-                          <div className="j-travel-tools">
-                            <button
-                              className="j-button primary"
-                              onClick={openProfile}
-                            >
-                              <JourneyIcon name="edit" size={18} />
-                              {t("完善行程与材料")}
-                            </button>
-                            <button
-                              className="j-button"
-                              onClick={() => go("route")}
-                            >
-                              {t("更换路线")}
-                            </button>
-                          </div>
-                          <div className="j-summary-grid">
-                            <div>
-                              <span>{t("时间线参考起点")}</span>
-                              <strong>{extra.feasibility.earliestDate}</strong>
-                            </div>
-                            <div>
-                              <span>{t("材料记录")}</span>
-                              <strong>
-                                {
-                                  extra.materials.filter(
-                                    (item) => item.status === "have",
-                                  ).length
-                                }
-                                <small>
-                                  {" "}
-                                  / {extra.materials.length} {t("项")}
-                                </small>
-                              </strong>
-                            </div>
-                            <div>
-                              <span>{t("已计价项目")}</span>
-                              <strong>
-                                HK$
-                                {extra.cost?.totalHkd.toLocaleString() ?? "—"}
-                              </strong>
-                              <small>{t("其他费用未计入")}</small>
-                            </div>
-                          </div>
-                          <Panel
-                            title={t(
-                              outbound
-                                ? "把每道手续，排进日程"
-                                : "入境手续，一步一步来",
-                            )}
-                            subtitle={t(
-                              `这条路线有 ${extra.touchpoints.length} 个手续节点`,
-                            )}
-                            action={evidenceButton()}
-                          >
-                            <ol className="j-timeline">
-                              {extra.touchpoints.map((step, index) => (
-                                <li key={step.seq}>
-                                  <span className="j-timeline-number">
-                                    {String(index + 1).padStart(2, "0")}
-                                  </span>
-                                  <details>
-                                    <summary>
-                                      {t(step.title)}
-                                      <span>＋</span>
-                                    </summary>
-                                    <p>{t(step.place)}</p>
-                                    <p>
-                                      {step.window
-                                        ? `${step.window.from} — ${step.window.to}`
-                                        : t("日期窗口请向办理机构确认")}
-                                    </p>
-                                    <div className="j-chip-row">
-                                      {step.docs.map((doc) => (
-                                        <span className="j-tag" key={doc}>
-                                          {t(doc)}
-                                        </span>
-                                      ))}
-                                    </div>
-                                    {step.pending && (
-                                      <p className="j-notice amber">
-                                        {t(
-                                          "这一步仍有待核要求，请先联系官方确认。",
-                                        )}
-                                      </p>
-                                    )}
-                                    {evidenceButton(step.policyIds)}
-                                  </details>
-                                </li>
-                              ))}
-                            </ol>
-                            <button
-                              className="j-button full"
-                              onClick={() => go("landing")}
-                            >
-                              {t(
-                                outbound
-                                  ? "继续：回程与落地"
-                                  : "继续：入境与落地",
-                              )}
-                              <JourneyIcon name="arrow" size={18} />
-                            </button>
-                          </Panel>
-                          <Panel
-                            title={t("材料清单")}
-                            subtitle={t(
-                              "“已记录”表示档案中有信息，仍需核对正本与现场要求。",
-                            )}
-                          >
-                            <div className="j-material-list">
-                              {extra.materials.map((item) => (
-                                <div key={item.id}>
-                                  <span
-                                    className={`j-material-dot ${item.status}`}
-                                  />
-                                  <div>
-                                    <strong>{t(item.label)}</strong>
-                                    <p>{t(item.note ?? "")}</p>
-                                    {item.due && (
-                                      <small>
-                                        {t("日期参考")} · {item.due}
-                                      </small>
-                                    )}
-                                  </div>
-                                  <span
-                                    className={`j-tag ${item.status === "have" ? "mint" : "amber"}`}
-                                  >
-                                    {t(STATUS[item.status])}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                            <button
-                              className="j-text-button"
-                              onClick={() => go("customs")}
-                            >
-                              {t("去做一次出发检查")} ↗
-                            </button>
-                          </Panel>
-                          {extra.redlines.length > 0 && (
-                            <Panel title={t("先处理这些风险")}>
-                              <div className="journey-stack">
-                                {extra.redlines.map((line) => (
-                                  <article
-                                    className={`j-notice ${line.severity === "danger" ? "danger" : "amber"}`}
-                                    key={line.code}
-                                  >
-                                    <strong>{t(line.title)}</strong>
-                                    <p>{t(line.detail)}</p>
-                                    {evidenceButton(line.policyIds)}
-                                  </article>
-                                ))}
-                              </div>
-                            </Panel>
-                          )}
-                          {extra.pending.length > 0 && (
-                            <Panel title={t("还有这些，需要问问官方")}>
-                              <div className="journey-stack">
-                                {extra.pending.map((item) => (
-                                  <div className="j-hotline" key={item.topic}>
-                                    <div>
-                                      <span className="j-tag amber">
-                                        {t("待核")}
-                                      </span>
-                                      <p>{t(item.topic)}</p>
-                                    </div>
-                                    <a
-                                      href={`tel:${item.hotline.replace(/[^\d+]/g, "")}`}
-                                    >
-                                      {t(item.hotline)}
-                                    </a>
-                                  </div>
-                                ))}
-                              </div>
-                            </Panel>
-                          )}
-                          <Panel
-                            title={t("跨境档案小卡")}
-                            action={
-                              <button
-                                className="j-text-button"
-                                onClick={openProfile}
-                              >
-                                {t("编辑资料")}
-                              </button>
-                            }
-                          >
-                            <div className="j-profile-summary">
-                              <JourneyIcon name="pet" size={40} />
-                              <div>
-                                <strong>
-                                  {t(save.name)} ·{" "}
-                                  {t(species === "cat" ? "猫咪" : "狗狗")} ·{" "}
-                                  {input.petCount} {t("只")}
-                                </strong>
-                                <p>
-                                  {t("芯片")} {input.chip.id || t("尚未填写")}
-                                  <br />
-                                  {t("最近狂犬疫苗")}{" "}
-                                  {input.rabies.latestShotOn || t("尚未填写")}
-                                </p>
-                              </div>
-                            </div>
-                          </Panel>
-                          {!outbound && (
-                            <Panel title={t("之后还要返回港澳吗？")}>
-                              <label className="j-check">
-                                <input
-                                  type="checkbox"
-                                  checked={roundTrip}
-                                  onChange={(event) =>
-                                    setRoundTrip(event.target.checked)
-                                  }
-                                />
-                                {t("行程结束后返回出发地")}
-                              </label>
-                              {roundTrip && (
-                                <div
-                                  className={`j-notice ${input.route === "hk-mainland" ? "danger" : "amber"}`}
-                                >
-                                  <strong>
-                                    {t(
-                                      input.route === "hk-mainland"
-                                        ? "返港要重新核对香港入口要求"
-                                        : "返澳要求仍待核实",
-                                    )}
-                                  </strong>
-                                  <p>
-                                    {t(
-                                      input.route === "hk-mainland"
-                                        ? "当前结果只覆盖香港→内地单程，不包含回港检疫、等待与许可。请切换内地→香港路线另算，并联系官方确认返港适用条件。"
-                                        : "当前结果只覆盖澳门→内地单程，返澳准照与检疫要求请致电澳门市政署确认。",
-                                    )}
-                                  </p>
-                                  <button
-                                    className="j-text-button"
-                                    onClick={() => go("route")}
-                                  >
-                                    {t("重新选择路线")} ↗
-                                  </button>
-                                </div>
-                              )}
-                            </Panel>
-                          )}
-                          <Panel
-                            title={t("官方口径 × 社区经验")}
-                            subtitle={t(
-                              "核对政策，也看看真实准备中容易遗漏的事。",
-                            )}
-                          >
-                            <PanelBoundary>
-                              <Suspense fallback={<Loading />}>
-                                <DualIntel
-                                  key={inputKey}
-                                  scenario="pet"
-                                  input={
-                                    input as unknown as Record<string, unknown>
-                                  }
-                                />
-                              </Suspense>
-                            </PanelBoundary>
-                          </Panel>
-                          <div className="j-action-row">
-                            <button
-                              className="j-button primary"
-                              disabled={!canAct}
-                              onClick={() => setSheet("card")}
-                            >
-                              <JourneyIcon name="share" size={18} />
-                              {t("生成行动卡")}
-                            </button>
-                            <button
-                              className="j-button"
-                              disabled={!canAct}
-                              onClick={() => setSheet("chat")}
-                            >
-                              <JourneyIcon name="chat" size={18} />
-                              {t("问问助手")}
-                            </button>
-                          </div>
-                          {!canAct && (
-                            <p className="journey-caption">
-                              {t(
-                                "行动卡与追问需要先取得当前档案的在线测算结果。",
-                              )}
-                            </p>
-                          )}
-                          <details
-                            className="j-card"
-                            onToggle={(event) =>
-                              setShowCharts(event.currentTarget.open)
-                            }
-                          >
-                            <summary>{t("展开费用与规划参考图表")}</summary>
-                            {showCharts && (
-                              <PanelBoundary>
-                                <Suspense fallback={<Loading />}>
-                                  <Charts result={result!} />
-                                </Suspense>
-                              </PanelBoundary>
-                            )}
-                            <p className="journey-caption">
-                              {t(
-                                "雷达图为规划参考分值，不能作为通关概率或官方评级。",
-                              )}
-                            </p>
-                          </details>
-                          <details className="j-card">
-                            <summary>{t("测算采用的假设与边界")}</summary>
-                            {extra.assumptions.map((value) => (
-                              <p key={value}>{t(value)}</p>
-                            ))}
-                          </details>
-                        </div>
-                      )}
-                      {page === "customs" && (
-                        <div className="journey-stack">
-                          <p className="j-notice">
-                            {t(
-                              "这是档案记录核对，不是证件识别或海关预审。点击材料查看缺项和提醒。",
-                            )}
-                          </p>
-                          <div className="j-customs-gate">
-                            <JourneyIcon name="customs" size={62} />
-                            <h2>{t("把每一件准备，都确认一遍")}</h2>
-                            <span className="j-tag">
-                              {t("现场仍需核验原件")}
-                            </span>
-                          </div>
-                          <div className="j-scan-grid">
-                            {extra.materials.map((item) => (
-                              <button
-                                className={`j-scan-card ${scan === item.id ? "active" : ""}`}
-                                key={item.id}
-                                onClick={() => setScan(item.id)}
-                              >
-                                <JourneyIcon
-                                  name={
-                                    item.status === "have" ? "check" : "book"
-                                  }
-                                  size={26}
-                                />
-                                <strong>{t(item.label)}</strong>
-                                <span
-                                  className={`j-tag ${item.status === "have" ? "mint" : "amber"}`}
-                                >
-                                  {t(STATUS[item.status])}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                          {scan && (
-                            <article className="j-card" aria-live="polite">
-                              <h2>
-                                {t(
-                                  extra.materials.find(
-                                    (item) => item.id === scan,
-                                  )?.label ?? "",
-                                )}
-                              </h2>
-                              <p>
-                                {t(
-                                  extra.materials.find(
-                                    (item) => item.id === scan,
-                                  )?.note ?? "请核对正本与现场要求。",
-                                )}
-                              </p>
-                              <button
-                                className="j-button primary"
-                                onClick={openProfile}
-                              >
-                                {t("补充档案")}
-                              </button>
-                            </article>
-                          )}
-                          <button
-                            className="j-button full"
-                            onClick={() => go("travel")}
-                          >
-                            {t("回到完整旅行清单")}
-                            <JourneyIcon name="arrow" size={18} />
-                          </button>
-                        </div>
-                      )}
-                      {page === "landing" && (
-                        <div className="journey-stack">
-                          <Panel
-                            title={t(
-                              outbound
-                                ? "回程的手续，也提前留好时间"
-                                : "最后两步，核对后再出发",
-                            )}
-                          >
-                            <div className="journey-stack">
-                              {extra.touchpoints
-                                .slice(outbound ? -2 : 0)
-                                .map((item) => (
-                                  <article className="j-notice" key={item.seq}>
-                                    <strong>{t(item.title)}</strong>
-                                    <p>{t(item.docs.join(" · "))}</p>
-                                    <p>{t(item.place)}</p>
-                                    {evidenceButton(item.policyIds)}
-                                  </article>
-                                ))}
-                            </div>
-                            <p className="j-notice amber">
-                              {t(
-                                "回程日期未单独建模，回程证书窗口请按实际返回日期另行确认。",
-                              )}
-                            </p>
-                          </Panel>
-                          <Panel
-                            title={t("落地后的小清单")}
-                            subtitle={t(
-                              "以下是个人准备提醒，具体准入、登记与交通要求请咨询目的地官方。",
-                            )}
-                          >
-                            <div className="journey-stack">
-                              {[
-                                {
-                                  id: "stay",
-                                  text: "确认住宿允许携宠，准备宠物安置空间",
-                                },
-                                {
-                                  id: "records",
-                                  text: "保留证书与疫苗记录，确认当地兽医联系方式",
-                                },
-                                {
-                                  id: "return",
-                                  text: outbound
-                                    ? "按实际回程日期向出证机构核对证书与预约"
-                                    : "如需返回港澳，另行核对再入境要求",
-                                },
-                                ...(species === "dog"
-                                  ? [
-                                      {
-                                        id: "dog",
-                                        text: "向目的地官方确认犬只登记、牵引与交通要求",
-                                      },
-                                    ]
-                                  : []),
-                              ].map((item) => (
-                                <label key={item.id} className="j-check">
-                                  <input
-                                    type="checkbox"
-                                    checked={save.landingChecked.includes(
-                                      `${input.route}:${species}:${item.id}`,
-                                    )}
-                                    onChange={() => {
-                                      const id = `${input.route}:${species}:${item.id}`;
-                                      setSave((current) => ({
-                                        ...current,
-                                        landingChecked:
-                                          current.landingChecked.includes(id)
-                                            ? current.landingChecked.filter(
-                                                (value) => value !== id,
-                                              )
-                                            : [...current.landingChecked, id],
-                                      }));
-                                    }}
-                                  />
-                                  {t(item.text)}
-                                </label>
-                              ))}
-                            </div>
-                          </Panel>
-                          <button
-                            className="j-button primary full"
-                            onClick={() => go("home")}
-                          >
-                            {t("收好清单，回小屋")}
-                            <JourneyIcon name="home" size={18} />
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </>
+              {["travel", "landing", "materials", "customs", "crossing", "assistant"].includes(page) && renderData()}
+              {(page === "travel" || page === "landing") && extra && (
+                <PreparationPlan stage={page === "landing" ? "return" : preparationStage} onStage={showStage}
+                  extra={extra} input={input} name={save.name} book={book} onEdit={openProfile} onMaterial={openMaterial}
+                  onMaterials={() => go("materials")} onCheck={() => go("customs")} onCrossing={() => go("crossing")} onEvidence={openSources}
+                  landingChecked={save.landingChecked} onReturnToggle={toggleReturnTask}
+                  references={<>
+                    <details className="prep-paper-card" onToggle={event => setShowIntel(event.currentTarget.open)}><summary>{t("需要更多参考？核对官方口径与社区经验")}</summary>
+                      {showIntel && <PanelBoundary><Suspense fallback={<Loading />}><DualIntel key={inputKey} scenario="pet" input={input as unknown as Record<string, unknown>} /></Suspense></PanelBoundary>}
+                    </details>
+                    <details className="prep-paper-card" onToggle={event => setShowCharts(event.currentTarget.open)}><summary>{t("费用与规划参考图表")}</summary>
+                      <p>{t("已列明费用")}：HK$ {extra.cost?.totalHkd.toLocaleString() ?? "—"} · {t("其他费用未计入")}</p>
+                      {showCharts && result && <PanelBoundary><Suspense fallback={<Loading />}><Charts result={result} /></Suspense></PanelBoundary>}
+                      <p className="prep-muted">{t("规划分值不是通关概率或官方评级。")}</p>
+                    </details>
+                    <details className="prep-paper-card"><summary>{t("测算假设与边界")}</summary>{extra.assumptions.map(value => <p key={value}>{t(value)}</p>)}</details>
+                  </>}
+                />
+              )}
+              {page === "materials" && extra && <MaterialsSuitcase extra={extra} onMaterial={openMaterial} />}
+              {page === "customs" && extra && <DepartureCheck extra={extra} input={input} name={save.name} route={routeTitle(input.route)}
+                mood={mood} dogAppearance={dogAppearance} book={book} onMaterial={openMaterial} onCrossing={() => go("crossing")} onMaterials={() => go("materials")} />}
+              {page === "crossing" && extra && <CrossingMode extra={extra} input={input} name={save.name} route={routeTitle(input.route)}
+                book={book} onMaterial={openMaterial} onMaterials={() => go("materials")} onEvidence={openSources} onPending={openPending} />}
+              {page === "assistant" && (
+                <div className="journey-stack prep-assistant">
+                  <NextTaskCard extra={extra} input={input} onMaterial={openMaterial} onStage={showStage} onEdit={() => editMaterial("travel-date")} />
+                  <section className="prep-paper-card"><span className="prep-kicker">{t("把问题，一件一件弄清楚")}</span><h2>{t("这趟旅行的准备助手")}</h2>
+                    <div className="scrapbook-assistant-letter"><TravelSticker kind="letter" /><p>{t("写下你的疑问，让准备多一点底气。")}</p><span aria-hidden="true">♡</span></div>
+                    <p>{t("可带着当前路线、档案与测算结果继续提问，也可以核对网上看到的攻略。")}</p>
+                    <div className="prep-button-row"><button className="j-button primary" disabled={!canAct} onClick={() => setSheet("chat")}><JourneyIcon name="chat" size={18} />{t("带着档案问助手")}</button><button className="j-button" onClick={() => setSheet("guide")}>{t("体检一篇攻略")}</button></div>
+                    {!canAct && <p className="j-notice amber">{t("AI 追问需要当前档案的在线测算结果。离线时仍可查看清单、依据和已保存的个人记录。")}</p>}
+                  </section>
+                  <section className="prep-paper-card"><h2>{t("把重要信息带在身边")}</h2><div className="prep-button-row">
+                    <button className="j-button" disabled={!extra} onClick={() => { if (extra) downloadOfflineGuide(extra, input, save.name, routeTitle(input.route)); }}>{t("保存离线行动卡")}</button>
+                    <button className="j-button" disabled={!canAct} onClick={() => setSheet("card")}>{t("生成个性化行动卡")}</button>
+                    <button className="j-button" onClick={openPending}>{t("官方联系方式与待核事项")}</button>
+                    <button className="j-button" onClick={() => openSources()}>{t("查看政策依据")}</button>
+                  </div></section>
+                </div>
               )}
             </>
           )}
+          {book.saveError && <p className="j-notice amber" role="status">{t("准备手账暂时无法保存，本次操作仍在当前页面保留。")}</p>}
           <footer className="j-footer">
             <JourneyIcon name="pet" size={20} />
             <p>{t("每次出发，都为它多准备一点。")}</p>
@@ -1353,10 +909,16 @@ export function PetJourney() {
             </small>
           </footer>
         </main>
+        <PawPageTransition pageKey={page + (page === "travel" ? ":" + preparationStage : "")} content={pageContent} />
+        {save.configured && !["cover", "species", "route", "blocked"].includes(page) && <PreparationBottomNav page={page} onPage={go} />}
+        {selectedMaterialId && extra && extra.materials.some(item => item.id === selectedMaterialId) && <MaterialDetail key={selectedMaterialId}
+          item={extra.materials.find(item => item.id === selectedMaterialId)!} extra={extra} input={input} book={book}
+          onClose={() => setSelectedMaterialId(null)} onEdit={() => editMaterial(selectedMaterialId)} onEvidence={openSources} />}
+        {sheet === "pending" && <PendingMailbox extra={extra} onClose={() => setSheet(null)} onEvidence={openSources} />}
         {sheet === "profile" && (
           <Drawer
             open
-            title="收好这趟旅行的资料"
+            title={profileFocus ? "补充这一步的旅行资料" : "收好这趟旅行的资料"}
             subtitle={t("修改后自动测算；档案保存在本机。")}
             onClose={() => setSheet(null)}
           >
@@ -1374,10 +936,11 @@ export function PetJourney() {
                 }
               />
             </label>
+            {profileFocus && <button className="j-text-button" onClick={() => setProfileFocus(null)}>{t("查看全部旅行资料")} ↗</button>}
             <InputForm
               fields={petFields
                 .filter(
-                  (field) => field.key !== "species" && field.key !== "route",
+                  (field) => field.key !== "species" && field.key !== "route" && (!profileFocus || !MATERIAL_FIELD_KEYS[profileFocus] || MATERIAL_FIELD_KEYS[profileFocus]!.includes(field.key)),
                 )
                 .map((field) =>
                   field.key === "purpose" && field.type === "select"

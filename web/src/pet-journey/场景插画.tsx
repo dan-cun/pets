@@ -1,5 +1,8 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
+import { useTC } from "../lib/tc";
+import { dogArtwork, readDogAppearance, type DogAppearanceId } from "./狗狗外观";
+import { CAT_NAMES, useCatAppearance } from "./猫咪外观";
 
 export type JourneyIconName =
   | "home"
@@ -257,7 +260,25 @@ function Pet({ species, mood }: Pick<SceneProps, "species" | "mood">) {
 export function PetFigure({
   species,
   mood = "idle",
-}: Pick<SceneProps, "species" | "mood">) {
+  dogAppearance = readDogAppearance(),
+}: Pick<SceneProps, "species" | "mood"> & { dogAppearance?: DogAppearanceId }) {
+  const { t } = useTC();
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const catSkin = useCatAppearance();
+  const catSource = `${import.meta.env.BASE_URL}assets/cats/${catSkin}/portrait.webp`;
+  if (species === "cat" && !failedImages[catSource]) return <img className="journey-cat-figure" src={catSource}
+    alt={t(CAT_NAMES[catSkin])} data-skin={catSkin} width={300} height={300} draggable={false}
+    onError={() => setFailedImages(current => ({ ...current, [catSource]: true }))} />;
+  const artwork = dogArtwork(dogAppearance, mood);
+  const portrait = dogArtwork(dogAppearance, "idle");
+  const image = [artwork, portrait].find(candidate => !failedImages[candidate.source]);
+  if (species === "dog" && image) {
+    const label = { idle: "安静陪伴", checking: "陪你核对记录", pass: "准备记录齐备", alert: "还有事项需要确认" }[mood];
+    return <img className="journey-dog-figure" src={image.source} alt={`${t(image.name)} · ${t(label)}`}
+      data-appearance={dogAppearance} data-pose={image.pose}
+      width={300} height={300} draggable={false}
+      onError={() => setFailedImages(current => ({ ...current, [image.source]: true }))} />;
+  }
   return (
     <svg
       viewBox="270 190 190 180"

@@ -1,0 +1,241 @@
+/* 原创旅行手账：彩色文具、相纸、票夹、印章。纹理全部由 CSS / SVG 绘制。 */
+.preparation-experience {
+  --scrap-shadow: 0 3px 0 #76583915, 0 12px 28px #76583907;
+  --scrap-dots: #96764f12;
+  background: radial-gradient(circle at 1px 1px, var(--scrap-dots) .8px, transparent 1px) 0 0 / 15px 15px, var(--j-bg);
+}
+.preparation-experience .j-header { position: relative; }
+.preparation-experience .j-brand-mark { rotate: -5deg; }
+.preparation-experience .j-page-heading { position: relative; padding: 14px 0 18px; border-bottom: 1px dashed var(--j-line); }
+.preparation-experience .j-page-heading h1 { letter-spacing: -.04em; }
+.preparation-experience .j-page-home > .j-page-heading { position: absolute; padding: 0; border: 0; margin: 0; }
+.preparation-experience .j-eyebrow { color: #8c674e; letter-spacing: .15em; }
+.preparation-experience .j-button { border-radius: 17px; border-color: #8c7158; box-shadow: 0 3px 0 #c8b595; }
+.preparation-experience .j-button.primary { background: #eda35f; border-color: #77503b; box-shadow: 0 4px 0 #996c48; }
+.preparation-experience .j-button.primary:hover { background: #f2b578; }
+.preparation-experience .j-button:active:not(:disabled) { box-shadow: none; }
+.travel-sticker { width: 64px; height: 64px; flex-shrink: 0; filter: drop-shadow(0 3px 0 #8d70511c); }
+.prep-trip-header { position: relative; padding: 8px 0 14px; }
+.prep-trip-header .prep-kicker::before { content: ""; width: 20px; height: 5px; border-radius: 4px; background: #b1c5a1; rotate: -12deg; }
+.prep-trip-actions button { box-shadow: 0 2px 0 #ad91701a; border-radius: 14px; background: var(--j-paper); }
+.prep-home-scene .city-room-section { border: 6px solid var(--j-paper); box-shadow: var(--scrap-shadow); border-radius: 28px; }
+.prep-home-scene .real-room-toolbar { border-bottom: 1px dashed var(--j-line); padding: 9px 10px 12px; }
+.prep-home-scene .real-room-toolbar > span { color: var(--j-muted); font-weight: 700; }
+.prep-home-scene .real-room-switch { background: var(--j-bg); border: 1px solid var(--j-line); box-shadow: none; }
+.prep-home-scene .real-room-switch button[aria-pressed="true"] { background: #dde6c8; color: #4b5942; }
+.scrapbook-room-light { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(125deg, #fff8d514, transparent 55%); }
+.scrapbook-room-stars { display: none; pointer-events: none; position: absolute; inset: 0; z-index: 1; }
+.scrapbook-room-stars i { position: absolute; width: 6px; height: 6px; rotate: 45deg; border-radius: 2px; background: #fff3b3; box-shadow: 0 0 12px #ffedab70; }
+.scrapbook-room-stars i:nth-child(1) { left: 12%; top: 10%; }
+.scrapbook-room-stars i:nth-child(2) { left: 18%; top: 19%; width: 4px; height: 4px; }
+.scrapbook-room-stars i:nth-child(3) { right: 16%; top: 10%; width: 4px; height: 4px; }
+.scrapbook-room-moments { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 9px 10px; border-top: 1px dashed var(--j-line); background: var(--j-paper); }
+.scrapbook-room-moments > div { display: flex; align-items: center; gap: 6px; color: var(--j-muted); font-size: 11px; line-height: 1.6; }
+.scrapbook-room-time { font-size: 20px; color: #a57b32; }
+.scrapbook-room-time.night { display: none; }
+.scrapbook-camera-button { display: flex; gap: 6px; align-items: center; background: var(--j-lilac); border: 1px solid var(--j-line); border-radius: 12px; min-height: 40px; padding: 3px 9px 3px 4px; color: var(--j-ink); font-size: 11px; white-space: nowrap; }
+.scrapbook-camera-button .travel-sticker { width: 31px; height: 31px; }
+.scrapbook-photo-message { font-size: 11px; padding: 5px 12px; color: var(--j-muted); }
+.prep-companion-details { padding: 8px 12px 6px; border-top: 1px solid var(--j-line); }
+.prep-next-card { position: relative; padding-top: 27px; border-color: #caaa79; border-radius: 7px 24px 24px 24px; background: linear-gradient(135deg, #ffedbd, #f6e3bb); box-shadow: var(--scrap-shadow); }
+.prep-next-card::before { content: ""; position: absolute; left: 28px; top: -9px; width: 76px; height: 20px; background: repeating-linear-gradient(90deg, #c2cdaa99 0 5px, #d8dfbcbb 5px 10px); rotate: -4deg; border-left: 2px dotted #8d9b7770; border-right: 2px dotted #8d9b7770; }
+.prep-next-card > .prep-kicker { padding-right: 42px; color: #7d603b; }
+.scrapbook-task-sticker { position: absolute; right: 14px; top: 9px; rotate: 9deg; pointer-events: none; }
+.scrapbook-task-sticker .travel-sticker { width: 51px; height: 51px; }
+.prep-next-card h2 { font-size: 24px; max-width: 95%; color: #533e29; }
+.prep-next-card > p, .prep-next-card dd { color: #6f573c; }
+.prep-next-card dt { color: #806645; }
+.prep-next-card .prep-task-meta { border-top: 1px dashed #c6a575; padding-top: 14px; }
+.prep-home-progress { border-color: #c8cfb6; background: linear-gradient(125deg, var(--j-paper), var(--j-mint)); box-shadow: var(--scrap-shadow); }
+.prep-record-summary progress { height: 11px; }
+.prep-record-summary progress::-webkit-progress-value { background: repeating-linear-gradient(120deg, #8ca87d 0 7px, #a1b68e 7px 14px); }
+.prep-paper-card, .prep-record-summary, .prep-procedure { box-shadow: var(--scrap-shadow); }
+.prep-paper-card { position: relative; }
+.prep-paper-card > .prep-kicker:first-child { color: #8f6f48; }
+.scrapbook-board { position: relative; margin-top: 30px; padding: 25px 28px 20px; border: 1px solid var(--j-line); border-radius: 24px; background: repeating-linear-gradient(0deg, transparent 0 27px, #acb89e17 27px 28px), var(--j-paper); box-shadow: var(--scrap-shadow); }
+.scrapbook-board-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 26px; }
+.scrapbook-board-title h2 { margin-top: 5px; font-size: 21px; }
+.scrapbook-board-title > .travel-sticker { rotate: 12deg; }
+.scrapbook-keepsakes { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 35px; align-items: center; max-width: 780px; margin: 0 auto 30px; }
+.scrapbook-polaroid { position: relative; display: grid; justify-items: center; gap: 7px; min-width: 0; background: var(--j-paper); color: var(--j-ink); padding: 10px 10px 14px; border: 1px solid var(--j-line); box-shadow: 3px 6px 0 #b3a18824; rotate: -4deg; transition: rotate 180ms ease; }
+.scrapbook-polaroid:hover { rotate: -1deg; }
+.scrapbook-tape { position: absolute; z-index: 2; left: 27%; top: -10px; width: 49%; height: 22px; background: #c9c3dfb3; rotate: 8deg; clip-path: polygon(0 5%, 100% 0, 97% 100%, 3% 90%); }
+.scrapbook-portrait { display: grid; place-items: center; width: 100%; aspect-ratio: 1.12; background: radial-gradient(ellipse at 50% 110%, #d3dfbd 0 35%, transparent 35%), #f7e3c9; border: 1px solid #decbb0; overflow: hidden; }
+.scrapbook-portrait > img, .scrapbook-portrait > svg { width: 88%; height: 100%; object-fit: contain; }
+.scrapbook-polaroid strong { font-size: 18px; }
+.scrapbook-polaroid small { font-size: 10px; color: var(--j-muted); }
+.scrapbook-ticket { min-width: 0; position: relative; padding: 18px 24px 14px; border: 1px solid #c5b09b; border-radius: 12px; background: #eae4f0; color: #54495e; rotate: 1deg; box-shadow: 0 4px 0 #b5a5b92b; }
+.scrapbook-ticket::before, .scrapbook-ticket::after { content: ""; position: absolute; top: 43%; width: 15px; height: 25px; background: var(--j-paper); border: 1px solid #c5b09b; }
+.scrapbook-ticket::before { left: -1px; border-radius: 0 20px 20px 0; border-left: 0; }
+.scrapbook-ticket::after { right: -1px; border-radius: 20px 0 0 20px; border-right: 0; }
+.scrapbook-ticket-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px; font-size: 9px; letter-spacing: .15em; opacity: .8; }
+.scrapbook-ticket-route { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 70px; gap: 9px; background: none; border: 0; border-bottom: 1px dashed #a798ad; padding: 12px 0; color: inherit; }
+.scrapbook-ticket-route strong { font-size: 26px; }
+.scrapbook-ticket-route > span { font-size: 15px; color: #8e7590; white-space: nowrap; }
+.scrapbook-ticket-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; }
+.scrapbook-ticket-bottom button { display: grid; gap: 6px; color: inherit; text-align: left; background: none; border: 0; min-height: 44px; padding: 0; }
+.scrapbook-ticket-bottom small { font-size: 10px; }
+.scrapbook-ticket-bottom strong { font-size: 15px; }
+.scrapbook-barcode { display: block; flex-shrink: 0; width: 76px; height: 29px; opacity: .6; background: repeating-linear-gradient(90deg, #5f5365 0 2px, transparent 2px 4px, #5f5365 4px 5px, transparent 5px 8px, #5f5365 8px 12px, transparent 12px 15px); }
+.scrapbook-ticket > p { color: #72667a; font-size: 10px; margin-top: 10px; }
+.scrapbook-stamp-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px dashed var(--j-line); padding-bottom: 13px; }
+.scrapbook-stamp-heading h3 { font-size: 16px; margin: 0; }
+.scrapbook-stamp-heading > span { color: var(--j-muted); font-size: 11px; }
+.scrapbook-stamps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; padding: 18px 0; }
+.scrapbook-stamp { display: grid; justify-items: center; align-content: start; gap: 7px; border: none; color: var(--j-ink); background: none; padding: 3px; min-width: 0; }
+.scrapbook-stamp-art { position: relative; display: grid; place-items: center; width: 94px; height: 94px; border: 1px dashed #b3a38c; border-radius: 24% 29% 25% 30%; background: var(--j-bg); rotate: -5deg; transition: rotate 180ms ease, scale 180ms ease; }
+.scrapbook-stamp:nth-child(even) .scrapbook-stamp-art { rotate: 5deg; }
+.scrapbook-stamp.collected .scrapbook-stamp-art { background: var(--j-mint); border: 2px solid #94aa80; }
+.scrapbook-stamp.waiting .travel-sticker { opacity: .65; filter: saturate(.65); }
+.scrapbook-stamp:hover .scrapbook-stamp-art { rotate: 0deg; scale: 1.04; }
+.scrapbook-stamp-check { display: grid; place-items: center; position: absolute; right: -4px; bottom: -1px; width: 23px; height: 23px; border: 2px solid var(--j-paper); background: #648569; color: #fff; border-radius: 50%; font-size: 13px; }
+.scrapbook-stamp strong { font-size: 13px; }
+.scrapbook-stamp small { font-size: 10px; line-height: 1.6; text-align: center; color: var(--j-muted); }
+.scrapbook-caption { font-size: 11px; text-align: center; color: var(--j-muted); }
+.prep-stages { gap: 10px; padding-top: 5px; }
+.prep-stages button { position: relative; flex-direction: column; justify-content: center; gap: 5px; padding: 10px 10px 12px; min-width: 118px; background: var(--j-paper); box-shadow: 0 3px 0 #c1af9424; }
+.prep-stages .travel-sticker { width: 50px; height: 50px; }
+.prep-stages button > span { position: absolute; top: 10px; left: 10px; color: var(--j-muted); font-size: 10px; }
+.prep-stages button[aria-current] { background: var(--j-mint); border-color: #98ac84; box-shadow: 0 3px 0 #98ac8450; }
+.prep-procedure { position: relative; border-left: 5px solid #b4c6a1; }
+.prep-procedure:nth-of-type(even) { border-left-color: #c6b8d2; }
+.prep-procedure[open] { background: linear-gradient(120deg, var(--j-paper), var(--j-bg)); }
+.prep-procedure[open] > summary { border-bottom: 1px dashed var(--j-line); margin-bottom: 16px; }
+.prep-step-number { border: 1px solid #b7c4a8; background: var(--j-mint); color: var(--j-ink); }
+.prep-passport { background: linear-gradient(120deg, var(--j-mint), var(--j-bg)); border: 1px solid #aab996; box-shadow: inset 4px 0 0 #94aa8044; }
+.prep-material-lid { position: relative; background: linear-gradient(135deg, #f2d5a5, #f8e7ca); box-shadow: inset 0 0 0 5px #fff1d355, var(--scrap-shadow); border-color: #b28e60; color: #59432c; padding: 24px; }
+.prep-material-lid::after { content: "PET\A SUITCASE"; white-space: pre; position: absolute; right: 14px; top: 12px; border: 1px dashed #b99870; padding: 5px; font-size: 7px; letter-spacing: .12em; rotate: 8deg; color: #876842; opacity: .7; pointer-events: none; }
+.prep-material-lid h2 { padding-right: 34px; }
+.prep-material-lid p { color: #7c6142; }
+.prep-material-filters { padding: 8px 0; gap: 9px; }
+.prep-material-filters button { border-radius: 10px 10px 5px 5px; border-bottom-width: 3px; }
+.prep-material-filters button[aria-pressed="true"] { background: var(--j-mint); border-color: #9bae8d; }
+.prep-file-grid { gap: 23px 18px; padding-top: 7px; }
+.prep-file-card { border-top: 5px solid #cfbfdf; padding-top: 19px; background: linear-gradient(180deg, var(--j-lilac), var(--j-paper) 100px); box-shadow: var(--scrap-shadow); transition: translate 180ms ease, box-shadow 180ms ease; }
+.prep-file-card.have { border-top-color: #a6ba93; background: linear-gradient(180deg, var(--j-mint), var(--j-paper) 100px); }
+.prep-file-card.missing { border-top-color: #ddba7b; background: linear-gradient(180deg, var(--j-amber), var(--j-paper) 100px); }
+.prep-file-card.expired { border-top-color: #d89d88; background: linear-gradient(180deg, var(--j-danger), var(--j-paper) 100px); }
+.prep-file-card::before { top: -13px; height: 12px; width: 55px; background: #cfbfdf; border-color: #bbaaC4; }
+.prep-file-card.have::before { background: #a6ba93; border-color: #98ac84; }
+.prep-file-card.missing::before { background: #ddba7b; border-color: #c4a56c; }
+.prep-file-card.expired::before { background: #d89d88; border-color: #b88773; }
+.prep-file-card > .travel-sticker { width: 61px; height: 61px; rotate: -6deg; }
+.prep-file-card > .prep-status { top: 23px; }
+.prep-file-card .prep-file-open { padding-top: 10px; width: 100%; border-top: 1px dashed var(--j-line); color: var(--bb-accent-ink); }
+.prep-file-card:hover { translate: 0 -3px; box-shadow: 0 5px 0 #ac947b26, 0 15px 25px #7658390c; }
+.prep-crossing-card { border-top: 5px solid #b6c89e; background: linear-gradient(180deg, var(--j-mint), var(--j-paper) 140px); box-shadow: var(--scrap-shadow); }
+.scrapbook-assistant-letter { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border: 1px dashed var(--j-line); background: var(--j-lilac); border-radius: 10px 25px 10px 25px; }
+.scrapbook-assistant-letter p { font-size: 14px; }
+.scrapbook-assistant-letter > span { margin-left: auto; font-size: 27px; color: #a282a1; }
+.prep-bottom-nav { bottom: 12px; width: min(calc(100% - 24px), 560px); border: 1px solid var(--j-line); border-radius: 26px; box-shadow: 0 5px 0 #b7a18a22, 0 8px 30px #66523b18; padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); }
+.prep-bottom-nav button { gap: 0; min-height: 65px; padding: 2px 0 5px; border-radius: 19px; }
+.prep-bottom-nav .travel-sticker { width: 39px; height: 39px; filter: saturate(.5); transition: translate 180ms ease; }
+.prep-bottom-nav button[aria-current] { background: var(--j-mint); }
+.prep-bottom-nav button[aria-current] .travel-sticker { filter: none; translate: 0 -2px; }
+.preparation-experience .j-pet-option { position: relative; border: 1px solid var(--j-line); border-radius: 14px; padding: 12px 12px 18px; box-shadow: 4px 6px 0 #b6a38d24; rotate: -2deg; }
+.preparation-experience .j-pet-option:nth-child(2) { rotate: 2deg; }
+.preparation-experience .j-pet-option:hover { rotate: 0deg; }
+.preparation-experience .j-pet-preview { position: relative; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--j-line); border-radius: 5px; aspect-ratio: 1.12; background: radial-gradient(ellipse at 50% 120%, #b8cba0 0 36%, transparent 36%), #e9e1ed; }
+.preparation-experience .j-pet-option:nth-child(2) .j-pet-preview { background: radial-gradient(ellipse at 50% 120%, #d9c09d 0 36%, transparent 36%), #f5ddbe; }
+.j-pet-preview > img { width: 90%; height: 90%; object-fit: contain; }
+.scrapbook-pet-label { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; color: #5d5249; font-size: 7px; letter-spacing: .1em; }
+.preparation-experience .j-pet-option h2 { margin-top: 12px; }
+.scrapbook-cover-scene { position: relative; isolation: isolate; width: min(100%, 520px); aspect-ratio: 1.65; margin: 0 auto 25px; background-position: center 77%; background-size: cover; border: 8px solid var(--j-paper); border-radius: 110px 110px 20px 20px; box-shadow: var(--scrap-shadow); }
+.scrapbook-cover-pet { position: absolute; width: 42%; height: 80%; left: 29%; bottom: 0; }
+.scrapbook-cover-pet > img { width: 100%; height: 100%; object-fit: contain; }
+.scrapbook-cover-bag { position: absolute; right: 3%; bottom: -8%; rotate: 10deg; }
+.scrapbook-cover-bag .travel-sticker { width: 110px; height: 110px; }
+.scrapbook-cover-passport { position: absolute; left: 0; bottom: -2%; rotate: -15deg; }
+.scrapbook-cover-passport .travel-sticker { width: 95px; height: 95px; }
+.scrapbook-cover-note { position: absolute; left: 8%; top: 22%; rotate: -8deg; padding: 10px 12px; background: #f6e9b8; color: #695137; box-shadow: 2px 4px 0 #6d4e3222; font-size: 11px; }
+.preparation-experience .j-cover-art { margin-top: 32px; padding-top: 15px; }
+.preparation-experience .j-floating-tag { background: var(--j-lilac); border-style: dashed; border-radius: 6px; }
+.journey-theme[data-theme="night"] .preparation-experience { --scrap-dots: #ded0aa0c; --scrap-shadow: 0 3px 0 #110e0c50, 0 12px 28px #110e0c22; }
+.journey-theme[data-theme="night"] .prep-next-card { background: #4e412b; border-color: #917b50; }
+.journey-theme[data-theme="night"] .prep-next-card h2 { color: #f8e4bb; }
+.journey-theme[data-theme="night"] .prep-next-card > p, .journey-theme[data-theme="night"] .prep-next-card dd { color: #dfccac; }
+.journey-theme[data-theme="night"] .prep-next-card dt, .journey-theme[data-theme="night"] .prep-next-card .prep-kicker { color: #c9b88f; }
+.journey-theme[data-theme="night"] .scrapbook-ticket { background: #494052; color: #f0deee; border-color: #8c7a92; }
+.journey-theme[data-theme="night"] .scrapbook-ticket > p { color: #cab9cc; }
+.journey-theme[data-theme="night"] .scrapbook-ticket::before, .journey-theme[data-theme="night"] .scrapbook-ticket::after { border-color: #8c7a92; }
+.journey-theme[data-theme="night"] .scrapbook-portrait { background: #51422f; border-color: var(--j-line); }
+.journey-theme[data-theme="night"] .scrapbook-room-light { background: linear-gradient(125deg, #30263835, #181c3b25); }
+.journey-theme[data-theme="night"] .scrapbook-room-stars { display: block; }
+.journey-theme[data-theme="night"] .scrapbook-room-time.day { display: none; }
+.journey-theme[data-theme="night"] .scrapbook-room-time.night { display: inline; color: #e6d49a; }
+.journey-theme[data-theme="night"] .prep-material-lid { background: #4d3d2b; color: #f0d4ac; }
+.journey-theme[data-theme="night"] .prep-material-lid p { color: #d5bd9b; }
+.journey-theme[data-theme="night"] .preparation-experience .j-eyebrow { color: #cbb18f; }
+.journey-theme[data-theme="night"] .prep-home-scene .real-room-switch button[aria-pressed="true"] { background: var(--j-mint); color: #d8e3cb; }
+.journey-theme.senior-mode .scrapbook-stamp strong, .journey-theme.senior-mode .scrapbook-stamp small, .journey-theme.senior-mode .scrapbook-caption, .journey-theme.senior-mode .scrapbook-room-moments > div, .journey-theme.senior-mode .scrapbook-camera-button { font-size: 14px; }
+.journey-theme.senior-mode .scrapbook-room-moments { flex-wrap: wrap; }
+.journey-theme.senior-mode .scrapbook-ticket-bottom strong { font-size: 18px; }
+@media (max-width: 800px) {
+  .preparation-experience .j-main.j-page-home { padding: 6px 16px 28px; }
+  .prep-trip-header { padding: 3px 0 6px; }
+  .prep-home-scene { margin: 0; }
+  .prep-home-scene .city-room-section { border: 4px solid var(--j-paper); border-radius: 22px; }
+  .prep-home-scene .real-room-toolbar { padding: 5px 4px 8px; }
+  .prep-home-scene .real-room-toolbar > span { font-size: 10px; }
+  .prep-home-scene .real-room-switch button { padding: 5px 7px; font-size: 10px; }
+  .scrapbook-room-moments { padding: 6px 3px; }
+  .scrapbook-room-moments > div { font-size: 10px; gap: 3px; }
+  .scrapbook-camera-button { font-size: 10px; gap: 2px; padding-right: 6px; }
+  .prep-next-card { margin-top: 6px; padding-top: 26px; }
+  .prep-next-card h2 { font-size: 22px; }
+  .scrapbook-task-sticker .travel-sticker { width: 44px; height: 44px; }
+  .scrapbook-board { padding: 19px 15px 17px; margin-top: 24px; }
+  .scrapbook-board-title { margin-bottom: 23px; }
+  .scrapbook-board-title h2 { font-size: 18px; }
+  .scrapbook-board-title .prep-kicker { font-size: 9px; letter-spacing: .03em; }
+  .scrapbook-board-title > .travel-sticker { width: 45px; height: 45px; }
+  .scrapbook-keepsakes { grid-template-columns: 108px minmax(0,1fr); gap: 13px; margin-bottom: 24px; }
+  .scrapbook-polaroid { padding: 7px 6px 10px; gap: 5px; }
+  .scrapbook-polaroid strong { font-size: 14px; }
+  .scrapbook-polaroid small { font-size: 8px; }
+  .scrapbook-ticket { padding: 11px 14px 10px; rotate: 1.5deg; }
+  .scrapbook-ticket-top { font-size: 7px; letter-spacing: .05em; }
+  .scrapbook-ticket-top > span:last-child { display: none; }
+  .scrapbook-ticket-route { min-height: 51px; gap: 4px; }
+  .scrapbook-ticket-route strong { font-size: 19px; }
+  .scrapbook-ticket-route > span { font-size: 10px; }
+  .scrapbook-ticket-bottom { padding-top: 8px; }
+  .scrapbook-ticket-bottom strong { font-size: 11px; }
+  .scrapbook-ticket-bottom small { font-size: 8px; }
+  .scrapbook-barcode { width: 29px; height: 22px; }
+  .scrapbook-ticket > p { font-size: 8px; }
+  .scrapbook-stamps { gap: 6px; }
+  .scrapbook-stamp-art { width: 63px; height: 63px; }
+  .scrapbook-stamp-art .travel-sticker { width: 47px; height: 47px; }
+  .scrapbook-stamp strong { font-size: 11px; }
+  .scrapbook-stamp small { font-size: 9px; }
+  .scrapbook-stamp-heading h3 { font-size: 14px; }
+  .scrapbook-caption { font-size: 10px; text-align: left; }
+  .prep-file-card > .travel-sticker { width: 53px; height: 53px; }
+  .prep-file-card > .prep-status { top: 7px; right: 7px; }
+  .prep-file-grid { gap: 24px 12px; }
+  .prep-file-card { padding-top: 27px; }
+  .prep-stages button { min-width: 103px; flex-basis: 103px; }
+  .prep-stages .travel-sticker { width: 44px; height: 44px; }
+  .scrapbook-cover-bag .travel-sticker { width: 77px; height: 77px; }
+  .scrapbook-cover-passport .travel-sticker { width: 65px; height: 65px; }
+  .scrapbook-cover-note { font-size: 9px; padding: 7px; left: 3%; }
+  .scrapbook-assistant-letter { padding: 12px; gap: 8px; }
+  .scrapbook-assistant-letter .travel-sticker { width: 49px; height: 49px; }
+  .scrapbook-assistant-letter p { font-size: 13px; }
+  .preparation-experience .j-pet-option { padding: 8px 8px 14px; }
+  .scrapbook-pet-label { font-size: 6px; letter-spacing: 0; }
+}
+@media (max-width: 360px) {
+  .scrapbook-keepsakes { grid-template-columns: 88px minmax(0,1fr); gap: 10px; }
+  .scrapbook-ticket { padding: 10px 12px; }
+  .scrapbook-ticket-route strong { font-size: 16px; }
+  .scrapbook-ticket-route > span { font-size: 8px; }
+  .scrapbook-stamps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .scrapbook-room-moments > div > span:last-child { max-width: 100px; }
+  .prep-trip-actions button { padding-left: 7px; padding-right: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrapbook-stamp-art, .scrapbook-polaroid, .prep-file-card, .prep-bottom-nav .travel-sticker { transition: none; }
+  .prep-file-card:hover, .scrapbook-stamp:hover .scrapbook-stamp-art { translate: none; scale: none; }
+}

@@ -1,0 +1,50 @@
+.paw-page-transition { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 80; opacity: 0; contain: layout paint; display: grid; place-items: center; background: radial-gradient(circle at 1px 1px, #96764f12 .8px, transparent 1px) 0 0 / 15px 15px, var(--j-bg); }
+.paw-page-transition[data-active] { pointer-events: auto; }
+.paw-page-transition * { pointer-events: none; }
+.paw-transition-glow { position: absolute; left: 50%; top: 48%; width: min(110vw, 750px); height: min(100vh, 680px); transform: translate(-50%, -50%) rotate(-20deg); background: radial-gradient(ellipse, #efd8db70, #e9e0ed30 50%, transparent 72%); }
+.paw-interlude-card { position: relative; display: grid; justify-items: center; width: min(78vw, 350px); padding: 32px 20px 26px; border: 1px solid var(--j-line); border-radius: 22px 29px 24px 20px; background: repeating-linear-gradient(0deg, transparent 0 27px, #acb89e13 27px 28px), var(--j-paper); box-shadow: 4px 7px 0 #af947d15, 0 15px 45px #82634b0c; color: var(--j-ink); text-align: center; z-index: 1; }
+.paw-interlude-tape { position: absolute; top: -10px; left: calc(50% - 45px); width: 90px; height: 24px; background: repeating-linear-gradient(90deg, #bccba6b3 0 5px, #d8dfbccc 5px 10px); rotate: -5deg; clip-path: polygon(0 8%,100% 0,97% 100%,3% 92%); }
+.paw-interlude-eyebrow { font-size: 9px; letter-spacing: .22em; color: var(--j-muted); }
+.paw-interlude-seal { position: relative; display: grid; place-items: center; width: 164px; height: 164px; margin: 21px 0 18px; border: 1px dashed #c7a6a0; border-radius: 45% 50% 44% 50%; background: var(--j-peach); }
+.paw-interlude-mascot { display: block; width: 112px; height: 118px; filter: drop-shadow(0 5px 0 #b3817618); }
+.paw-interlude-mascot svg { display: block; width: 100%; height: 100%; }
+.paw-interlude-seal > i, .paw-interlude-seal > b { position: absolute; font-style: normal; font-weight: 400; color: #bd8b86; }
+.paw-interlude-seal > i { right: -5px; bottom: 17px; font-size: 26px; rotate: 15deg; }
+.paw-interlude-seal > b { left: -8px; top: 13px; font-size: 26px; color: #c6a56a; }
+.paw-interlude-card > strong { font-size: 21px; font-weight: 800; line-height: 1.6; }
+.paw-interlude-card > p { margin: 6px 0 0; font-size: 13px; line-height: 1.8; color: var(--j-muted); }
+.paw-interlude-trail { display: flex; gap: 7px; padding: 18px 0; }
+.paw-interlude-trail > i { width: 5px; height: 5px; border-radius: 50%; background: #acbd99; }
+.paw-interlude-trail > i:nth-child(2) { background: #d6ae9c; }
+.paw-interlude-trail > i:nth-child(3) { background: #b6a7c4; }
+.paw-interlude-card > small { font-size: 8px; letter-spacing: .12em; color: var(--j-muted); }
+.floating-cat-paw { position: absolute; display: block; width: clamp(32px, 4vw, 49px); aspect-ratio: 100 / 105; opacity: 0; filter: drop-shadow(0 5px 8px #8d665c1c); }
+.floating-cat-paw svg { display: block; width: 100%; height: 100%; }
+.paw-number-0 { left: calc(50% - 225px); top: calc(50% + 115px); }
+.paw-number-1 { left: calc(50% - 220px); top: calc(50% - 75px); width: 40px; }
+.paw-number-2 { left: calc(50% + 175px); top: calc(50% + 75px); width: 58px; }
+.paw-number-3 { left: calc(50% + 180px); top: calc(50% - 150px); }
+.paw-number-4 { left: calc(50% + 80px); top: calc(50% - 245px); width: 34px; }
+.journey-theme[data-theme="night"] .paw-page-transition { background: radial-gradient(circle at 1px 1px, #ded0aa0c .8px, transparent 1px) 0 0 / 15px 15px, var(--j-bg); }
+.journey-theme[data-theme="night"] .paw-transition-glow { background: radial-gradient(ellipse, #5239454d, transparent 70%); }
+.journey-theme[data-theme="night"] .paw-interlude-mascot, .journey-theme[data-theme="night"] .floating-cat-paw { filter: brightness(.88) drop-shadow(0 5px 8px #110b1222); }
+.journey-theme.senior-mode .paw-interlude-card > strong { font-size: 24px; }
+.journey-theme.senior-mode .paw-interlude-card > p { font-size: 17px; }
+@media (max-width: 600px) {
+  .paw-interlude-card { padding: 28px 15px 23px; }
+  .paw-interlude-card > strong { font-size: 19px; }
+  .paw-number-0 { left: 1%; }
+  .paw-number-1 { left: 3%; }
+  .paw-number-2 { left: auto; right: 1%; width: 38px; }
+  .paw-number-3 { left: auto; right: 3%; }
+  .paw-number-4 { left: 70%; }
+}
+@media (max-height: 550px) {
+  .paw-interlude-card { padding: 18px 15px; }
+  .paw-interlude-seal { width: 110px; height: 110px; margin: 10px 0; }
+  .paw-interlude-mascot { width: 83px; height: 87px; }
+  .paw-interlude-trail { padding: 10px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paw-page-transition { display: none; }
+}
