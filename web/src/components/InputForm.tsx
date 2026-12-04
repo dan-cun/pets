@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { ChangeEvent } from 'react';
 import type { Field } from '../lib/fields';
 import { getFieldValue } from '../lib/fields';
@@ -12,12 +13,15 @@ interface Props {
 
 export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
   const { t } = useTC();
+  const idPrefix = useId();
+  const fieldId = (field: Field) => idPrefix + '-' + field.key;
 
   function renderField(field: Field) {
     const raw = getFieldValue(values, field.key);
     if (field.type === 'select') {
       return (
         <select
+          id={fieldId(field)}
           className="input"
           value={String(raw ?? '')}
           onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(field.key, e.target.value)}
@@ -33,7 +37,9 @@ export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
     if (field.type === 'boolean') {
       return (
         <button
+          id={fieldId(field)}
           type="button"
+          aria-pressed={Boolean(raw)}
           className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-sm ${
             raw ? 'border-teal-600 bg-[var(--bb-accent-soft)] text-[var(--bb-accent-ink)]' : ''
           }`}
@@ -59,6 +65,7 @@ export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
             </span>
           </div>
           <input
+            id={fieldId(field)}
             type="range"
             className="w-full accent-teal-600"
             min={field.min}
@@ -73,6 +80,7 @@ export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
     if (field.type === 'date') {
       return (
         <input
+          id={fieldId(field)}
           type="date"
           className="input"
           value={typeof raw === 'string' ? raw : ''}
@@ -85,6 +93,7 @@ export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
     if (field.type === 'text') {
       return (
         <input
+          id={fieldId(field)}
           type="text"
           className="input"
           value={typeof raw === 'string' ? raw : ''}
@@ -97,6 +106,7 @@ export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
     return (
       <div className="relative">
         <input
+          id={fieldId(field)}
           type="number"
           className="input pr-14"
           min={field.min}
@@ -137,7 +147,7 @@ export function InputForm({ fields, values, onChange, onlyGroup }: Props) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {list.map((field) => (
               <div key={field.key}>
-                <label className="label">{t(field.label)}</label>
+                <label className="label" htmlFor={fieldId(field)}>{t(field.label)}</label>
                 {renderField(field)}
                 {field.type !== 'slider' && field.hint ? (
                   <p className="mt-1 text-[11px] muted">{t(field.hint)}</p>
