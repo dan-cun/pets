@@ -6,7 +6,7 @@ import { initNativeShell } from '../lib/nativeShell';
 import { loadTC, TCContext, toHongKong } from '../lib/tc';
 import { workspaceLocalStorage } from '../lib/游客空间';
 import { InputForm } from '../components/InputForm';
-import { Drawer } from '../components/shared/Drawer';
+import { Drawer, closeTopDrawer } from '../components/shared/Drawer';
 import { petFields } from '../modules/pet/PetModule';
 import { FullscreenScene, type SceneAction } from './全屏场景';
 import { ServerAlbum, STAGE_TITLES } from './服务端画册';
@@ -17,6 +17,10 @@ import { downloadOfflineGuide } from './准备模型';
 import { TravelReadiness } from './出行准备度';
 import { JourneyIcon } from './场景插画';
 import { StageTasks, STAGE_HINTS } from './阶段任务';
+import { PawPageTransition } from './猫爪转场';
+import { FirstJourneySetup, backFirstJourneySetup } from './首次入屋';
+import { JourneyTour } from './旅程引导';
+import { WelcomeCover } from './欢迎封面';
 import './小屋样式.css';
 import './出发准备样式.css';
 import './旅行手账样式.css';
@@ -32,6 +36,16 @@ export function PetJourney() {
   const [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [panel, setPanel] = useState<Panel>(null), [viewStage, setViewStage] = useState<JourneyStage>('profile');
   const [previewStage, setPreviewStage] = useState<JourneyStage | null>(null);
+  const [setupNew, setSetupNew] = useState(false), [tourOpen, setTourOpen] = useState(false);
+  const tourRef = useRef(tourOpen); tourRef.current = tourOpen;
+  const creating = useRef(false);
+  const closeTour = useCallback((completed: boolean) => {
+    try { workspaceLocalStorage.setItem('bb.journey.tour.v1', completed ? 'completed' : 'skipped'); } catch { /* Current session still closes the tour. */ }
+    setTourOpen(false);
+  }, []);
+  const [transitionSequence, setTransitionSequence] = useState(0), [transitionActive, setTransitionActive] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const finishTransition = useCallback(() => setTransitionActive(false), []);
   const [extra, setExtra] = useState<PetExtra | null>(null), [calculating, setCalculating] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<string | null>(null), [name, setName] = useState('毛孩子');
   const [draft, setDraft] = useState<PetInput>(() => PetInputSchema.parse({ route: 'mainland-macau', species: 'cat' }));
@@ -66,7 +80,8 @@ export function PetJourney() {
       const items = response.journeys.map(item => JourneySchema.parse(item)); setJourneys(items);
       const activeId = workspaceLocalStorage.getItem('bb.active.journey.v2');
       const active = items.find(item => item.id === activeId) ?? items[0];
-      if (active) enter(active); else { setJourney(null); setPanel(null); }
+      if (active) { enter(active); setTourOpen(!workspaceLocalStorage.getItem('bb.journey.tour.v1')); }
+      else { setJourney(null); setPanel(null); }
     } catch (reason) { if (mounted.current) setError(errorText(reason)); }
     finally { if (mounted.current) setLoading(false); }
   }, []);
@@ -78,6 +93,7 @@ export function PetJourney() {
   }, [senior, theme]);
   useEffect(() => {
     const navigate = () => {
+      if (window.location.hash.startsWith('#setup/')) return;
       const current = journeyRef.current; if (!current) return;
       const candidate = window.location.hash.replace(/^#stage\//, '') as JourneyStage;
       if (JOURNEY_STAGES.includes(candidate) && (candidate === current.currentStage || current.completedStages.includes(candidate))) setViewStage(candidate);
@@ -85,11 +101,14 @@ export function PetJourney() {
       setPanel(null); setSelectedMaterial(null);
     };
     const back = () => {
+      if (tourRef.current) { closeTour(false); return true; }
+      if (backFirstJourneySetup()) return true;
+      if (closeTopDrawer()) return true;
       if (materialRef.current) { setSelectedMaterial(null); return true; }
       if (panelRef.current === 'cabinet' && cabinetBack.current()) return true;
       if (panelRef.current) { setPanel(null); return true; } return false;
     };
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !document.querySelector('[role="dialog"]')) back(); };
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[role="dialog"]')) back(); };
     let cleanup: (() => void) | undefined; let disposed = false;
     void initNativeShell(back).then(fn => { if (disposed) fn(); else cleanup = fn; });
     window.addEventListener('hashchange', navigate); window.addEventListener('popstate', navigate); window.addEventListener('keydown', key);
@@ -136,11 +155,24 @@ export function PetJourney() {
     } catch (reason) { if (mounted.current) setError(errorText(reason)); }
     finally { if (mounted.current) setSaving(false); }
   }
+  async function createFromSetup(data: { name: string; input: PetInput }, commitAppearance: () => void) {
+    if (creating.current) return;
+    creating.current = true;
+    try {
+      const response = await authRequest<{ journey: Journey }>('/api/pet/journeys', {
+        method: 'POST', body: JSON.stringify(data), signal: AbortSignal.timeout(20000),
+      });
+      if (!mounted.current) throw new Error('空间已关闭，本次结果不会带入其他身份。');
+      const next = JourneySchema.parse(response.journey);
+      try { commitAppearance(); } catch { setNotice('旅程已保存，浏览器暂时无法保存外观偏好。'); }
+      enter(next); setSetupNew(false); setTourOpen(!workspaceLocalStorage.getItem('bb.journey.tour.v1'));
+    } finally { creating.current = false; }
+  }
   async function advance() {
     if (!journey || saving || !journey.gate.allowed || readOnly) return; setSaving(true); setError('');
     try {
       const data = await authRequest<{ journey: Journey }>(`/api/pet/journeys/${journey.id}/advance`, { method: 'POST', body: JSON.stringify({ stage: journey.currentStage, confirmed: true, revision: journey.revision }), signal: AbortSignal.timeout(20000) });
-      if (mounted.current && journeyRef.current?.id === journey.id) { enter(JourneySchema.parse(data.journey)); setNotice(data.journey.finishedAt ? '旅途愉快，我们到啦！沿途的照片已经收进画册。' : '这一阶段完成了，和小旅伴一起进入下一站。'); }
+      if (mounted.current && journeyRef.current?.id === journey.id) { enter(JourneySchema.parse(data.journey)); setTransitionActive(true); setTransitionSequence(value => value + 1); setNotice(data.journey.finishedAt ? '旅途愉快，我们到啦！沿途的照片已经收进画册。' : '这一阶段完成了，和小旅伴一起进入下一站。'); }
     } catch (reason) { if (mounted.current) setError(errorText(reason)); }
     finally { if (mounted.current) setSaving(false); }
   }
@@ -150,13 +182,19 @@ export function PetJourney() {
   }
   const shown = previewStage ?? viewStage;
   const titles: Record<string, string> = { profile: journey ? '行程与宠物档案' : '建立我们的旅程', calendar: '旅程日程', materials: '材料行李箱', pending: '待核信箱', map: '这一程怎么走', album: finished ? '旅途愉快 · 沿途画册' : '旅途画册', settings: '旅程与设置', sources: '适用政策依据' };
+  if (loading || (!journey && error)) return <WelcomeCover busy={loading} error={error} onEnter={() => void reload()} />;
+  if (!journey || setupNew) return <TCContext.Provider value={{ enabled: tc, toggle: () => void toggleTC(), t }}><FirstJourneySetup onCreate={createFromSetup} onCancel={journey ? () => { setSetupNew(false); window.history.replaceState(null, '', `#stage/${journey.currentStage}`); } : undefined} /></TCContext.Provider>;
   return <TCContext.Provider value={{ enabled: tc, toggle: () => void toggleTC(), t }}><div className="journey-app journey-workspace">
-    <FullscreenScene stage={viewStage} routeId={input.route} name={journey?.name ?? name} species={input.species} bubble={loading ? '正在打开你的专属旅程…' : !journey ? '先认识这位小旅伴，一起选好下一站吧。' : STAGE_HINTS[viewStage]} completed={finished} busy={loading || saving}
+    <div ref={sceneRef} inert={transitionActive || tourOpen}>
+    <FullscreenScene interactive={!panel && !selectedMaterial && !transitionActive && !tourOpen} stage={viewStage} routeId={input.route} name={journey?.name ?? name} species={input.species} bubble={loading ? '正在打开你的专属旅程…' : !journey ? '先认识这位小旅伴，一起选好下一站吧。' : STAGE_HINTS[viewStage]} completed={finished} busy={loading || saving}
       onAction={open} nextLabel={!journey ? '建立我们的旅程' : readOnly ? '回到当前阶段' : journey.gate.allowed ? '确认本阶段，准备下一站' : '看看本阶段还差什么'} nextDisabled={false}>
       <div className="journey-toolbar"><span>{journey ? routeTitle(journey.input.route) : t('一只小旅伴，一段新旅程')}</span><div><button aria-label={t('查看旅程与设置')} onClick={() => setPanel('settings')}><JourneyIcon name="edit" size={17} /></button><button aria-label={t('适老大字')} aria-pressed={senior} onClick={() => setSenior(value => !value)}>Aa</button></div></div>
       {(error || notice) && <div className="journey-status" role={error ? 'alert' : 'status'}><span>{t(error || notice)}</span><button aria-label={t('关闭提示')} onClick={() => { setNotice(''); setError(''); }}>×</button>{error && !journey && <button onClick={() => void reload()}>{t('重试')}</button>}</div>}
     </FullscreenScene>
-    {panel && !['chat', 'cabinet'].includes(panel) && <Drawer open title={panel === 'task' ? `${previewStage ? '预览 · ' : ''}${STAGE_TITLES[shown]}` : titles[panel] ?? '旅程'} onClose={() => { setPanel(null); setPreviewStage(null); }}>
+    </div>
+    <PawPageTransition pageKey={String(transitionSequence)} content={sceneRef} durationMs={800} onComplete={finishTransition} />
+    {tourOpen && <JourneyTour onClose={closeTour} />}
+    {panel && !['chat', 'cabinet'].includes(panel) && <Drawer key={panel} open title={panel === 'task' ? `${previewStage ? '预览 · ' : ''}${STAGE_TITLES[shown]}` : titles[panel] ?? '旅程'} onClose={() => { setPanel(null); setPreviewStage(null); }}>
       {error && <p className="j-notice danger" role="alert">{t(error)}</p>}
       {panel === 'task' && <StageTasks stage={shown} journey={journey} extra={extra} input={input} records={records} onRecords={setRecords} preview={Boolean(previewStage)} readOnly={readOnly} finished={finished} saving={saving} onSave={() => records && void persist({ records })} onAdvance={() => void advance()} onProfile={() => setPanel('profile')} onMaterials={() => setPanel('materials')} onSources={() => setPanel('sources')} />}
       {panel === 'profile' && <form className="journey-stack" onSubmit={event => void saveProfile(event)}>
@@ -173,7 +211,7 @@ export function PetJourney() {
       {panel === 'pending' && <div className="journey-stack"><p className="j-notice">{t('当前依据日期')}：{extra?.asOf ?? t('尚未取得')}。{t('这里不是实时政策通知。')}</p>{pending.map(item => <article className="j-card" key={item.topic}><h3>{t(item.topic)}</h3><a className="j-source-link" href={`tel:${item.hotline.replace(/[^\d+]/g, '')}`}>{item.hotline}</a></article>)}{!pending.length && <p>{t('当前没有单列的待核项目，出发前仍需核对最新要求。')}</p>}<button className="j-button" onClick={() => setPanel('sources')}>{t('查看依据')}</button></div>}
       {panel === 'sources' && <div className="journey-stack"><p className="j-notice">{t('规则包不是实时全量政策核准，以下保留实际收录来源。')}</p>{extra?.policyRefs.map(ref => <article className="j-card" key={ref.id}><span className="j-tag">{t(ref.status === 'pending' ? '待核' : '已收录')} · {ref.authorityLevel ?? '—'}</span><h3>{t(ref.title)}</h3><p>{t('生效日期')}：{ref.effectiveFrom ?? t('未注明')}</p>{ref.sources.map(source => <a className="j-source-link" key={source.url} href={source.url} target="_blank" rel="noreferrer">{t(source.name)} ↗</a>)}</article>)}</div>}
       {panel === 'album' && journey && <ServerAlbum key={journey.id} journeyId={journey.id} stage={journey.currentStage} completedStages={journey.completedStages} finished={finished} />}
-      {panel === 'settings' && <div className="journey-stack"><button className="j-button" onClick={() => setTheme(current => current === 'light' ? 'night' : 'light')}>{t(theme === 'light' ? '切换夜间模式' : '切换日间模式')}</button><button className="j-button" disabled={tcBusy} onClick={() => void toggleTC()}>{tc ? '切换简体' : '切换繁體'}</button><button className="j-button" onClick={() => setPanel('cabinet')}>{t('打开日常宠物档案柜')}</button><h3>{t('我的旅程')}</h3>{journeys.map(item => <button className="journey-route-card" key={item.id} disabled={saving} onClick={() => enter(item)}><div><strong>{item.name} · {routeTitle(item.input.route)}</strong><p>{item.finishedAt ? t('已结束') : t(STAGE_TITLES[item.currentStage])}</p></div></button>)}<button className="j-button" disabled={saving} onClick={() => { setJourney(null); setExtra(null); setViewStage('profile'); setName('毛孩子'); setDraft(PetInputSchema.parse({ route: 'mainland-macau', species: 'cat' })); setPanel('profile'); }}>{t('另建一段新旅程')}</button><button className="j-button" onClick={() => void reload()}>{t('重新从服务端载入')}</button></div>}
+      {panel === 'settings' && <div className="journey-stack"><button className="j-button" onClick={() => { setPanel(null); setTourOpen(true); }}>{t('重看新手引导')}</button><button className="j-button" onClick={() => setTheme(current => current === 'light' ? 'night' : 'light')}>{t(theme === 'light' ? '切换夜间模式' : '切换日间模式')}</button><button className="j-button" disabled={tcBusy} onClick={() => void toggleTC()}>{tc ? '切换简体' : '切换繁體'}</button><button className="j-button" onClick={() => setPanel('cabinet')}>{t('打开日常宠物档案柜')}</button><h3>{t('我的旅程')}</h3>{journeys.map(item => <button className="journey-route-card" key={item.id} disabled={saving} onClick={() => enter(item)}><div><strong>{item.name} · {routeTitle(item.input.route)}</strong><p>{item.finishedAt ? t('已结束') : t(STAGE_TITLES[item.currentStage])}</p></div></button>)}<button className="j-button" disabled={saving} onClick={() => { setPanel(null); setSetupNew(true); }}>{t('另建一段新旅程')}</button><button className="j-button" onClick={() => void reload()}>{t('重新从服务端载入')}</button></div>}
     </Drawer>}
     {panel === 'chat' && <TravelReadiness input={input} onClose={() => setPanel(null)} onApply={async next => {
       if (journey) { const saved = await persist({ input: next }); if (!saved) throw new Error('资料尚未保存，请重试。'); setPanel(null); }

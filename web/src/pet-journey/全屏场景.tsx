@@ -1,8 +1,16 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import type { RouteId } from "@baybridge/shared";
 import { useTC } from "../lib/tc";
 import { JourneyIcon, PetFigure, type JourneyIconName } from "./场景插画";
+import { Drawer } from "../components/shared/Drawer";
+import { useCatCompanion } from "./猫咪互动";
+import { useDogCompanion } from "./狗狗互动";
+import { DOG_APPEARANCES, DOG_APPEARANCE_KEY, dogArtwork, readDogAppearance } from "./狗狗外观";
+import { CAT_NAMES, type CatSkinId } from "./猫咪外观";
+import { workspaceLocalStorage } from "../lib/游客空间";
+import { PetSoundCredit } from "./宠物声音";
 import "./全屏场景.css";
+import "./场景互动.css";
 
 export type SceneStage = "profile" | "health" | "documents" | "departure" | "exit" | "entry" | "quarantine";
 export type SceneAction = "profile" | "calendar" | "materials" | "pending" | "chat" | "map" | "album" | "next";
@@ -18,6 +26,7 @@ interface FullscreenSceneProps {
   nextLabel: string;
   nextDisabled: boolean;
   busy?: boolean;
+  interactive?: boolean;
   children?: ReactNode;
 }
 
@@ -49,11 +58,26 @@ const OBJECTS: ReadonlyArray<{ action: SceneAction; label: string; detail: strin
 
 /** 只负责场景与入口呈现；实际闸门、旅程和相册权限由上层及服务端负责。 */
 export function FullscreenScene({
-  stage, routeId, name, species, bubble, completed, onAction, nextLabel, nextDisabled, busy = false, children,
+  stage, routeId, name, species, bubble, completed, onAction, nextLabel, nextDisabled, busy = false, interactive = true, children,
 }: FullscreenSceneProps) {
   const { t } = useTC();
   const titleId = useId();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [interactionFeedback, setInteractionFeedback] = useState(false);
+  const [dogSaveError, setDogSaveError] = useState(false);
+  useEffect(() => { if (!interactive) setAppearanceOpen(false); }, [interactive]);
+  useEffect(() => { setInteractionFeedback(false); }, [stage, species]);
+  const [dogAppearance, setDogAppearance] = useState(readDogAppearance);
+  const enabled = interactive && !busy && !appearanceOpen;
+  const cat = useCatCompanion(enabled && species === "cat");
+  const dog = useDogCompanion(enabled && species === "dog", dogAppearance);
+  const companion = species === "cat" ? cat : dog;
+  function chooseDogAppearance(value: typeof dogAppearance) {
+    setDogAppearance(value);
+    try { workspaceLocalStorage.setItem(DOG_APPEARANCE_KEY, value); setDogSaveError(false); }
+    catch { setDogSaveError(true); }
+  }
   const current = STAGES[stage];
   const [origin, destination] = ROUTE_PLACES[routeId];
   const atDestination = stage === "entry" || stage === "quarantine" || completed;
@@ -104,14 +128,28 @@ export function FullscreenScene({
       </nav>
 
       <div className="fsj-companion-area">
-        <div className="fsj-speech" role="status">{completed && <strong className="fsj-finish-inline"><JourneyIcon name="spark" size={23} />{t("旅途愉快")}</strong>}<p>{t(completed ? "终于可以安心在一起了。接下来，去创造新的回忆吧。" : bubble)}</p></div>
-        <div className="fsj-companion" role="img" aria-label={`${name} · ${t(species === "cat" ? "猫咪旅伴" : "狗狗旅伴")}`}>
+        <div className="fsj-speech" role="status">{completed && <strong className="fsj-finish-inline"><JourneyIcon name="spark" size={23} />{t("旅途愉快")}</strong>}<p>{t(interactionFeedback ? companion.label : completed ? "终于可以安心在一起了。接下来，去创造新的回忆吧。" : bubble)}</p></div>
+        <button type="button" className="fsj-companion fsj-pet-button" aria-label={t("摸摸") + name} disabled={!enabled} onClick={() => { setInteractionFeedback(true); companion.pat(); }}>
           <span className="fsj-pet-shadow" aria-hidden="true" />
-          <PetFigure species={species} mood={completed ? "pass" : busy ? "checking" : "idle"} />
-        </div>
+          {enabled ? companion.actor : <PetFigure species={species} mood={completed ? "pass" : busy ? "checking" : "idle"} dogAppearance={dogAppearance} />}
+        </button>
         <span className="fsj-pet-name">{name}</span>
       </div>
 
+    </div>
+
+    <div className="fsj-pet-controls">
+      <div className="fsj-pet-control-row">
+        <div className="fsj-pet-actions" role="group" aria-label={t(species === "cat" ? "猫咪互动" : "狗狗互动")}>
+          {([{ action: "idle", label: "待机", icon: "home" }, { action: "eat", label: "喂食", icon: "food" }, { action: "play", label: "陪玩", icon: "spark" }] as const).map(item => <button type="button" key={item.action} disabled={!enabled} aria-pressed={companion.action === item.action}
+            onClick={() => { setInteractionFeedback(true); companion.startAction(item.action); }}><JourneyIcon name={item.icon} size={18} /><span>{t(item.label)}</span></button>)}
+        </div>
+        <button type="button" className="fsj-pet-utility" aria-label={t("更换宠物外观")} title={t("更换宠物外观")} aria-haspopup="dialog" aria-expanded={appearanceOpen} disabled={!enabled} onClick={() => setAppearanceOpen(true)}><JourneyIcon name="pet" size={19} /></button>
+        <button type="button" className="fsj-pet-utility" aria-label={t(companion.sound ? "关闭宠物声音" : "开启宠物声音")} title={t(companion.sound ? "关闭宠物声音" : "开启宠物声音")} aria-pressed={companion.sound} disabled={!enabled} onClick={() => void companion.toggleSound()}>
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h4l5-4v14l-5-4H4Z" />{companion.sound ? <path d="M17 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14" /> : <path d="m17 9 5 6m0-6-5 6" />}</svg>
+        </button>
+      </div>
+      {((species === "cat" && cat.animationNotice) || companion.soundError) && <p className="fsj-control-feedback" role="status">{t(companion.soundError || cat.animationNotice)}</p>}
     </div>
 
     <footer className="fsj-footer">
@@ -123,5 +161,17 @@ export function FullscreenScene({
         <JourneyIcon name="arrow" size={19} />
       </button>
     </footer>
+    {appearanceOpen && interactive && <Drawer open title={t("小旅伴外观")} onClose={() => setAppearanceOpen(false)}>
+      <div className="fsj-appearance-panel">
+        <div className="fsj-appearance-options" role="group" aria-label={t(species === "cat" ? "选择猫外观" : "选择狗狗外观")}>
+          {species === "cat" ? (Object.keys(CAT_NAMES) as CatSkinId[]).map(value => <button type="button" key={value} aria-pressed={cat.skin === value} onClick={() => cat.chooseAppearance(value)}>
+            <img src={`${import.meta.env.BASE_URL}assets/cats/${value}/portrait.webp`} alt="" loading="lazy" /><span>{t(CAT_NAMES[value])}</span></button>)
+            : DOG_APPEARANCES.map(value => <button type="button" key={value.id} aria-pressed={dogAppearance === value.id} onClick={() => chooseDogAppearance(value.id)}><img src={dogArtwork(value.id, "idle").source} alt="" loading="lazy" /><span>{t(value.name)}</span></button>)}
+        </div>
+        {(species === "cat" ? cat.appearanceSaveError : dogSaveError) && <p role="status">{t("浏览器暂时无法保存外观，本次选择仍然有效。")}</p>}
+        <p>{t("外观只影响形象；待机、喂食和陪玩可直接在主场景操作。互动不改变旅程、健康或物资记录。")}</p>
+        <PetSoundCredit species={species} />
+      </div>
+    </Drawer>}
   </section>;
 }

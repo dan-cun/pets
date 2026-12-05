@@ -3,6 +3,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'C:/Users/12241/mp
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { enterHouse, waitCover, readJourneys } = require('./入屋验收工具.cjs');
 const base = process.env.JOURNEY_BROWSER_URL || 'http://localhost:5173';
 const output = path.resolve('验收记录/七阶段画册-20261205'); fs.mkdirSync(output, { recursive: true });
 const report = { passed: false, source: 'real_Chromium_local_HTTP_existing_WebP_synthetic_personal_records', checks: [], errors: [], modelStages: [], limitations: ['不是实际官方办理或政策时效核准', '浏览器专项不能替代Android实机'] };
@@ -18,8 +19,7 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
   const offset = days => new Date(Date.parse(day + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
   try {
     await page.goto(base, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: '以游客身份开始', exact: true }).click();
-    await page.locator('.fsj-scene').waitFor(); await page.waitForFunction(() => document.querySelector('.fsj-scene')?.getAttribute('aria-busy') === 'false');
+    await enterHouse(page, { name: '浏览器验收示例猫', route: 'hk-mainland' });
     await page.screenshot({ path: path.join(output, '手机-首页.png') });
     pass('游客进入手机全屏场景');
     await page.getByRole('button', { name: '查看全程路线与阶段要求', exact: true }).click();
@@ -27,7 +27,7 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
     await page.getByRole('heading', { name: '预览 · 入境办理', exact: true }).waitFor();
     assert.equal(await page.locator('.fsj-scene').getAttribute('data-stage'), 'profile'); await close();
     pass('未来阶段仅预览，不改变主场景');
-    await next();
+    await page.getByRole('button', { name: '打开宠物和旅行档案', exact: true }).click();
     await page.getByRole('textbox', { name: '宠物名字', exact: true }).fill('浏览器验收示例猫');
     await page.getByLabel('路线', { exact: true }).selectOption('hk-mainland');
     await page.getByLabel('计划出发日', { exact: true }).fill(day);
@@ -41,11 +41,11 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
     await page.getByLabel('全面免疫在有效期内', { exact: true }).click();
     await page.getByLabel('日龄', { exact: true }).fill('700');
     await page.getByLabel('怀孕周数', { exact: true }).fill('0');
-    await page.getByRole('button', { name: '收好行程，开始准备', exact: true }).click();
+    await page.getByRole('button', { name: '保存并重新核对', exact: true }).click();
     await page.getByRole('heading', { name: '建立行程', exact: true }).last().waitFor();
     await page.getByRole('button', { name: '确认本阶段完成，进入下一站', exact: true }).click();
     await page.locator('.fsj-scene[data-stage="health"]').waitFor();
-    pass('真实UI建档并推进健康准备');
+    pass('真实入屋UI建档，编辑已有健康资料并推进健康准备');
     await page.getByRole('button', { name: '上传照片，打开旅途画册', exact: true }).click();
     await page.getByLabel('选择照片', { exact: true }).setInputFiles(path.resolve('web/public/assets/rooms/room-warm.webp'));
     await page.getByLabel('给这张照片写句话（可选）', { exact: true }).fill('现有背景用于上传验收，非用户实际拍摄');
@@ -131,9 +131,9 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
     await page.locator('.cloud-album-empty').waitFor(); await close();
     pass('适老窄屏画册操作和服务端删除');
     const other = await browser.newContext(); const otherPage = await other.newPage();
-    await otherPage.goto(base, { waitUntil:'networkidle' }); await otherPage.getByRole('button', { name:'以游客身份开始',exact:true }).click();
-    await otherPage.locator('.fsj-scene').waitFor();
-    assert.equal(await otherPage.locator('.fsj-scene').getAttribute('data-stage'), 'profile');
+    await otherPage.goto(base, { waitUntil:'networkidle' }); await waitCover(otherPage);
+    assert.equal(await otherPage.locator('.fsj-scene').count(), 0);
+    assert.deepEqual(await readJourneys(otherPage), []);
     assert.ok(!await otherPage.getByText('浏览器验收示例猫', { exact:true }).count()); await other.close();
     pass('独立游客不出现他人的旅程消息或照片');
     report.passed = report.errors.length === 0;

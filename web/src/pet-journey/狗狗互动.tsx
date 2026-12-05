@@ -26,6 +26,7 @@ export function useDogCompanion(enabled: boolean, appearance: DogAppearanceId) {
   const reaction = action === "idle" ? life.reaction : "rest";
   // 始终使用同一品种的已审核原图，不裁切五官或重画身体。
   return {
+    action, startAction: start,
     actor: enabled ? <span className="dog-companion-actor" data-action={action} data-reaction={reaction} data-paused={life.paused} ref={life.host}>
       <span className="dog-companion-body"><PetFigure species="dog" dogAppearance={appearance} mood={action === "play" ? "pass" : "idle"} /></span>
       {action === "eat" && <svg className="dog-food-bowl" viewBox="0 0 100 50" aria-hidden="true"><ellipse cx="50" cy="42" rx="42" ry="5" fill="#6a503c" opacity=".12" /><path d="m16 18-6 21q40 12 80 0l-6-21Z" fill="#b2c4a5" stroke="#6c765d" strokeWidth="2" /><ellipse cx="50" cy="18" rx="34" ry="10" fill="#ece3cf" stroke="#6c765d" strokeWidth="2" />{[28,39,50,61,72].map((x,i)=><ellipse key={x} cx={x} cy={17+(i%2)*3} rx="5" ry="3" fill="#b28a60" />)}<path d="M42 34h16" stroke="#f8f2dc" strokeWidth="4" strokeLinecap="round" /></svg>}

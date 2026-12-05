@@ -11,6 +11,7 @@ import { appConfig } from '../core/config.js';
 import { db } from '../core/db.js';
 import { JourneyError, journeyStore, readPhotos } from '../core/journey-store.js';
 import { readSession } from './auth.js';
+import { matchesPhotoMime, photoMimeOf } from '../core/photo-format.js';
 
 export const journeyRoutes = new Hono();
 const base = API_ROUTES.PET_JOURNEYS;
@@ -26,12 +27,6 @@ async function serialize<T>(owner: string, run: () => Promise<T>): Promise<T> {
   await previous;
   try { return await run(); }
   finally { release(); if (ownerLocks.get(owner) === pending) ownerLocks.delete(owner); }
-}
-function mimeOf(bytes: Buffer): JourneyPhoto['mimeType'] | null {
-  if (bytes.length >= 12 && bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) && bytes.subarray(-2).equals(Buffer.from([0xff, 0xd9]))) return 'image/jpeg';
-  if (bytes.length >= 33 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && bytes.subarray(12, 16).toString() === 'IHDR' && bytes.subarray(-8, -4).toString() === 'IEND') return 'image/png';
-  if (bytes.length >= 20 && bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP' && ['VP8 ', 'VP8L', 'VP8X'].includes(bytes.subarray(12, 16).toString()) && bytes.readUInt32LE(4) + 8 === bytes.length) return 'image/webp';
-  return null;
 }
 function imageSize(bytes: Buffer, type: JourneyPhoto['mimeType']): [number, number] | null {
   if (type === 'image/png') return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
@@ -117,8 +112,8 @@ journeyRoutes.post(`${base}/:id/photos`, bodyLimit({ maxSize: JOURNEY_PHOTO_LIMI
   if (!stage.success || caption.length > 300 || !file.size) return c.json({ error: 'INVALID_REQUEST' }, 400);
   if (file.size > JOURNEY_PHOTO_LIMITS.maxBytes) return c.json({ error: 'FILE_TOO_LARGE', message: '每张照片最大 8 MB。' }, 413);
   const bytes = Buffer.from(await file.arrayBuffer());
-  const mimeType = mimeOf(bytes);
-  if (!mimeType || (file.type && file.type !== mimeType)) return c.json({ error: 'UNSUPPORTED_IMAGE', message: '照片格式或文件内容不符，仅支持 JPEG、PNG、WebP；HEIC 请先转为 JPEG。' }, 415);
+  const mimeType = photoMimeOf(bytes);
+  if (!mimeType || !matchesPhotoMime(file.type, mimeType)) return c.json({ error: 'UNSUPPORTED_IMAGE', message: '无法识别这张照片的真实格式。支持 JPEG、PNG、WebP；仅修改扩展名不能转换格式，HEIC 请先导出为 JPEG。' }, 415);
   const size = imageSize(bytes, mimeType);
   if (!size || size.some(value => value <= 0 || value > 12000) || size[0] * size[1] > 40_000_000) return c.json({ error: 'IMAGE_DIMENSIONS', message: '照片尺寸无效或过大，请缩小至 4000 万像素以内，长边不超过 12000 像素。' }, 415);
   return serialize(owner, async () => {

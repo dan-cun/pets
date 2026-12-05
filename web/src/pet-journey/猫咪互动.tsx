@@ -166,6 +166,9 @@ export function useCatCompanion(enabled: boolean) {
     } catch { setSaveError(true); }
   }
   return {
+    action, startAction: start, skin, chooseAppearance: choose,
+    appearanceSaveError: saveError,
+    animationNotice: action === "idle" ? "" : reduced ? "已按减少动态效果偏好使用静态展示。" : status === "loading" ? "动画加载中…" : status === "static" ? "动画暂不可用，已使用静态展示。" : "",
     actor: enabled ? <span className="cat-life-host" ref={life.host}>
       {action === "idle" ? <span className="cat-actor" data-skin={skin} data-action="idle" data-renderer="svg"><LivingCat skin={skin} reaction={life.reaction} reduced={reduced} paused={life.paused} /></span>
         : <CatAnimation key={`${skin}-${action}-${sequence}-${reduced}`} skin={skin} action={action} reduced={reduced} onComplete={finish} onStatus={playerStatus} />}
