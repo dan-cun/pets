@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnimationItem } from "lottie-web";
 import { useTC } from "../lib/tc";
@@ -159,7 +160,7 @@ export function useCatCompanion(enabled: boolean) {
     setStatus(reduced ? "static" : "loading");
     setMessage("外观换好了，旅行档案仍然保留。");
     try {
-      localStorage.setItem(CAT_SKIN_STORAGE_KEY, next);
+      workspaceLocalStorage.setItem(CAT_SKIN_STORAGE_KEY, next);
       window.dispatchEvent(new Event("cat-appearance-change"));
       setSaveError(false);
     } catch { setSaveError(true); }

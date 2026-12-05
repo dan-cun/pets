@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useEffect, useRef, useState } from "react";
 import { useTC } from "../lib/tc";
 import "./猫咪生活.css";
@@ -17,7 +18,7 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
   const [speechReaction, setSpeechReaction] = useState<CatReaction>("rest");
   const lastSpeech = useRef(performance.now());
   const soundKey = "bb." + species + ".sound.v1";
-  const [sound, setSound] = useState(() => { try { return localStorage.getItem(soundKey) === "on"; } catch { return false; } });
+  const [sound, setSound] = useState(() => { try { return workspaceLocalStorage.getItem(soundKey) === "on"; } catch { return false; } });
   const [soundError, setSoundError] = useState("");
   const [visible, setVisible] = useState(true);
   const host = useRef<HTMLSpanElement>(null);
@@ -96,7 +97,7 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
   async function toggleSound() {
     const next = !sound;
     setSound(next); state.current.sound = next;
-    try { localStorage.setItem(soundKey, next ? "on" : "off"); } catch { /* 当前会话偏好仍有效 */ }
+    try { workspaceLocalStorage.setItem(soundKey, next ? "on" : "off"); } catch { /* 当前会话偏好仍有效 */ }
     if (!next) { voice.current?.silence(); setSoundError(""); return; }
     voice.current ??= new PetVoice(species);
     const engine = voice.current;

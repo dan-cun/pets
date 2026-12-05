@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 export type DogMood = "idle" | "checking" | "pass" | "alert";
 
 /** 仅列入逐图审核通过的动作；缺少的动作保持同一品种的正常姿态。 */
@@ -15,7 +16,7 @@ export const DOG_APPEARANCE_KEY = "bb.pet.dog-appearance.v1";
 
 export function readDogAppearance(): DogAppearanceId {
   try {
-    const stored = localStorage.getItem(DOG_APPEARANCE_KEY);
+    const stored = workspaceLocalStorage.getItem(DOG_APPEARANCE_KEY);
     return DOG_APPEARANCES.find(appearance => appearance.id === stored)?.id ?? "shiba";
   } catch { return "shiba"; }
 }

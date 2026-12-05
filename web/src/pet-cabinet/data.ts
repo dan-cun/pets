@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 export type PetSpecies = 'cat' | 'dog';
 export type InventoryCategory = 'food' | 'snack' | 'toy' | 'medicine' | 'other';
 export type StockStatus = 'enough' | 'low' | 'out';
@@ -319,7 +320,7 @@ function seedState(): CabinetState {
 
 export function loadState(): CabinetState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = workspaceLocalStorage.getItem(STORAGE_KEY);
     if (!raw) return seedState();
     const parsed = JSON.parse(raw) as Partial<CabinetState>;
     if (!Array.isArray(parsed.pets) || !Array.isArray(parsed.items)) return seedState();
@@ -341,7 +342,7 @@ export function loadState(): CabinetState {
 
 export function saveState(state: CabinetState): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    workspaceLocalStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // 隐私模式下 localStorage 不可用，保持内存态即可
   }

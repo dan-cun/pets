@@ -22,6 +22,7 @@ export const ReadinessChatResponseSchema = z.object({
     detail: z.string(), resolution: z.enum(['met', 'not_met', 'unresolved']), url: z.string().url().optional(),
   })),
   assessment: PetReadinessResponseSchema.nullable(),
+  confirmedInput: PetInputSchema.optional(),
   meta: z.object({
     asOf: z.string(), policyVersion: z.string(), generatedBy: z.string(),
     modelCalls: z.number().int(), basis: z.literal('self_reported'),

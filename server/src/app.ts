@@ -9,6 +9,9 @@ import { guideRoutes } from './routes/guide.js';
 import { plansRoutes } from './routes/plans.js';
 import { scenarioRoutes } from './routes/scenario.js';
 import { systemRoutes } from './routes/system.js';
+import { protectRequestOrigin } from './core/request-origin.js';
+import { journeyRoutes } from './routes/journeys.js';
+import { JourneyError } from './core/journey-store.js';
 
 export function createApp(): Hono {
   const app = new Hono();
@@ -30,24 +33,27 @@ export function createApp(): Hono {
         return undefined;
       },
       credentials: true,
-      allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
-      allowHeaders: ['Content-Type', 'Authorization'],
+      allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowHeaders: ['Content-Type', 'Authorization', 'X-Workspace-Owner'],
       maxAge: 86400,
     })
   );
 
   app.onError((err, c) => {
+    if (err instanceof JourneyError) return c.json({ error: err.code, message: err.message }, err.status);
     console.error('[baybridge] unhandled error:', err);
     return c.json({ error: 'INTERNAL_ERROR' }, 500);
   });
 
   app.notFound((c) => c.json({ error: 'NOT_FOUND', path: c.req.path }, 404));
+  app.use('/api/*', protectRequestOrigin);
 
   app.route('/', systemRoutes);
   app.route('/', scenarioRoutes);
   app.route('/', guideRoutes);
   app.route('/', authRoutes);
   app.route('/', plansRoutes);
+  app.route('/', journeyRoutes);
 
   const webDist = resolve(process.cwd(), '../web/dist');
   if (existsSync(webDist)) {

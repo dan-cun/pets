@@ -44,7 +44,7 @@ export async function completeStructuredJson<T>(
   tier: LlmTier,
   schema: ZodType<T>,
   messages: LlmMessage[],
-  options: { signal?: AbortSignal; maxTokens?: number } = {}
+  options: { signal?: AbortSignal; maxTokens?: number; timeoutMs?: number } = {}
 ): Promise<{ data: T; model: string } | null> {
   const ep = getEndpoint(tier);
   if (!ep) return null;
@@ -63,8 +63,8 @@ export async function completeStructuredJson<T>(
       ...(options.maxTokens ? { max_tokens: Math.min(4096, Math.max(1, Math.floor(options.maxTokens))) } : {}),
     }),
     signal: options.signal
-      ? AbortSignal.any([options.signal, AbortSignal.timeout(appConfig.LLM_TIMEOUT_MS)])
-      : AbortSignal.timeout(appConfig.LLM_TIMEOUT_MS),
+      ? AbortSignal.any([options.signal, AbortSignal.timeout(Math.min(120000, Math.max(1000, options.timeoutMs ?? appConfig.LLM_TIMEOUT_MS)))])
+      : AbortSignal.timeout(Math.min(120000, Math.max(1000, options.timeoutMs ?? appConfig.LLM_TIMEOUT_MS))),
   });
 
   if (!res.ok) {

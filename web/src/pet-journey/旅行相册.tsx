@@ -1,3 +1,4 @@
+import { workspaceDatabaseName } from "../lib/游客空间";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useTC } from "../lib/tc";
@@ -16,7 +17,7 @@ export function closeTopTravelDialog(): boolean {
 }
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("pet-travel-album", 1);
+    const request = indexedDB.open(workspaceDatabaseName("pet-travel-album"), 1);
     request.onupgradeneeded = () => request.result.createObjectStore("moments", { keyPath: "id" });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(new Error("相册暂时无法打开，请检查浏览器存储权限。"));

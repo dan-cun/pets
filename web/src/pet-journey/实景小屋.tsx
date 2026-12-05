@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { ReactNode } from "react";
@@ -21,7 +22,7 @@ const asset = (file: string) => import.meta.env.BASE_URL + "assets/rooms/" + fil
 export const ROOM_STORAGE_KEY = "bb.pet.room.v2";
 function readRoom(): RoomId {
   try {
-    const value = localStorage.getItem(ROOM_STORAGE_KEY);
+    const value = workspaceLocalStorage.getItem(ROOM_STORAGE_KEY);
     return value === "macau" || value === "hk" ? value : "auto";
   } catch { return "auto"; }
 }
@@ -86,7 +87,7 @@ export function RealRoom({
   function choose(next: RoomId) {
     setPreference(next);
     try {
-      localStorage.setItem(ROOM_STORAGE_KEY, next);
+      workspaceLocalStorage.setItem(ROOM_STORAGE_KEY, next);
       setSaveError(false);
     } catch { setSaveError(true); }
   }

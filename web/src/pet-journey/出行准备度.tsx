@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { API_ROUTES, ReadinessChatResponseSchema, type PetInput, type ReadinessChatResponse } from '@baybridge/shared';
 import { Drawer } from '../components/shared/Drawer';
-import { apiUrl } from '../lib/api';
+import { authFetch } from '../lib/api';
 import { useTC } from '../lib/tc';
 import { GuideCheck } from './攻略体检';
 
 type Message = { role: 'user' | 'assistant'; text: string };
 const STATUS = { ready: '已准备', missing: '待完成', unknown: '待补充', pending: '待核实' };
 const routeLabels = { 'mainland-hk': '内地 → 香港', 'mainland-macau': '内地 → 澳门', 'hk-mainland': '香港 → 内地', 'macau-mainland': '澳门 → 内地' };
-export function TravelReadiness({ input, onClose }: { input: PetInput; onClose: () => void }) {
+export function TravelReadiness({ input, onClose, onApply }: { input: PetInput; onClose: () => void; onApply?: (input: PetInput) => Promise<void> | void }) {
   const { t } = useTC();
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
@@ -18,6 +18,8 @@ export function TravelReadiness({ input, onClose }: { input: PetInput; onClose: 
   const [guide, setGuide] = useState(false);
   const [retryMessage, setRetryMessage] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
   const tail = useRef<HTMLDivElement>(null);
   useEffect(() => () => controllerRef.current?.abort(), []);
@@ -25,8 +27,8 @@ export function TravelReadiness({ input, onClose }: { input: PetInput; onClose: 
     const controller = new AbortController();
     controllerRef.current = controller;
     let disposed = false;
-    setBusy(true); setError(''); setState(null); setMessages([]); setRetryMessage(null);
-    fetch(apiUrl(API_ROUTES.PET_READINESS_CHAT), {
+    setBusy(true); setError(''); setState(null); setMessages([]); setRetryMessage(null); setApplied(false);
+    authFetch(API_ROUTES.PET_READINESS_CHAT, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ context: input, message: '' }), signal: controller.signal,
     }).then(async (response) => {
@@ -39,12 +41,12 @@ export function TravelReadiness({ input, onClose }: { input: PetInput; onClose: 
   }, [input, resetKey]);
   useEffect(() => { tail.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, [messages, busy]);
   async function send(message = text.trim()) {
-    if (!message || busy || !state) return;
+    if (!message || busy || applying || !state) return;
     const controller = new AbortController(); controllerRef.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 45000);
-    setBusy(true); setError(''); setRetryMessage(null);
+    const timeout = window.setTimeout(() => controller.abort(), 90000);
+    setBusy(true); setError(''); setRetryMessage(null); setApplied(false);
     try {
-      const response = await fetch(apiUrl(API_ROUTES.PET_READINESS_CHAT), {
+      const response = await authFetch(API_ROUTES.PET_READINESS_CHAT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId: state.sessionId, message }), signal: controller.signal,
       });
@@ -64,6 +66,16 @@ export function TravelReadiness({ input, onClose }: { input: PetInput; onClose: 
       window.clearTimeout(timeout);
       if (controllerRef.current === controller) { setBusy(false); controllerRef.current = null; }
     }
+  }
+  async function applyConfirmedInput() {
+    if (!onApply || !state?.confirmedInput || busy || applying) return;
+    setApplying(true); setError('');
+    try {
+      // 只采用服务端按有原文依据的类型化事实构造的资料，不解析facts展示文字。
+      await onApply(state.confirmedInput);
+      setApplied(true);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : '资料暂未带入，请稍后重试。'); }
+    finally { setApplying(false); }
   }
   const assessment = state?.assessment;
   if (guide) return <GuideCheck input={input} onClose={() => setGuide(false)} />;
@@ -85,16 +97,23 @@ export function TravelReadiness({ input, onClose }: { input: PetInput; onClose: 
       </div>}
       <form className="journey-stack" onSubmit={(event) => { event.preventDefault(); void send(); }}>
         <label className="journey-field">{t('告诉我你的情况')}
-          <textarea className="input" rows={4} maxLength={4000} value={text} disabled={busy || !state}
+          <textarea className="input" rows={4} maxLength={4000} value={text} disabled={busy || applying || !state}
             onChange={(event) => setText(event.target.value)} placeholder={t('例如：我想从香港带一只猫回内地，两个人同行，下周五出发，陆路自驾。芯片和疫苗都有，但证书还没办。')} />
         </label>
         <p className="journey-caption">{text.length}/4000 · {t('仅基于你明确说出的信息，不自动补全未知答案。')}</p>
-        <div className="j-action-row"><button className="j-button primary" disabled={busy || !state || !text.trim()} type="submit">{t('发送回答')}</button>
-          <button className="j-button" disabled={busy} type="button" onClick={() => { setText(''); setResetKey((k) => k + 1); }}>{t('开始新对话')}</button></div>
+        <div className="j-action-row"><button className="j-button primary" disabled={busy || applying || !state || !text.trim()} type="submit">{t('发送回答')}</button>
+          <button className="j-button" disabled={busy || applying} type="button" onClick={() => { setText(''); setResetKey((k) => k + 1); }}>{t('开始新对话')}</button></div>
       </form>
       {state && <section className="journey-stack" aria-label={t('本次核对结果')}>
         <p className="j-notice">{t(`必需信息已明确 ${state.coverage.covered}/${state.coverage.required} 项 · 待补充或待核 ${state.coverage.unresolved} 项`)}<br />
           {t(`政策包依据日期：${state.meta.asOf}。按已载入政策核对，不声称实时全量政策已更新。`)}</p>
+        {onApply && <article className="j-card">
+          <h3>{t('把聊过的资料收进行程')}</h3>
+          <p>{t('只带入本次对话明确确认的行程与健康资料，未知资料保持未确认。现有资料会按本次回答重新核对；不会代你确认手续办妥、完成阶段或通关。')}</p>
+          {state.confirmedInput ? <button className="j-button primary" type="button" disabled={busy || applying || applied} onClick={() => void applyConfirmedInput()}>{t(applying ? '正在带入资料…' : applied ? '已带入，继续核对本阶段' : '将已确认资料带入行程')}</button>
+            : <p className="journey-caption">{t('先在对话里明确路线、宠物、数量、同行人数、出发日、交通和出行目的，再将资料带入行程。')}</p>}
+          {applied && <p role="status" className="j-notice">{t('资料已带入。信息完整不等于阶段完成，请继续查看当前阶段要求。')}</p>}
+        </article>}
         {assessment && <article className={`j-notice ${assessment.passageStatus === 'blocked' ? 'danger' : ''}`}>
           <strong>{t(assessment.passageStatus === 'blocked' ? '存在明确阻断，请先处理' : assessment.passageStatus === 'needs_review' ? '仍有待完成或待核项目' : '当前填写范围内未发现阻断')}</strong><br />
           {t('准备度')}：{assessment.readinessScore === null ? t('资料不足或存在待核项，暂不评分') : `${assessment.readinessScore}/100`}<br />

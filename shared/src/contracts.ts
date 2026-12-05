@@ -249,7 +249,7 @@ export const AuthUserSchema = z.object({
   fullname: z.string(),
   avatarUrl: z.string().optional(),
   headline: z.string().optional(),
-  provider: z.enum(['zhihu', 'mock']),
+  provider: z.enum(['zhihu', 'mock', 'guest']),
 });
 export type AuthUser = z.infer<typeof AuthUserSchema>;
 

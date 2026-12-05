@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useId, useState } from "react";
 import { useTC } from "../lib/tc";
 import { JourneyIcon } from "./场景插画";
@@ -16,7 +17,7 @@ export function DogAppearancePicker({ value, onChange }: {
   function choose(next: DogAppearanceId) {
     onChange(next);
     try {
-      localStorage.setItem(DOG_APPEARANCE_KEY, next);
+      workspaceLocalStorage.setItem(DOG_APPEARANCE_KEY, next);
       setSaveError(false);
     } catch { setSaveError(true); }
   }

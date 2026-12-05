@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useEffect, useRef, useState } from "react";
 import type { PetExtra, PetInput, PetMaterial, PetTouchpoint } from "@baybridge/shared";
 import { emptyNotebook, materialFingerprint, stepFingerprint, type MaterialNote, type PreparationNotebook } from "./准备模型";
@@ -5,7 +6,7 @@ import { emptyNotebook, materialFingerprint, stepFingerprint, type MaterialNote,
 const KEY = "bb.pet.preparation.v1";
 function readNotebooks(): Record<string, PreparationNotebook> {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const raw: unknown = JSON.parse(workspaceLocalStorage.getItem(KEY) || "{}");
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
     const notebooks: Record<string, PreparationNotebook> = {};
     for (const [scope, entry] of Object.entries(raw)) {
@@ -43,7 +44,7 @@ export function usePreparationNotebook(input: PetInput, extra: PetExtra | null, 
   }
   useEffect(() => {
     if (!enabled) return;
-    try { localStorage.setItem(KEY, JSON.stringify(notebooks)); setSaveError(false); }
+    try { workspaceLocalStorage.setItem(KEY, JSON.stringify(notebooks)); setSaveError(false); }
     catch { setSaveError(true); }
   }, [notebooks, enabled]);
   useEffect(() => {

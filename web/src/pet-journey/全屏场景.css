@@ -1,0 +1,153 @@
+/* 七阶段共用的独立场景层。已有图片保持等比；操作层不跟随图片裁切。 */
+.fsj-scene {
+  --fsj-ink: #574733;
+  --fsj-paper: #fff9e9;
+  --fsj-line: #a68b61;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 600px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--fsj-ink);
+  background: #f0e4c5;
+  font-family: inherit;
+}
+.fsj-scene *, .fsj-scene *::before, .fsj-scene *::after { box-sizing: border-box; }
+.fsj-backdrop { position: absolute; z-index: -2; inset: 0; background: #eee2bf; }
+.fsj-background { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 65%; }
+.fsj-scene-shade { position: absolute; inset: 0; background: linear-gradient(#fff8e53b 0%, transparent 24%, transparent 72%, #fff6e64d 100%); }
+.fsj-placeholder { position: absolute; inset: 0; background: linear-gradient(#dce9e2 0% 69%, #f1dfb9 69%); }
+.fsj-scene[data-stage="documents"] .fsj-placeholder { background: linear-gradient(#f0e4cb 0% 69%, #dbd7b9 69%); }
+.fsj-scene[data-stage="exit"] .fsj-placeholder { background: linear-gradient(#dce9ec 0% 69%, #d4dccd 69%); }
+.fsj-scene[data-stage="entry"] .fsj-placeholder { background: linear-gradient(#e5e8cd 0% 69%, #e5cda9 69%); }
+.fsj-header { position: relative; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 16px 8px; }
+.fsj-place-tag { display: flex; gap: 10px; align-items: center; max-width: calc(100% - 91px); padding: 10px 13px; border: 1.5px solid var(--fsj-line); border-radius: 19px; background: #fff9e9f0; box-shadow: 0 3px 0 #8b715422; }
+.fsj-place-mark { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; background: #dce8cf; border-radius: 50%; }
+.fsj-eyebrow { display: block; font-size: 10px; letter-spacing: .08em; color: #7c7159; line-height: 1.4; }
+.fsj-header h1 { margin: 2px 0 3px; font-size: clamp(17px, 2.3vw, 23px); line-height: 1.25; font-weight: 800; }
+.fsj-header p { margin: 0; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.fsj-map-button { flex-shrink: 0; display: grid; grid-template-columns: 20px auto; align-items: center; justify-content: center; gap: 3px 5px; min-width: 76px; min-height: 61px; padding: 9px; border: 1.5px solid var(--fsj-line); border-radius: 17px; background: #fff9e9ed; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.fsj-map-button small { grid-column: 1 / -1; font-size: 10px; color: #746a57; }
+.fsj-extra { position: relative; z-index: 3; flex: 0 0 auto; min-width: 0; padding: 0 16px; }
+.fsj-world { position: relative; flex: 1 1 auto; min-height: 350px; }
+.fsj-artwork-note { position: absolute; z-index: 2; top: 5%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 66%; padding: 6px 10px; margin: 0; border-radius: 10px; background: #fff9e9e6; font-size: 10px; text-align: center; line-height: 1.6; color: #6e6552; }
+.fsj-artwork-note.is-placeholder { display: grid; justify-items: center; gap: 7px; padding: 13px 16px; border: 1.5px dashed #a58e69; background: #fff9e9a6; }
+.fsj-artwork-note strong { display: block; font-size: 13px; font-weight: 700; }
+.fsj-objects { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.fsj-object { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 66px; min-height: 70px; padding: 4px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
+.fsj-object-art { display: grid; place-items: center; width: 49px; height: 47px; border: 2px solid #856c48; border-radius: 13px 13px 10px 10px; background: #f5ddae; box-shadow: 0 3px 0 #8968444d; }
+.fsj-object-profile .fsj-object-art { border: 5px solid #956f47; border-radius: 7px; background: #f6e7c5; }
+.fsj-object-calendar .fsj-object-art { border-top-width: 9px; border-radius: 7px; background: #fff9e5; }
+.fsj-object-materials .fsj-object-art { border-radius: 10px; background: #dfa779; }
+.fsj-object-pending .fsj-object-art { border-radius: 18px 18px 5px 5px; background: #9fb79f; }
+.fsj-object-album .fsj-object-art { border-radius: 6px 10px 10px 6px; background: #e4b4a1; }
+.fsj-object-chat .fsj-object-art { border-radius: 18px 18px 18px 4px; background: #c7d8bc; }
+.fsj-object-caption { display: block; min-width: 48px; padding: 4px 9px; border: 1.5px solid #b29770; border-radius: 20px; background: #fff8e9f5; color: #5e4b33; box-shadow: 0 2px 0 #a0875b26; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.fsj-object-profile, .fsj-object-calendar, .fsj-object-materials { left: max(10px, env(safe-area-inset-left)); }
+.fsj-object-pending, .fsj-object-album, .fsj-object-chat { right: max(10px, env(safe-area-inset-right)); }
+.fsj-object-profile, .fsj-object-pending { top: 18%; }
+.fsj-object-calendar, .fsj-object-album { top: 43%; }
+.fsj-object-materials, .fsj-object-chat { bottom: 5%; }
+.fsj-companion-area { position: absolute; z-index: 2; left: 50%; bottom: 5%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: clamp(150px, 45vw, 295px); }
+.fsj-speech { position: relative; width: min(250px, 53vw); padding: 12px 15px; margin: 0 0 18px; border: 1.5px solid #ad946d; border-radius: 22px; background: #fff9e9f5; box-shadow: 0 3px 0 #90734d21; text-align: center; }
+.fsj-speech::after { content: ""; position: absolute; width: 13px; height: 13px; bottom: -8px; left: calc(50% - 7px); transform: rotate(45deg); border-right: 1.5px solid #ad946d; border-bottom: 1.5px solid #ad946d; background: #fff9e9; }
+.fsj-speech p { margin: 0; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.fsj-companion { position: relative; width: clamp(140px, 39vw, 265px); aspect-ratio: 1; }
+.fsj-companion > img, .fsj-companion > svg { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 3px #644f2e17); }
+.fsj-pet-shadow { position: absolute; left: 10%; right: 10%; height: 12%; bottom: 1%; border-radius: 50%; background: #7f63392e; filter: blur(4px); }
+.fsj-pet-name { display: block; max-width: 100%; margin-top: 4px; padding: 4px 13px; border-radius: 15px; background: #fff9e9d9; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.fsj-finish-sign { position: absolute; z-index: 2; top: 7%; left: 50%; transform: translateX(-50%) rotate(-2deg); display: grid; grid-template-columns: 26px auto; align-items: center; justify-content: center; gap: 2px 7px; min-width: 188px; max-width: 60%; padding: 14px 18px; border: 2px solid #8a9f70; border-radius: 18px; background: #f8f8df; box-shadow: 0 5px 0 #65734c29; color: #536344; }
+.fsj-finish-sign strong { font-size: 22px; white-space: nowrap; }
+.fsj-finish-sign span { grid-column: 1 / -1; font-size: 10px; text-align: center; }
+.fsj-scene[data-completed="true"] .fsj-artwork-note { display: none; }
+.fsj-footer { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 auto; padding: 10px max(16px, env(safe-area-inset-right)) max(15px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: linear-gradient(transparent, #fff6e7c9); }
+.fsj-footer p { margin: 0; padding: 4px 10px; border-radius: 15px; background: #fff9e9c9; text-align: center; font-size: 11px; line-height: 1.5; }
+.fsj-next { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; max-width: 420px; min-height: 50px; padding: 12px 15px; border: 2px solid #7b8051; border-radius: 16px; background: #e8efce; color: #3f4c30; box-shadow: 0 4px 0 #747a4c; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.fsj-next span { overflow-wrap: anywhere; }
+.fsj-next:disabled { border-color: #9a927c; box-shadow: 0 3px 0 #9a927c; background: #e9e1d0; color: #6f6858; cursor: not-allowed; }
+.fsj-scene button:focus-visible { outline: 3px solid #315e57; outline-offset: 4px; }
+.fsj-scene button:active:not(:disabled) { transform: translateY(2px); }
+.fsj-scene button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+@media (min-width: 900px) {
+  .fsj-scene { min-height: 650px; }
+  .fsj-background { object-position: 50% 61%; }
+  .fsj-header { padding: 25px 38px 12px; }
+  .fsj-place-tag { padding: 13px 18px; min-width: 220px; }
+  .fsj-eyebrow { font-size: 11px; }
+  .fsj-header p { font-size: 12px; }
+  .fsj-map-button { min-width: 100px; padding: 12px 17px; }
+  .fsj-extra { padding: 0 38px; }
+  .fsj-world { min-height: 400px; }
+  .fsj-objects { max-width: 1600px; width: 100%; left: 50%; transform: translateX(-50%); }
+  .fsj-object { width: 92px; min-height: 98px; gap: 7px; }
+  .fsj-object-art { width: 64px; height: 61px; }
+  .fsj-object-art > svg { width: 37px; height: 37px; }
+  .fsj-object-caption { min-width: 62px; font-size: 14px; padding: 5px 13px; }
+  .fsj-object-profile, .fsj-object-calendar, .fsj-object-materials { left: 9%; }
+  .fsj-object-pending, .fsj-object-album, .fsj-object-chat { right: 9%; }
+  .fsj-object-profile, .fsj-object-pending { top: 9%; }
+  .fsj-object-calendar, .fsj-object-album { top: 39%; }
+  .fsj-object-materials, .fsj-object-chat { bottom: 0; }
+  .fsj-companion-area { width: 310px; bottom: 0; }
+  .fsj-companion { width: clamp(200px, 28vh, 290px); }
+  .fsj-speech { width: 310px; padding: 17px 22px; margin-bottom: 22px; }
+  .fsj-speech p { font-size: 16px; }
+  .fsj-artwork-note { top: 2%; font-size: 12px; }
+  .fsj-artwork-note.is-placeholder { padding: 15px 24px; }
+  .fsj-finish-sign { top: 1%; }
+  .fsj-footer { padding: 18px 38px max(25px, env(safe-area-inset-bottom)); }
+  .fsj-footer p { font-size: 12px; }
+  .fsj-next { min-height: 54px; }
+}
+@media (max-width: 359px) {
+  .fsj-header { padding-left: 10px; padding-right: 10px; gap: 7px; }
+  .fsj-place-tag { padding: 8px 9px; gap: 6px; }
+  .fsj-place-mark { width: 29px; height: 29px; }
+  .fsj-eyebrow { font-size: 9px; }
+  .fsj-header h1 { font-size: 16px; }
+  .fsj-object { width: 58px; }
+  .fsj-object-profile, .fsj-object-calendar, .fsj-object-materials { left: 4px; }
+  .fsj-object-pending, .fsj-object-album, .fsj-object-chat { right: 4px; }
+  .fsj-speech { padding: 10px 12px; }
+  .fsj-speech p { font-size: 12px; }
+  .fsj-artwork-note { max-width: 58%; font-size: 9px; }
+}
+@media (max-height: 650px) and (min-width: 600px) {
+  .fsj-scene { height: auto; min-height: 650px; }
+  .fsj-world { min-height: 400px; }
+  .fsj-object-profile, .fsj-object-pending { top: 5%; }
+  .fsj-companion { width: 180px; }
+}
+.journey-theme.senior-mode .fsj-scene { height: auto; min-height: 100dvh; }
+.journey-theme.senior-mode .fsj-world { min-height: 590px; }
+.journey-theme.senior-mode .fsj-header h1 { font-size: 23px; }
+.journey-theme.senior-mode .fsj-eyebrow, .journey-theme.senior-mode .fsj-header p,
+.journey-theme.senior-mode .fsj-artwork-note, .journey-theme.senior-mode .fsj-footer p { font-size: 14px; }
+.journey-theme.senior-mode .fsj-object-caption, .journey-theme.senior-mode .fsj-speech p { font-size: 17px; }
+.journey-theme.senior-mode .fsj-next { font-size: 18px; min-height: 58px; }
+.journey-theme.senior-mode .fsj-object { min-height: 88px; }
+.journey-theme.senior-mode .fsj-companion-area { bottom: 8%; }
+.journey-theme[data-theme="night"] .fsj-scene { --fsj-ink: #f4e7cd; --fsj-line: #aa9879; --fsj-paper: #383b30; background: #30362c; }
+.journey-theme[data-theme="night"] .fsj-background { filter: brightness(.64) saturate(.72); }
+.journey-theme[data-theme="night"] .fsj-placeholder { filter: brightness(.36) saturate(.65); }
+.journey-theme[data-theme="night"] .fsj-place-tag,
+.journey-theme[data-theme="night"] .fsj-map-button,
+.journey-theme[data-theme="night"] .fsj-speech,
+.journey-theme[data-theme="night"] .fsj-artwork-note,
+.journey-theme[data-theme="night"] .fsj-pet-name,
+.journey-theme[data-theme="night"] .fsj-footer p { background: #34392fed; color: #f4e7cd; }
+.journey-theme[data-theme="night"] .fsj-speech::after { background: #34392f; }
+.journey-theme[data-theme="night"] .fsj-place-mark { background: #59664a; }
+.journey-theme[data-theme="night"] .fsj-eyebrow, .journey-theme[data-theme="night"] .fsj-map-button small { color: #dacfb8; }
+.journey-theme[data-theme="night"] .fsj-footer { background: linear-gradient(transparent, #24291bd9); }
+.journey-theme[data-theme="night"] .fsj-scene button:focus-visible { outline-color: #b9e8d6; }
+@media (prefers-reduced-motion: reduce) {
+  .fsj-scene *, .fsj-scene *::before, .fsj-scene *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

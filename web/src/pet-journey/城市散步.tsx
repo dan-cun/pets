@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useEffect, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
 import { useTC } from "../lib/tc";
@@ -21,7 +22,7 @@ const STOPS = [
 ] as const;
 type Stop = typeof STOPS[number];
 function readKeepsakes(city: WalkCity): string[] {
-  try { const value: unknown = JSON.parse(localStorage.getItem("bb.walk.keepsakes." + city) || "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && STOPS.some(stop => stop.id === id)) : []; }
+  try { const value: unknown = JSON.parse(workspaceLocalStorage.getItem("bb.walk.keepsakes." + city) || "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && STOPS.some(stop => stop.id === id)) : []; }
   catch { return []; }
 }
 
@@ -122,7 +123,7 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
     setActive(stop); setBag(false); setLine(stop.line);
     if (!keepsakes.includes(stop.id)) {
       const updated = [...keepsakes, stop.id]; setKeepsakes(updated);
-      try { localStorage.setItem("bb.walk.keepsakes." + city, JSON.stringify(updated)); }
+      try { workspaceLocalStorage.setItem("bb.walk.keepsakes." + city, JSON.stringify(updated)); }
       catch { setMessage("这次的贴纸暂未保存，当前散步仍可继续。"); }
     }
   }
