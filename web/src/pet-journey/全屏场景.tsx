@@ -48,6 +48,13 @@ const STAGES: Record<SceneStage, { title: string; place: string; number: number;
   quarantine: { title: "检疫／隔离观察", place: "检疫观察场所", number: 7, icon: "check" },
 };
 
+/** 口岸类阶段用 assets/scenes 下的正式场景图；桌面取横版、手机取竖版（竖版是重新排版，不是拉伸）。 */
+const SCENE_ART: Partial<Record<SceneStage, { wide: string; tall: string; focus: string }>> = {
+  documents: { wide: "scene-procedures-wide.webp", tall: "scene-procedures-tall.webp", focus: "mid-left" },
+  exit: { wide: "scene-exit-wide.webp", tall: "scene-exit-tall.webp", focus: "center" },
+  entry: { wide: "scene-arrival-wide.webp", tall: "scene-arrival-tall.webp", focus: "mid-right" },
+};
+
 const ROUTE_PLACES: Record<RouteId, readonly [string, string]> = {
   "mainland-hk": ["内地", "香港"],
   "mainland-macau": ["内地", "澳门"],
@@ -93,21 +100,33 @@ export function FullscreenScene({
   const [origin, destination] = ROUTE_PLACES[routeId];
   const atDestination = stage === "entry" || stage === "quarantine" || completed;
   const place = `${atDestination ? destination : origin} · ${current.place}`;
-  const backgroundFile = stage === "profile" ? "room-warm.webp"
+  const roomFile = stage === "profile" ? "room-warm.webp"
     : stage === "departure" ? "room-spring.webp"
     : stage === "health" || stage === "quarantine" ? "room-quarantine.webp" : null;
-  const background = backgroundFile ? `${import.meta.env.BASE_URL}assets/rooms/${backgroundFile}` : null;
+  const sceneArt = SCENE_ART[stage];
+  const background = roomFile
+    ? `${import.meta.env.BASE_URL}assets/rooms/${roomFile}`
+    : sceneArt ? `${import.meta.env.BASE_URL}assets/scenes/${sceneArt.wide}` : null;
   const backgroundFailed = Boolean(background && failedImages[background]);
   const placeholder = !background || backgroundFailed;
   const artworkNote = backgroundFailed ? "场景图片暂不可用 · 功能仍可使用"
+    : sceneArt ? "场景示意 · 非实景"
     : stage === "health" ? "医院示意 · 专属场景待补"
     : stage === "quarantine" ? "检疫场景示意 · 以实际接收场所为准"
     : placeholder ? "场景占位 · 待补素材" : null;
 
   return <section className="fsj-scene" data-stage={stage} data-completed={completed} aria-labelledby={titleId} aria-busy={busy}>
     <div className="fsj-backdrop" aria-hidden="true">
-      {background && !backgroundFailed && <img className="fsj-background" src={background} alt="" draggable={false}
-        onError={() => setFailedImages(value => ({ ...value, [background]: true }))} />}
+      {background && !backgroundFailed && (sceneArt ? (
+        <picture className="fsj-picture">
+          <source media="(max-width: 899px)" srcSet={`${import.meta.env.BASE_URL}assets/scenes/${sceneArt.tall}`} />
+          <img className="fsj-background" data-focus={sceneArt.focus} src={background} alt="" draggable={false}
+            onError={() => setFailedImages(value => ({ ...value, [background]: true }))} />
+        </picture>
+      ) : (
+        <img className="fsj-background" src={background} alt="" draggable={false}
+          onError={() => setFailedImages(value => ({ ...value, [background]: true }))} />
+      ))}
       {placeholder && <div className="fsj-placeholder" />}
       <div className="fsj-scene-shade" />
     </div>

@@ -14,10 +14,12 @@
         970
       ],
       "sourceBytes": 774810,
-      "outputBytes": 45468,
+      "outputBytes": 41606,
       "sourceSha256": "e46fa3641d185366f49bdf4a595c3b56610f6a74d887b852450bc329f8072966",
-      "outputSha256": "8526a81ecc2edb92adb282721ceeb4014659afb7f2b5bfad88de13cd91e1c911",
-      "transform": "等比缩小、WebP quality=84"
+      "outputSha256": "8ee3e8ef525119607101e91efc04c3478287344f9c03ff905c539848a475fd69",
+      "transform": "等比缩小、WebP quality=84",
+      "editedAt": "2026-12-05",
+      "editNote": "擦除图片内烘焙的活动挂板文案（「新年挑战赛火热进行中，快去参与吧」）；猫挂画与 cat family 说明保留，仅局部像素修补，未改变画风与构图"
     },
     {
       "source": "D:\\比赛比赛\\黑客松\\逆向_anon\\素材库\\02_图像\\image\\s02\\my_cat_bg_spring.webp",
@@ -31,10 +33,12 @@
         970
       ],
       "sourceBytes": 1279334,
-      "outputBytes": 43034,
+      "outputBytes": 39108,
       "sourceSha256": "dc42fa7a4c850103e01d46353a6fddb9dd113b3f5828604d62d3332573b93b4e",
-      "outputSha256": "088d41d836c56daec75d683c6ac1822d44e968bd576a00515793523440744705",
-      "transform": "等比缩小、WebP quality=84"
+      "outputSha256": "9000a3573dbec286e2f1d8dfb99bd1f12093335928779ca483ea41279df0d413",
+      "transform": "等比缩小、WebP quality=84",
+      "editedAt": "2026-12-05",
+      "editNote": "擦除图片内烘焙的活动挂板文案（「自律挑战赛火热进行中，快来参与吧」）；仅局部像素修补，未改变画风与构图"
     },
     {
       "source": "D:\\比赛比赛\\黑客松\\逆向_anon\\素材库\\02_图像\\image\\s02\\icon_cat_sir.webp",

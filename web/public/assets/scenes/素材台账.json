@@ -1,0 +1,85 @@
+{
+  "directory": "web/public/assets/scenes/",
+  "note": "七阶段场景图 ③⑤⑥，桌面 1920x1080 与手机 1080x1920 各一张；同一场景竖向为重排而非拉伸。",
+  "tool": "Pillow, WebP quality=84",
+  "entries": [
+    {
+      "file": "scene-procedures-wide.webp",
+      "scene": "③ 办理手续",
+      "variant": "desktop",
+      "path": "web/public/assets/scenes/scene-procedures-wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 52826,
+      "sha256": "dab2f32d57335be51c01e5e110dbcf3a3c6bc409fd9e426e2f2e7dfa12572364",
+      "sourceType": "generate_image (watermark=false)",
+      "generatedAt": "2026-12-05",
+      "prompt": "flat vector illustration, warm cream interior of a pet travel paperwork office, children's book style, clean. Objects: a service counter with a small bell and a stack of blank forms, a small queue-ticket machine, two wooden waiting chairs, a potted plant, a large window with soft afternoon light. Muted palette cream #fbf4e7 / paper #fffdf7 / orange #e9904b / mint accent, uniform 6px brown outline #7d624a, rounded shapes. wide 16:9. FRAMING RULES: every object fully inside with a visible empty band to all four borders, nothing cut off; whole middle third bare empty wall and floor; counter in left third, ticket machine/chairs/plant in right third; wall decoration plain abstract shapes only, no animal figures. Brightness half a stop lighter than a warm yellow room. Flat fills with one level of hard-edged shadow, no gradient shading, no text."
+    },
+    {
+      "file": "scene-exit-wide.webp",
+      "scene": "⑤ 出境办理",
+      "variant": "desktop",
+      "path": "web/public/assets/scenes/scene-exit-wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 46934,
+      "sha256": "1463dfd74328de900a0b0641fe8c3c83e12af7bee1c936b5b113867f996ce066",
+      "sourceType": "generate_image (watermark=false)",
+      "generatedAt": "2026-12-05",
+      "prompt": "flat vector illustration, departure hall interior in mint tones, children's book style, clean. Objects: an arched exit gateway with a small sign showing an outward-pointing arrow, a low counter, a luggage trolley carrying two suitcases, a small potted plant, calm daylight. Muted palette mint #dcefe4 / cream #fbf4e7 / orange #e9904b, uniform 6px brown outline #7d624a, rounded shapes. wide 16:9. FRAMING RULES: every object fully inside, nothing touched by any edge, counter and trolley fully visible including wheels; whole middle third bare empty wall and floor; gateway in left third, trolley and plant in right third; arrow points OUTWARD right, conveying departing. No animal wall art. Brightness half a stop lighter than a warm yellow room, mint-leaning. Flat fills, no gradient shading, no text."
+    },
+    {
+      "file": "scene-arrival-wide.webp",
+      "scene": "⑥ 入境办理",
+      "variant": "desktop",
+      "path": "web/public/assets/scenes/scene-arrival-wide.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 36116,
+      "sha256": "01832441376d3e87c77684be34b14955b1bf246c4c4e2da3cbd463aa7ae36a3f",
+      "sourceType": "generate_image (watermark=false)",
+      "generatedAt": "2026-12-05",
+      "prompt": "flat vector illustration, arrival hall interior in soft peach tones, children's book style, clean. Objects: a baggage carousel with two suitcases on it, a bench, a small potted plant, a small exit archway with an inward-pointing arrow, warm indoor light. Muted palette peach #f7e3d6 / cream #fbf4e7 / orange #e9904b, uniform 6px brown outline #7d624a, rounded shapes. wide 16:9. FRAMING RULES: every object fully inside, nothing touched by any edge, baggage carousel fully contained with clear space on its right, no ceiling lines running into the top border; whole middle third bare empty wall and floor; bench and plant in left third, carousel in right third, archway set inboard. Carousel is the key ARRIVAL marker. No animal wall art. Peach-leaning, airy. Flat fills, no text."
+    },
+    {
+      "file": "scene-procedures-tall.webp",
+      "scene": "③ 办理手续",
+      "variant": "mobile",
+      "path": "web/public/assets/scenes/scene-procedures-tall.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 62384,
+      "sha256": "3b09e439457a5af6d1361dc82badffc9719247c9ec26573c4646db72e88b9002",
+      "sourceType": "generate_image (watermark=false)",
+      "generatedAt": "2026-12-05",
+      "prompt": "flat vector illustration, warm cream interior of a pet travel paperwork office, children's book style, clean. Objects: a service counter with a small bell and a stack of blank forms, a small queue-ticket machine, two wooden waiting chairs, a potted plant, a large window with soft afternoon light. Muted palette cream #fbf4e7 / paper #fffdf7 / orange #e9904b / mint accent, uniform 6px brown outline #7d624a, rounded shapes. vertical 9:16 composition, keep the center 700x900 empty for a pet character. VERTICAL REARRANGEMENT, not stretched: counter and window in the upper band, chairs and plant low along the bottom band. FRAMING RULES: every object fully inside with a visible empty band to all four borders; no hanging lamp wires reaching the top border; wall decoration plain abstract shapes only, no picture frames containing airplanes, paw prints, or icon-like motifs, no animal figures. Brightness half a stop lighter than a warm yellow room. Flat fills, no text."
+    },
+    {
+      "file": "scene-exit-tall.webp",
+      "scene": "⑤ 出境办理",
+      "variant": "mobile",
+      "path": "web/public/assets/scenes/scene-exit-tall.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 39868,
+      "sha256": "62d93c93945b1c9b7cf6a137be431303a59275ac224ae643f184bd4d81b40f4e",
+      "sourceType": "generate_image (watermark=false)",
+      "generatedAt": "2026-12-05",
+      "prompt": "flat vector illustration, departure hall interior in mint tones, children's book style, clean. Objects: an arched exit gateway with a small sign showing an outward-pointing arrow, a low counter, a luggage trolley carrying two suitcases, a small potted plant, calm daylight. Muted palette mint #dcefe4 / cream #fbf4e7 / orange #e9904b, uniform 6px brown outline #7d624a, rounded shapes. vertical 9:16 composition, keep the center 700x900 empty for a pet character. VERTICAL REARRANGEMENT, not stretched. COMPOSITION: compress all objects into a narrow band across the top quarter and a narrow band across the bottom quarter; the middle half of the image height completely bare empty wall and floor, full width. Every object fully inside, nothing cut off. Gateway and counter in the upper band, trolley and plant in the lower band. Arrow points OUTWARD. No decorative border, frame or vignette. No animal wall art. Mint-leaning, airy. Flat fills, no text."
+    },
+    {
+      "file": "scene-arrival-tall.webp",
+      "scene": "⑥ 入境办理",
+      "variant": "mobile",
+      "path": "web/public/assets/scenes/scene-arrival-tall.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 24928,
+      "sha256": "f65b17aaffb7b52c1798df7f58a2073db56458de4d4b16a3b677026fa8d72ab7",
+      "sourceType": "generate_image (watermark=false)",
+      "generatedAt": "2026-12-05",
+      "prompt": "flat vector illustration, arrival hall interior in soft peach tones, children's book style, clean. Objects: a baggage carousel with two suitcases on it, a bench, a small potted plant, a small exit archway with an inward-pointing arrow, warm indoor light. Muted palette peach #f7e3d6 / cream #fbf4e7 / orange #e9904b, uniform 6px brown outline #7d624a, rounded shapes. vertical 9:16 composition, keep the center 700x900 empty for a pet character. VERTICAL REARRANGEMENT, not stretched. COMPOSITION: all objects in a narrow top band and a narrow bottom band; middle half of image height completely bare empty wall and floor. Every object fully inside; baggage carousel entirely contained with clear space on its right. Small archway in the upper band; carousel, bench and plant in the lower band. Carousel is the key ARRIVAL marker. No decorative border or vignette. No animal wall art. Peach-leaning, airy. Flat fills, no text."
+    }
+  ]
+}
