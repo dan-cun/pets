@@ -5,8 +5,8 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { enterHouse, waitCover, readJourneys } = require('./入屋验收工具.cjs');
 const base = process.env.JOURNEY_BROWSER_URL || 'http://localhost:5173';
-const output = path.resolve('验收记录/七阶段画册-20261205'); fs.mkdirSync(output, { recursive: true });
-const report = { passed: false, source: 'real_Chromium_local_HTTP_existing_WebP_synthetic_personal_records', checks: [], errors: [], modelStages: [], limitations: ['不是实际官方办理或政策时效核准', '浏览器专项不能替代Android实机'] };
+const output = path.resolve(process.env.JOURNEY_OUTPUT_DIR || '验收记录/七阶段画册-20261205'); fs.mkdirSync(output, { recursive: true });
+const report = { passed: false, timestamp:new Date().toISOString(), node:process.version, source: 'real_Chromium_local_HTTP_existing_WebP_synthetic_personal_records', checks: [], errors: [], modelStages: [], modelCalls:0, model:null, limitations: ['不是实际官方办理或政策时效核准', '浏览器专项不能替代Android实机', '此次场景与实际HTTP流程验收不代表联网模型验收'] };
 const pass = (name, detail) => { report.checks.push({ name, passed: true, detail }); console.log('PASS', name); };
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
@@ -17,6 +17,35 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
   const next = () => page.locator('.fsj-next').click();
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const offset = days => new Date(Date.parse(day + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+  async function checkSceneArt(stage, art) {
+    await page.waitForFunction(() => !document.querySelector('.paw-page-transition[data-active]'));
+    const checks = [];
+    for (const width of [390, 899, 900, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const variant = width < 900 ? 'tall' : 'wide';
+      await page.waitForFunction(({ stage, art, variant }) => {
+        const image = document.querySelector(`.fsj-scene[data-stage="${stage}"] .fsj-picture img`);
+        return image?.complete && image.naturalWidth > 0 && image.currentSrc.endsWith(`scene-${art}-${variant}.webp`);
+      }, { stage, art, variant });
+      await page.getByText('场景示意 · 非实景', { exact: true }).waitFor();
+      const image = page.locator('.fsj-picture img');
+      const dimensions = await image.evaluate(img => ({ width: img.naturalWidth, height: img.naturalHeight }));
+      assert.deepEqual(dimensions, variant === 'tall' ? { width:1080, height:1920 } : { width:1920, height:1080 });
+      assert.equal(await page.locator('.fsj-placeholder').count(), 0);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      if (width === 390 || width === 1280) await page.screenshot({ path:path.join(output, `${stage}-${variant}.png`) });
+      checks.push({ viewportWidth:width, variant, naturalWidth:dimensions.width, naturalHeight:dimensions.height });
+    }
+    await page.getByRole('button', { name:'查看旅程与设置', exact:true }).click();
+    await page.getByRole('button', { name:'切换夜间模式', exact:true }).click();
+    await close();
+    assert.match(await page.locator('.fsj-picture img').evaluate(img => getComputedStyle(img).filter), /brightness\(0\.64\)/);
+    await page.getByRole('button', { name:'查看旅程与设置', exact:true }).click();
+    await page.getByRole('button', { name:'切换日间模式', exact:true }).click();
+    await close();
+    await page.setViewportSize({ width:390, height:844 });
+    pass(`${stage} 横竖场景、899/900断点、示意标注与夜间模式`, checks);
+  }
   try {
     await page.goto(base, { waitUntil: 'networkidle' });
     await enterHouse(page, { name: '浏览器验收示例猫', route: 'hk-mainland' });
@@ -62,6 +91,7 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
     pass('直接URL不能越级');
     await next(); await page.getByRole('button', { name: '确认本阶段完成，进入下一站', exact: true }).click();
     await page.locator('.fsj-scene[data-stage="documents"]').waitFor();
+    await checkSceneArt('documents', 'procedures');
     await next();
     await page.locator('.journey-document-record').first().waitFor();
     for (const fieldset of await page.locator('.journey-document-record').all()) {
@@ -80,11 +110,13 @@ const pass = (name, detail) => { report.checks.push({ name, passed: true, detail
     await page.getByRole('checkbox', { name: '我已确认运输安排与适用的承运要求', exact: true }).check();
     await page.getByRole('button', { name: '保存本阶段办理记录', exact: true }).click();
     await page.getByRole('button', { name: '确认本阶段完成，进入下一站', exact: true }).click();
-    await page.locator('.fsj-scene[data-stage="exit"]').waitFor(); await next();
+    await page.locator('.fsj-scene[data-stage="exit"]').waitFor();
+    await checkSceneArt('exit', 'exit'); await next();
     await page.getByRole('checkbox', { name: '我已实际完成出境办理', exact: true }).check();
     await page.getByRole('button', { name: '保存本阶段办理记录', exact: true }).click();
     await page.getByRole('button', { name: '确认本阶段完成，进入下一站', exact: true }).click();
-    await page.locator('.fsj-scene[data-stage="entry"]').waitFor(); await next();
+    await page.locator('.fsj-scene[data-stage="entry"]').waitFor();
+    await checkSceneArt('entry', 'arrival'); await next();
     await page.getByRole('checkbox', { name: '我已实际完成目的地入境办理', exact: true }).check();
     await page.getByRole('checkbox', { name: '我和宠物已成功抵达本次目的地', exact: true }).check();
     await page.getByRole('combobox', { name: /现场检疫／隔离安排/ }).selectOption('not_required');
