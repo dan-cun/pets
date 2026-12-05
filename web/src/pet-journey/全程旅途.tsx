@@ -187,8 +187,8 @@ export function PetJourney() {
   return <TCContext.Provider value={{ enabled: tc, toggle: () => void toggleTC(), t }}><div className="journey-app journey-workspace">
     <div ref={sceneRef} inert={transitionActive || tourOpen}>
     <FullscreenScene interactive={!panel && !selectedMaterial && !transitionActive && !tourOpen} stage={viewStage} routeId={input.route} name={journey?.name ?? name} species={input.species} bubble={loading ? '正在打开你的专属旅程…' : !journey ? '先认识这位小旅伴，一起选好下一站吧。' : STAGE_HINTS[viewStage]} completed={finished} busy={loading || saving}
+      routeBadge={routeTitle(input.route)} headerActions={<><button aria-label={t('查看旅程与设置')} onClick={() => setPanel('settings')}><JourneyIcon name="edit" size={17} /></button><button aria-label={t('适老大字')} aria-pressed={senior} onClick={() => setSenior(value => !value)}>Aa</button></>}
       onAction={open} nextLabel={!journey ? '建立我们的旅程' : readOnly ? '回到当前阶段' : journey.gate.allowed ? '确认本阶段，准备下一站' : '看看本阶段还差什么'} nextDisabled={false}>
-      <div className="journey-toolbar"><span>{journey ? routeTitle(journey.input.route) : t('一只小旅伴，一段新旅程')}</span><div><button aria-label={t('查看旅程与设置')} onClick={() => setPanel('settings')}><JourneyIcon name="edit" size={17} /></button><button aria-label={t('适老大字')} aria-pressed={senior} onClick={() => setSenior(value => !value)}>Aa</button></div></div>
       {(error || notice) && <div className="journey-status" role={error ? 'alert' : 'status'}><span>{t(error || notice)}</span><button aria-label={t('关闭提示')} onClick={() => { setNotice(''); setError(''); }}>×</button>{error && !journey && <button onClick={() => void reload()}>{t('重试')}</button>}</div>}
     </FullscreenScene>
     </div>

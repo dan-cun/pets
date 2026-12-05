@@ -21,13 +21,18 @@
 .fsj-scene *, .fsj-scene *::before, .fsj-scene *::after { box-sizing: border-box; }
 .fsj-backdrop { position: absolute; z-index: -2; inset: 0; background: #eee2bf; }
 .fsj-background { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 65%; }
-.fsj-scene-shade { position: absolute; inset: 0; background: linear-gradient(#fff8e53b 0%, transparent 24%, transparent 72%, #fff6e64d 100%); }
+.fsj-scene-shade { position: absolute; inset: 0; background: linear-gradient(#fff9ed14 0%, transparent 14%, transparent 78%, #fff6e626 100%); }
 .fsj-placeholder { position: absolute; inset: 0; background: linear-gradient(#dce9e2 0% 69%, #f1dfb9 69%); }
 .fsj-scene[data-stage="documents"] .fsj-placeholder { background: linear-gradient(#f0e4cb 0% 69%, #dbd7b9 69%); }
 .fsj-scene[data-stage="exit"] .fsj-placeholder { background: linear-gradient(#dce9ec 0% 69%, #d4dccd 69%); }
 .fsj-scene[data-stage="entry"] .fsj-placeholder { background: linear-gradient(#e5e8cd 0% 69%, #e5cda9 69%); }
-.fsj-header { position: relative; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 16px 8px; }
-.fsj-place-tag { display: flex; gap: 10px; align-items: center; max-width: calc(100% - 91px); padding: 10px 13px; border: 1.5px solid var(--fsj-line); border-radius: 19px; background: #fff9e9f0; box-shadow: 0 3px 0 #8b715422; }
+.fsj-header { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(28px, env(safe-area-inset-top)) 16px 8px; background: linear-gradient(#fff9ed38, #fff9ed12 60%, transparent); }
+.fsj-header-context { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fsj-route-badge { padding: 6px 10px; border-radius: 14px; background: #fff9e9e8; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+.fsj-header-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.fsj-header-actions { display: flex; gap: 6px; }
+.fsj-header-actions button { min-height: 44px; min-width: 44px; display: grid; place-items: center; background: #fff9e9ed; border: 1px solid #b39871; border-radius: 50%; color: inherit; }
+.fsj-place-tag { display: flex; gap: 10px; align-items: center; min-width: 0; padding: 10px 13px; border: 1.5px solid var(--fsj-line); border-radius: 19px; background: #fff9e9f0; box-shadow: 0 3px 0 #8b715422; }
 .fsj-place-mark { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; background: #dce8cf; border-radius: 50%; }
 .fsj-eyebrow { display: block; font-size: 10px; letter-spacing: .08em; color: #7c7159; line-height: 1.4; }
 .fsj-header h1 { margin: 2px 0 3px; font-size: clamp(17px, 2.3vw, 23px); line-height: 1.25; font-weight: 800; }
@@ -78,7 +83,7 @@
 @media (min-width: 900px) {
   .fsj-scene { min-height: 650px; }
   .fsj-background { object-position: 50% 61%; }
-  .fsj-header { padding: 25px 38px 12px; }
+  .fsj-header { padding: max(28px, env(safe-area-inset-top)) 38px 12px; }
   .fsj-place-tag { padding: 13px 18px; min-width: 220px; }
   .fsj-eyebrow { font-size: 11px; }
   .fsj-header p { font-size: 12px; }
@@ -105,6 +110,13 @@
   .fsj-footer { padding: 18px 38px max(25px, env(safe-area-inset-bottom)); }
   .fsj-footer p { font-size: 12px; }
   .fsj-next { min-height: 54px; }
+}
+@media (max-width: 599px) {
+  .fsj-header { align-items: flex-start; gap: 8px; }
+  .fsj-header-context { flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; }
+  .fsj-header-tools { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+  .fsj-header-tools .fsj-map-button { width: 94px; min-height: 58px; padding: 6px 9px; }
+  .fsj-header-context .fsj-place-tag { width: 100%; max-width: 225px; }
 }
 @media (max-width: 359px) {
   .fsj-header { padding-left: 10px; padding-right: 10px; gap: 7px; }
@@ -135,6 +147,7 @@
 .journey-theme.senior-mode .fsj-object { min-height: 88px; }
 .journey-theme.senior-mode .fsj-companion-area { bottom: 8%; }
 .journey-theme[data-theme="night"] .fsj-scene { --fsj-ink: #f4e7cd; --fsj-line: #aa9879; --fsj-paper: #383b30; background: #30362c; }
+.journey-theme[data-theme="night"] .fsj-header { background: linear-gradient(#24291b38, transparent); }
 .journey-theme[data-theme="night"] .fsj-background { filter: brightness(.64) saturate(.72); }
 .journey-theme[data-theme="night"] .fsj-placeholder { filter: brightness(.36) saturate(.65); }
 .journey-theme[data-theme="night"] .fsj-place-tag,

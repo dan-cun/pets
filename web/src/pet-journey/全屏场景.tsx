@@ -27,6 +27,8 @@ interface FullscreenSceneProps {
   nextDisabled: boolean;
   busy?: boolean;
   interactive?: boolean;
+  routeBadge?: ReactNode;
+  headerActions?: ReactNode;
   children?: ReactNode;
 }
 
@@ -58,7 +60,7 @@ const OBJECTS: ReadonlyArray<{ action: SceneAction; label: string; detail: strin
 
 /** 只负责场景与入口呈现；实际闸门、旅程和相册权限由上层及服务端负责。 */
 export function FullscreenScene({
-  stage, routeId, name, species, bubble, completed, onAction, nextLabel, nextDisabled, busy = false, interactive = true, children,
+  stage, routeId, name, species, bubble, completed, onAction, nextLabel, nextDisabled, busy = false, interactive = true, routeBadge, headerActions, children,
 }: FullscreenSceneProps) {
   const { t } = useTC();
   const titleId = useId();
@@ -102,13 +104,19 @@ export function FullscreenScene({
     </div>
 
     <header className="fsj-header">
+      <div className="fsj-header-context">
       <div className="fsj-place-tag"><span className="fsj-place-mark" aria-hidden="true"><JourneyIcon name={current.icon} size={22} /></span>
         <div><span className="fsj-eyebrow">{t(completed ? "这一程，认真走过" : "陪你走好每一步")}</span>
           <h1 id={titleId}>{t(completed ? "旅途愉快" : current.title)}</h1><p>{t(place)}</p></div>
       </div>
+      {routeBadge && <div className="fsj-route-badge">{routeBadge}</div>}
+      </div>
+      <div className="fsj-header-tools">
+      {headerActions && <div className="fsj-header-actions">{headerActions}</div>}
       <button type="button" className="fsj-map-button" onClick={() => onAction("map")} aria-label={t("查看全程路线与阶段要求")}>
         <JourneyIcon name="travel" size={19} /><span>{t("路线")}</span><small>{String(current.number).padStart(2, "0")} / 07</small>
       </button>
+      </div>
     </header>
 
     {children && <div className="fsj-extra">{children}</div>}
