@@ -48,6 +48,8 @@ export function PawPageTransition({ pageKey, content, durationMs = TRANSITION_MS
       const restoreFocus = document.activeElement === skipRef.current;
       stop(); completeRef.current?.();
       if (restoreFocus) requestAnimationFrame(() => {
+        // 新面板打开后由它自己的焦点管理接管，避免把焦点拉回后方小屋。
+        if (document.querySelector('[role="dialog"]')) return;
         if (host.isConnected && focused instanceof HTMLElement && focused.isConnected && !focused.closest('[inert]')) focused.focus();
         else if (host.isConnected) content.current?.querySelector<HTMLButtonElement>('.fsj-next')?.focus();
       });

@@ -8,6 +8,7 @@ import { downloadLocalFile } from "./准备模型";
 export interface TravelMoment { id: string; place: string; caption: string; createdAt: string; photo: Blob }
 const ALBUM_EVENT = "pet-travel-album-change";
 const dialogBackStack: Array<{ key: symbol; close: () => void }> = [];
+let originalBodyOverflow = '';
 /** 与Web关闭动作共用，Android返回键优先关闭最顶层模态。 */
 export function closeTopTravelDialog(): boolean {
   const top = dialogBackStack.at(-1);
@@ -57,12 +58,19 @@ export function TravelDialog({ label, className = "", children, onClose }: { lab
   useEffect(() => {
     const dialog = ref.current!;
     const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
+    if (!dialogBackStack.length) originalBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
     const entry = { key: Symbol(label), close: () => closeRef.current() };
     dialogBackStack.push(entry);
-    return () => { const index = dialogBackStack.findIndex(layer => layer.key === entry.key); if (index >= 0) dialogBackStack.splice(index, 1); dialog.close(); document.body.style.overflow = overflow; previous?.focus(); };
+    return () => {
+      const index = dialogBackStack.findIndex(layer => layer.key === entry.key);
+      const wasTop = index === dialogBackStack.length - 1;
+      if (index >= 0) dialogBackStack.splice(index, 1);
+      dialog.close();
+      if (!dialogBackStack.length) document.body.style.overflow = originalBodyOverflow;
+      if (wasTop && previous?.isConnected) previous.focus();
+    };
   }, []);
   return <dialog ref={ref} className={"pet-travel-dialog " + className} aria-label={label} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}
     onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}>{children}</dialog>;

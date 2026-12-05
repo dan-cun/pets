@@ -1,5 +1,5 @@
 /* BayBridge offline shell: network-first navigation, cache-first hashed assets. */
-const CACHE = 'bb-shell-v29-half-window-pet-turn';
+const CACHE = 'bb-shell-v33-window-gallery';
 const SHELL_URL = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {

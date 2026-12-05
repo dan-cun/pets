@@ -117,6 +117,8 @@
 @keyframes shutter-open-right { to { transform: rotateY(92deg); } }
 .walk-opening { position: absolute; inset: 0; z-index: 10; overflow: hidden; display: grid; align-content: center; justify-items: center; gap: 22px; background: radial-gradient(circle at 50% 40%, #fff7dd, #efd1b7); border-radius: inherit; min-height: 100%; animation: walk-opening-fade 2.1s both; }
 .walk-opening-frame { width: auto; aspect-ratio: 205 / 510; height: min(58vh, 420px); animation: walk-window-push 2.1s cubic-bezier(.4,.05,.6,1) both; }
+.walk-opening-frame.house-opening-frame { width: min(70vw, 360px); height: auto; aspect-ratio: auto; }
+.house-opening-frame .house-window-art { height: auto; }
 .walk-opening-copy { text-align: center; color: #8c6c4a; animation: walk-copy-fade 2.1s both; }
 .walk-opening-copy > span { display: block; font-size: 24px; margin-bottom: 6px; }
 .walk-opening-copy strong { font-size: 18px; letter-spacing: 2px; }.walk-opening-copy p { font-size: 11px; margin-top: 10px; }
