@@ -58,7 +58,7 @@ function StreetObject({ kind }: { kind: Stop["id"] }) {
 export function CityWalk({ initialCity, species, dogAppearance, petName, onClose, journeyId, journeyStage = "profile", completedStages = [], journeyFinished = false, houseWindow }: { initialCity: WalkCity; species: "cat" | "dog"; dogAppearance: DogAppearanceId; petName: string; onClose: () => void; journeyId?: string; journeyStage?: JourneyStage; completedStages?: JourneyStage[]; journeyFinished?: boolean; houseWindow?: HouseWindow }) {
   const { t } = useTC();
   const skin = useCatAppearance();
-  const [city, setCity] = useState(initialCity);
+  const city = initialCity;
   const [opening, setOpening] = useState(true);
   const streetContent = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -191,7 +191,7 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
   return <TravelDialog label={t("城市散步")} className="city-walk-dialog" onClose={onClose}>
     <div ref={streetContent} inert={opening}>
     <header className="walk-heading"><div><span className="walk-eyebrow">A LITTLE WALK, A LITTLE WONDER</span><h2>{t(cityNames[city])} · {t("和你慢慢走")}</h2><p>{t("不赶路，也能发现很多美好。")}</p></div><div className="walk-heading-actions"><button onClick={() => setAlbum(true)} aria-label={t("打开旅行相册")}><JourneyIcon name="book" />{t("相册")}</button><button className="walk-icon-button" onClick={onClose} aria-label={t("结束散步回小屋")}><JourneyIcon name="close" /></button></div></header>
-    <div className="walk-city-tabs" role="group" aria-label={t("散步城市")}>{(["macau", "hk"] as const).map(id => <button key={id} aria-pressed={id === city} onClick={() => { if (city === id) return; setCity(id); setKeepsakes(readKeepsakes(id)); setActive(null); setBag(false); setImageError(false); setMessage(""); setLine("换条街走走，也有新的风景呀。"); current.current = 110; setPosition(110); setMoving(false); }}>{t(cityNames[id])}</button>)}<span>{t("插画漫游 · 随时回家")}</span></div>
+    <div className="walk-city-tabs"><strong>{t("本次抵达")} · {t(cityNames[city])}</strong><span>{t("插画漫游 · 随时返回")}</span></div>
     <div className="walk-layout"><div className="walk-main"><div className="walk-viewport" ref={viewport} role="region" tabIndex={0} aria-label={t("镜头跟随宠物，自动向前循环散步")}>
       <div className="walk-world" data-distance={position.toFixed(1)}>
         <div className="walk-street-background" style={{ backgroundImage: `url(${source("street-" + city + "-loop.webp")})`, backgroundPositionX: -position + "px" }} />

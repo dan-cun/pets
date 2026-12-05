@@ -12,6 +12,7 @@ import { PetSoundCredit } from "./宠物声音";
 import { CityWalk } from "./城市散步";
 import { GalleryWindow } from "./窗外画廊";
 import type { JourneyStage } from "@baybridge/shared";
+import { galleryDestination, type GalleryCity } from "./画廊准入";
 import "./全屏场景.css";
 import "./场景互动.css";
 
@@ -36,6 +37,7 @@ interface FullscreenSceneProps {
   journeyId?: string;
   journeyStage?: JourneyStage;
   completedStages?: JourneyStage[];
+  galleryCity: GalleryCity | null;
 }
 
 const STAGES: Record<SceneStage, { title: string; place: string; number: number; icon: JourneyIconName }> = {
@@ -73,7 +75,7 @@ const OBJECTS: ReadonlyArray<{ action: SceneAction; label: string; detail: strin
 
 /** 只负责场景与入口呈现；实际闸门、旅程和相册权限由上层及服务端负责。 */
 export function FullscreenScene({
-  stage, routeId, name, species, bubble, completed, onAction, nextLabel, nextDisabled, busy = false, interactive = true, routeBadge, headerActions, children, journeyId, journeyStage, completedStages,
+  stage, routeId, name, species, bubble, completed, onAction, nextLabel, nextDisabled, busy = false, interactive = true, routeBadge, headerActions, children, journeyId, journeyStage, completedStages, galleryCity,
 }: FullscreenSceneProps) {
   const { t } = useTC();
   const titleId = useId();
@@ -84,7 +86,7 @@ export function FullscreenScene({
   const [walkOpen, setWalkOpen] = useState(false);
   const [windowOpening, setWindowOpening] = useState(false);
   useEffect(() => { if (!interactive) { setAppearanceOpen(false); setWalkOpen(false); } }, [interactive]);
-  useEffect(() => { setWalkOpen(false); setWindowOpening(false); }, [stage, journeyId]);
+  useEffect(() => { setWalkOpen(false); setWindowOpening(false); }, [stage, journeyId, routeId, galleryCity]);
   useEffect(() => { setInteractionFeedback(false); }, [stage, species]);
   const [dogAppearance, setDogAppearance] = useState(readDogAppearance);
   const enabled = interactive && !busy && !appearanceOpen && !walkOpen && !windowOpening;
@@ -109,6 +111,12 @@ export function FullscreenScene({
     : sceneArt ? `${import.meta.env.BASE_URL}assets/scenes/${sceneArt.wide}` : null;
   const backgroundFailed = Boolean(background && failedImages[background]);
   const placeholder = !background || backgroundFailed;
+  const destinationCity = galleryDestination(routeId);
+  const canVisitGallery = Boolean(journeyId && galleryCity && galleryCity === destinationCity);
+  const houseWindow = backgroundFailed ? undefined : stage === "profile" ? "warm" : stage === "departure" ? "spring" : undefined;
+  const galleryEntry = destinationCity && <GalleryWindow key={`${journeyId}-${destinationCity}-${canVisitGallery}`} room={houseWindow}
+    city={destinationCity} unlocked={canVisitGallery} disabled={!interactive || busy || appearanceOpen || walkOpen}
+    onOpeningChange={setWindowOpening} onOpen={() => { if (canVisitGallery && interactive && !busy && !appearanceOpen) setWalkOpen(true); }} />;
   const artworkNote = backgroundFailed ? "场景图片暂不可用 · 功能仍可使用"
     : sceneArt ? "场景示意 · 非实景"
     : stage === "health" ? "医院示意 · 专属场景待补"
@@ -131,8 +139,7 @@ export function FullscreenScene({
       <div className="fsj-scene-shade" />
     </div>
 
-    {(stage === "profile" || stage === "departure") && !backgroundFailed && <GalleryWindow room={stage === "profile" ? "warm" : "spring"}
-      city={routeId.includes("hk") ? "hk" : "macau"} disabled={!interactive || busy || appearanceOpen || walkOpen} onOpeningChange={setWindowOpening} onOpen={() => setWalkOpen(true)} />}
+    {houseWindow && galleryEntry}
 
     <header className="fsj-header">
       <div className="fsj-header-context">
@@ -188,6 +195,7 @@ export function FullscreenScene({
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h4l5-4v14l-5-4H4Z" />{companion.sound ? <path d="M17 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14" /> : <path d="m17 9 5 6m0-6-5 6" />}</svg>
         </button>
       </div>
+      {!houseWindow && galleryEntry}
       {((species === "cat" && cat.animationNotice) || companion.soundError) && <p className="fsj-control-feedback" role="status">{t(companion.soundError || cat.animationNotice)}</p>}
     </div>
 
@@ -212,8 +220,8 @@ export function FullscreenScene({
         <PetSoundCredit species={species} />
       </div>
     </Drawer>}
-    {walkOpen && interactive && <CityWalk initialCity={routeId.includes("hk") ? "hk" : "macau"}
-      houseWindow={stage === "departure" ? "spring" : "warm"}
+    {walkOpen && canVisitGallery && galleryCity && interactive && <CityWalk key={`${journeyId}-${galleryCity}`} initialCity={galleryCity}
+      houseWindow={houseWindow}
       species={species} dogAppearance={dogAppearance} petName={name} journeyId={journeyId} journeyStage={journeyStage ?? stage} completedStages={completedStages} journeyFinished={completed}
       onClose={() => setWalkOpen(false)} />}
   </section>;

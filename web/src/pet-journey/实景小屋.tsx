@@ -1,8 +1,9 @@
 import { workspaceLocalStorage } from "../lib/游客空间";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { ReactNode } from "react";
-import type { RouteId } from "@baybridge/shared";
+import type { PetJourney, RouteId } from "@baybridge/shared";
+import { unlockedGalleryCity } from "./画廊准入";
 import { useTC } from "../lib/tc";
 import { JourneyIcon, PetFigure } from "./场景插画";
 import { useCatCompanion } from "./猫咪互动";
@@ -30,7 +31,7 @@ function readRoom(): RoomId {
 /** 场景偏好只更换背景，不修改旅行路线、宠物身份或档案。 */
 export function RealRoom({
   route, routeId, species, mood, bubble, happy, onPet, dogAppearance, onDogAppearanceChange,
-  onCabinet, onTravel, onCustoms, onRoute, onProfile, onMaterials, onPending, progress, feedback, hideHeading, petName = "毛孩子",
+  onCabinet, onTravel, onCustoms, onRoute, onProfile, onMaterials, onPending, progress, feedback, hideHeading, petName = "毛孩子", journey,
 }: {
   route: string;
   routeId: RouteId;
@@ -52,6 +53,7 @@ export function RealRoom({
   feedback: PreparationFeedback | null;
   hideHeading?: boolean;
   petName?: string;
+  journey?: PetJourney;
 }) {
   const { t } = useTC();
   const [preference, setPreference] = useState<RoomId>(readRoom);
@@ -61,6 +63,8 @@ export function RealRoom({
   const [takingPhoto, setTakingPhoto] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
   const [walkOpen, setWalkOpen] = useState(false);
+  const galleryCity = journey?.input.route === routeId ? unlockedGalleryCity(journey) : null;
+  useEffect(() => setWalkOpen(false), [galleryCity, journey?.id, routeId]);
   const [albumOpen, setAlbumOpen] = useState(false);
   const albumCount = useTravelAlbumCount();
   const cat = useCatCompanion(species === "cat" && !walkOpen && !albumOpen);
@@ -124,9 +128,9 @@ export function RealRoom({
           </div>
         </div>
         <div className="scrapbook-room-light" aria-hidden="true" /><div className="scrapbook-room-stars" aria-hidden="true"><i /><i /><i /></div>
-        <button className="room-walk-window" onClick={() => setWalkOpen(true)} aria-label={t("打开窗户，出去散步")}>
-          <WindowFrame city={room} /><span className="room-window-label">{t("出去逛逛")} ↗</span>
-        </button>
+        {galleryCity && <button className="room-walk-window" onClick={() => setWalkOpen(true)} aria-label={t("打开窗户，出去散步")}>
+          <WindowFrame city={galleryCity} /><span className="room-window-label">{t("出去逛逛")} ↗</span>
+        </button>}
         <button className={"real-room-pet" + (species === "cat" ? " has-cat-animation" : "")}
           aria-label={t("摸摸宠物")} onClick={() => { onPet(); companion.pat(); }}>
           <span className="real-room-pet-shadow" aria-hidden="true" />
@@ -153,7 +157,7 @@ export function RealRoom({
         {species === "dog" && <DogAppearancePicker value={dogAppearance} onChange={onDogAppearanceChange} />}
         <button className="j-text-button prep-daily-cabinet" onClick={onCabinet}>{t("打开日常档案柜")} ↗</button>
       </details>
-      {walkOpen && <CityWalk initialCity={room} species={species} dogAppearance={dogAppearance} petName={petName} onClose={() => setWalkOpen(false)} />}
+      {walkOpen && galleryCity && <CityWalk key={`${journey?.id}-${galleryCity}`} initialCity={galleryCity} journeyId={journey?.id} journeyStage={journey?.currentStage} completedStages={journey?.completedStages} species={species} dogAppearance={dogAppearance} petName={petName} onClose={() => setWalkOpen(false)} />}
       {albumOpen && <TravelAlbum onClose={() => setAlbumOpen(false)} />}
     </section>
   );

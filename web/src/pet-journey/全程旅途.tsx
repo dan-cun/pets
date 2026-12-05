@@ -23,6 +23,7 @@ import { JourneyTour } from './旅程引导';
 import { WelcomeCover } from './欢迎封面';
 import { closeTopTravelDialog } from './旅行相册';
 import { cancelGalleryWindowOpening } from './窗外画廊';
+import { unlockedGalleryCity } from './画廊准入';
 import './小屋样式.css';
 import './出发准备样式.css';
 import './旅行手账样式.css';
@@ -190,7 +191,7 @@ export function PetJourney() {
   if (!journey || setupNew) return <TCContext.Provider value={{ enabled: tc, toggle: () => void toggleTC(), t }}><FirstJourneySetup onCreate={createFromSetup} onCancel={journey ? () => { setSetupNew(false); window.history.replaceState(null, '', `#stage/${journey.currentStage}`); } : undefined} /></TCContext.Provider>;
   return <TCContext.Provider value={{ enabled: tc, toggle: () => void toggleTC(), t }}><div className="journey-app journey-workspace">
     <div ref={sceneRef} inert={transitionActive || tourOpen}>
-    <FullscreenScene journeyId={journey.id} journeyStage={journey.currentStage} completedStages={journey.completedStages} interactive={!panel && !selectedMaterial && !transitionActive && !tourOpen} stage={viewStage} routeId={input.route} name={journey?.name ?? name} species={input.species} bubble={loading ? '正在打开你的专属旅程…' : !journey ? '先认识这位小旅伴，一起选好下一站吧。' : STAGE_HINTS[viewStage]} completed={finished} busy={loading || saving}
+    <FullscreenScene key={journey.id} galleryCity={unlockedGalleryCity(journey)} journeyId={journey.id} journeyStage={journey.currentStage} completedStages={journey.completedStages} interactive={!panel && !selectedMaterial && !transitionActive && !tourOpen} stage={viewStage} routeId={input.route} name={journey?.name ?? name} species={input.species} bubble={loading ? '正在打开你的专属旅程…' : !journey ? '先认识这位小旅伴，一起选好下一站吧。' : STAGE_HINTS[viewStage]} completed={finished} busy={loading || saving}
       routeBadge={routeTitle(input.route)} headerActions={<><button aria-label={t('查看旅程与设置')} onClick={() => setPanel('settings')}><JourneyIcon name="edit" size={17} /></button><button aria-label={t('适老大字')} aria-pressed={senior} onClick={() => setSenior(value => !value)}>Aa</button></>}
       onAction={open} nextLabel={!journey ? '建立我们的旅程' : readOnly ? '回到当前阶段' : journey.gate.allowed ? '确认本阶段，准备下一站' : '看看本阶段还差什么'} nextDisabled={false}>
       {(error || notice) && <div className="journey-status" role={error ? 'alert' : 'status'}><span>{t(error || notice)}</span><button aria-label={t('关闭提示')} onClick={() => { setNotice(''); setError(''); }}>×</button>{error && !journey && <button onClick={() => void reload()}>{t('重试')}</button>}</div>}

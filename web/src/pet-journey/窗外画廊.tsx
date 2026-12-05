@@ -34,8 +34,8 @@ export function HouseWindowArt({ room, city, frame = false, opening = false }: {
 }
 
 /** 热点随原图 cover 裁切定位，开合的两片窗玻璃取自同一张房间图。 */
-export function GalleryWindow({ room, city, disabled, onOpen, onOpeningChange }: {
-  room: HouseWindow; city: 'hk' | 'macau'; disabled: boolean; onOpen: () => void; onOpeningChange: (opening: boolean) => void;
+export function GalleryWindow({ room, city, unlocked, disabled, onOpen, onOpeningChange }: {
+  room?: HouseWindow; city: 'hk' | 'macau'; unlocked: boolean; disabled: boolean; onOpen: () => void; onOpeningChange: (opening: boolean) => void;
 }) {
   const { t } = useTC();
   const ref = useRef<HTMLButtonElement>(null);
@@ -67,10 +67,11 @@ export function GalleryWindow({ room, city, disabled, onOpen, onOpeningChange }:
   }, [phase]);
   useEffect(() => () => callbacks.current.onOpeningChange(false), []);
   useEffect(() => {
-    if (disabled) { locked.current = false; setPhase('idle'); callbacks.current.onOpeningChange(false); }
-  }, [disabled]);
-  const pane = PANES[room];
+    if (disabled || !unlocked) { locked.current = false; setPhase('idle'); callbacks.current.onOpeningChange(false); }
+  }, [disabled, unlocked]);
   useLayoutEffect(() => {
+    if (!room) return;
+    const pane = PANES[room];
     const scene = ref.current?.closest<HTMLElement>('.fsj-scene');
     const backdrop = scene?.querySelector<HTMLElement>('.fsj-backdrop');
     const image = scene?.querySelector<HTMLImageElement>('.fsj-background');
@@ -91,12 +92,14 @@ export function GalleryWindow({ room, city, disabled, onOpen, onOpeningChange }:
     window.addEventListener('resize', update);
     return () => { observer.disconnect(); window.removeEventListener('resize', update); };
   }, [room]);
-  return <button ref={ref} type="button" className="fsj-gallery-window" style={position} data-fallback={fallback} data-phase={phase} aria-busy={phase !== 'idle'}
-    disabled={disabled} onClick={() => {
-      if (locked.current) return;
+  const invitation = unlocked ? phase === 'idle' ? '窗外画廊' : '正在推开窗…' : city === 'hk' ? '抵达香港后解锁' : '抵达澳门后解锁';
+  const label = unlocked ? '打开窗户，进入2D城市画廊' : city === 'hk' ? '抵达香港后解锁窗外画廊' : '抵达澳门后解锁窗外画廊';
+  return <button ref={ref} type="button" className={room ? 'fsj-gallery-window' : 'fsj-gallery-entry'} style={room ? position : undefined} data-fallback={fallback} data-phase={phase} data-unlocked={unlocked} aria-busy={phase !== 'idle'}
+    disabled={disabled || !unlocked} onClick={() => {
+      if (locked.current || disabled || !unlocked) return;
       locked.current = true; callbacks.current.onOpeningChange(true); setPhase('closing');
-    }} aria-haspopup="dialog" aria-label={t('打开窗户，进入2D城市画廊')}>
-    {!fallback && <HouseWindowArt room={room} city={city} />}
-    <span className="fsj-window-invitation">{t(phase === 'idle' ? '窗外画廊' : '正在推开窗…')} <span aria-hidden="true">↗</span></span>
+    }} aria-haspopup="dialog" aria-label={t(label)} title={t(label)}>
+    {room && !fallback && <HouseWindowArt room={room} city={city} />}
+    <span className="fsj-window-invitation">{t(invitation)} <span aria-hidden="true">{unlocked ? '↗' : '·'}</span></span>
   </button>;
 }
