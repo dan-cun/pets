@@ -273,3 +273,12 @@ a:focus-visible {
   background: color-mix(in srgb, var(--bb-ocean) 22%, transparent);
   border-radius: 999px;
 }
+
+/* 支持手机H5的可见视口；桌面与原生adjustResize沿原尺寸。 */
+html[data-keyboard-open] .bb-drawer-root {
+  bottom: var(--bb-keyboard-gap);
+}
+html[data-keyboard-open] .journey-workspace .bb-drawer-root > .bb-drawer-panel {
+  height: var(--bb-visual-height);
+  max-height: var(--bb-visual-height);
+}

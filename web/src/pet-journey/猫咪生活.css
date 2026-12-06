@@ -1,4 +1,7 @@
 .cat-life-host, .living-cat { display: block; width: 100%; height: 100%; pointer-events: none; }
+.cat-idle-layer { display: block; position: absolute; inset: 0; }
+.cat-animation-layer { display: block; position: absolute; inset: 0; }
+.cat-animation-layer svg { display: block; width: 100%; height: 100%; }
 .cat-original-frame { display: block; width: 100%; height: 100%; object-fit: contain; }
 .original-cat { position: relative; }
 .cat-expression-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -12,4 +15,4 @@
 .cat-life-caption { color: var(--j-muted); font-size: 11px; line-height: 1.7; padding: 5px 12px; }
 .pet-sound-credit { font-size: 10px; line-height: 1.8; color: var(--j-muted); margin-top: 5px !important; }
 .pet-sound-credit a { color: var(--bb-accent-ink); text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .cat-original-frame { animation: none; } .cat-expression-frame { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cat-original-frame { animation: none; } .cat-expression-frame, .cat-idle-layer, .cat-animation-layer { transition: none; } }

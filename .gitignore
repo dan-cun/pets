@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-h5/
+dist-android/
 .toolchain/
 .env
 .env.local

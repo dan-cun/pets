@@ -14,7 +14,10 @@
 .fsj-pet-utility{flex:0 0 44px;width:44px;padding:9px}
 .fsj-pet-actions button[aria-pressed=true],.fsj-pet-utility[aria-pressed=true],.fsj-pet-utility[aria-expanded=true]{background:#e4ebca;border-color:#7f8c57;box-shadow:inset 0 0 0 1px #7f8c5730}
 .fsj-pet-actions button:disabled,.fsj-pet-utility:disabled{opacity:.55;cursor:default}
-.fsj-control-feedback{font-size:12px;line-height:1.6;padding:7px 10px;margin:5px 0 0;border:1px solid var(--fsj-line);border-radius:10px;background:var(--fsj-paper)}
+/* 状态浮于按钮上方，不因加载/失败提示的出现挤压场景。 */
+.fsj-control-feedback{position:absolute;bottom:calc(100% + 8px);left:0;right:0;font-size:12px;line-height:1.6;padding:7px 10px;margin:0;border:1px solid var(--fsj-line);border-radius:10px;background:var(--fsj-paper);pointer-events:none}
+/* 常用一至两行文案占同一高度；字号增大和长文本仍可自然撑开。 */
+.fsj-speech p{min-height:3.6em;min-height:2lh;display:flex;align-items:center;justify-content:center}
 .fsj-appearance-panel{display:grid;gap:18px}
 .fsj-appearance-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .fsj-appearance-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:8px;border:1px solid var(--j-line);border-radius:14px;background:var(--j-paper);color:var(--j-ink);font:inherit;cursor:pointer}

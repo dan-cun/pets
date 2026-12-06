@@ -8,24 +8,9 @@ export async function initNativeShell(onBack: () => boolean): Promise<() => void
   if (!Capacitor.isNativePlatform()) return () => {};
 
   const cleanups: Array<() => void> = [];
+  // 返回键优先注册，不因状态栏/启动屏等装饰插件失败而失效。
   try {
-    const [{ StatusBar, Style }, { SplashScreen }, { KeepAwake }, { App }] = await Promise.all([
-      import('@capacitor/status-bar'),
-      import('@capacitor/splash-screen'),
-      import('@capacitor-community/keep-awake'),
-      import('@capacitor/app'),
-    ]);
-
-    await StatusBar.setStyle({ style: Style.Dark });
-    if (Capacitor.getPlatform() === 'android') {
-      await StatusBar.setBackgroundColor({ color: '#f6ecdc' });
-    }
-    await SplashScreen.hide().catch(() => {});
-    await KeepAwake.keepAwake().catch(() => {});
-    cleanups.push(() => {
-      void KeepAwake.allowSleep().catch(() => {});
-    });
-
+    const { App } = await import('@capacitor/app');
     const backListener = await App.addListener('backButton', () => {
       if (onBack()) return;
       if (window.confirm('退出宠物行李箱？')) {
@@ -36,8 +21,18 @@ export async function initNativeShell(onBack: () => boolean): Promise<() => void
       void backListener.remove();
     });
   } catch {
-    // 原生插件不可用时保持 Web 行为，不影响 H5。
+    // 原生插件缺失时保持浏览器路径。
   }
+  await Promise.allSettled([
+    import('@capacitor/status-bar').then(async ({ StatusBar, Style }) => {
+      await StatusBar.setStyle({ style: Style.Dark });
+    }),
+    import('@capacitor/splash-screen').then(({ SplashScreen }) => SplashScreen.hide()),
+    import('@capacitor-community/keep-awake').then(async ({ KeepAwake }) => {
+      await KeepAwake.keepAwake();
+      cleanups.push(() => { void KeepAwake.allowSleep().catch(() => {}); });
+    }),
+  ]);
 
   return () => {
     for (const cleanup of cleanups.reverse()) cleanup();

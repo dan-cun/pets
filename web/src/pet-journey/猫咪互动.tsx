@@ -30,89 +30,125 @@ function readSkin(): SkinId {
   return readCatSkin();
 }
 
-/** 播放器独立销毁；切猫或切动作时中断旧请求，旧 complete 不会结束新动作。 */
-function CatAnimation({ skin, action, reduced, onComplete, onStatus }: {
+/** 旧动作保留最后一帧，待新素材与首帧可画后再交接；待机始终挂载。 */
+function CatAnimation({ skin, action, sequence, reaction, paused, reduced, onComplete, onStatus }: {
   skin: SkinId;
   action: Action;
+  sequence: number;
+  reaction: CatReaction;
+  paused: boolean;
   reduced: boolean;
   onComplete: () => void;
   onStatus: (status: "loading" | "ready" | "static") => void;
 }) {
   const host = useRef<HTMLSpanElement>(null);
-  const [ready, setReady] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
-  const { t } = useTC();
+  const idle = useRef<HTMLSpanElement>(null);
+  const current = useRef<{ player: AnimationItem; element: HTMLSpanElement } | null>(null);
+  const players = useRef(new Map<AnimationItem, HTMLSpanElement>());
+  const [renderer, setRenderer] = useState<"svg" | "loading" | "lottie" | "static">("svg");
+  const callbacks = useRef({ onComplete, onStatus }); callbacks.current = { onComplete, onStatus };
+  useEffect(() => () => {
+    for (const [player, element] of players.current) { player.destroy(); element.remove(); }
+    players.current.clear(); current.current = null;
+  }, []);
   useEffect(() => {
-    if (reduced) {
-      onStatus("static");
-      return;
-    }
     const controller = new AbortController();
     let disposed = false;
     let player: AnimationItem | undefined;
-    let failed = false;
-    onStatus("loading");
+    let element: HTMLSpanElement | undefined;
+    let frame = 0, painted = 0;
+    let failed = false, committed = false, domReady = false, imagesReady = false;
+    const remove = (entry: { player: AnimationItem; element: HTMLSpanElement }) => {
+      if (!players.current.has(entry.player)) return;
+      players.current.delete(entry.player); entry.player.destroy(); entry.element.remove();
+    };
+    const retire = (entry: { player: AnimationItem; element: HTMLSpanElement } | null) => {
+      if (!entry) return;
+      // 新首帧就绪后在同一绘制周期交接，避免不同姿势透明叠加成多只猫。
+      entry.player.pause(); remove(entry);
+    };
+    // 本次目标加载期间，旧播放器停在当前帧，不先退回portrait。
+    current.current?.player.pause();
+    const showIdle = () => {
+      if (idle.current) idle.current.style.opacity = '1';
+      const previous = current.current; current.current = null; retire(previous);
+    };
+    if (action === "idle" || reduced) {
+      showIdle(); setRenderer(action === "idle" ? "svg" : "static");
+      callbacks.current.onStatus("static");
+      return () => { disposed = true; controller.abort(); };
+    }
+    setRenderer("loading"); callbacks.current.onStatus("loading");
     const unavailable = () => {
-      if (disposed || failed) return;
-      failed = true;
-      controller.abort();
-      player?.destroy();
-      setReady(false);
-      onStatus("static");
+      if (disposed || failed || committed) return;
+      failed = true; controller.abort();
+      window.clearTimeout(timeout); cancelAnimationFrame(frame); cancelAnimationFrame(painted);
+      if (player && element) remove({ player, element });
+      showIdle(); setRenderer("static"); callbacks.current.onStatus("static");
     };
     const timeout = window.setTimeout(unavailable, 12000);
+    const reveal = () => {
+      if (!domReady || !imagesReady || disposed || failed || committed || !player || !element) return;
+      // SVG的DOMLoaded早于图片就绪；预解码并等到首帧进入绘制周期后才交接。
+      player.goToAndStop(0, true);
+      frame = requestAnimationFrame(() => {
+        painted = requestAnimationFrame(() => {
+          if (disposed || failed || committed || !player || !element) return;
+          committed = true; window.clearTimeout(timeout);
+          const previous = current.current;
+          current.current = { player, element };
+          element.style.opacity = '1';
+          if (idle.current) idle.current.style.opacity = '0';
+          retire(previous); setRenderer("lottie"); callbacks.current.onStatus("ready");
+          if (!document.hidden) player.play();
+        });
+      });
+    };
     const visibility = () => {
-      if (document.hidden) player?.pause();
-      else if (!failed) player?.play();
+      if (!committed || current.current?.player !== player) return;
+      if (document.hidden) player?.pause(); else player?.play();
     };
     document.addEventListener("visibilitychange", visibility);
     void Promise.all([
       import("lottie-web/build/player/lottie_light"),
-      fetch(asset(skin, `${action}.json`), { signal: controller.signal }).then((response) => {
+      fetch(asset(skin, `${action}.json`), { signal: controller.signal }).then(async response => {
         if (!response.ok) throw new Error("Animation unavailable");
-        return response.json();
+        const data = await response.json();
+        await Promise.all((data.assets as Array<{ p?: string; u?: string }>).filter(item => item.p).map(async item => {
+          const image = new Image(); image.src = `${item.u ?? ''}${item.p}`; await image.decode();
+        }));
+        return data;
       }),
     ]).then(([module, animationData]) => {
       if (disposed || failed || !host.current) return;
+      element = document.createElement('span'); element.className = 'cat-animation-layer';
+      element.style.opacity = '0'; host.current.appendChild(element);
       player = module.default.loadAnimation({
-        container: host.current,
-        renderer: "svg",
-        loop: action === "idle",
-        autoplay: false,
-        animationData,
+        container: element, renderer: "svg", loop: false, autoplay: false, animationData,
         rendererSettings: { preserveAspectRatio: "xMidYMax meet" },
       });
-      player.addEventListener("DOMLoaded", () => {
-        if (disposed || failed) return;
-        window.clearTimeout(timeout);
-        setReady(true);
-        onStatus("ready");
-        visibility();
-      });
+      players.current.set(player, element);
+      player.addEventListener("DOMLoaded", () => { domReady = true; reveal(); });
+      player.addEventListener("loaded_images", () => { imagesReady = true; reveal(); });
       player.addEventListener("complete", () => {
-        if (!disposed && !failed) onComplete();
+        if (!disposed && committed && current.current?.player === player) callbacks.current.onComplete();
       });
       player.addEventListener("data_failed", unavailable);
       player.addEventListener("error", unavailable);
-    }).catch(() => { unavailable(); });
+    }).catch(unavailable);
     return () => {
-      disposed = true;
-      window.clearTimeout(timeout);
-      controller.abort();
+      disposed = true; controller.abort(); window.clearTimeout(timeout);
+      cancelAnimationFrame(frame); cancelAnimationFrame(painted);
       document.removeEventListener("visibilitychange", visibility);
-      player?.destroy();
+      if (!committed && player && element) remove({ player, element });
     };
-  }, [skin, action, reduced, onComplete, onStatus]);
-  return (
-    <span className="cat-actor" data-skin={skin} data-action={action} data-renderer={ready ? "lottie" : "static"}>
-      <span className="cat-static" style={{ visibility: ready ? "hidden" : "visible" }}>
-        {!imageFailed ? <img src={asset(skin, "portrait.webp")} alt="" draggable={false} onError={() => setImageFailed(true)} />
-          : <PetFigure species="cat" mood="idle" />}
-      </span>
-      <span ref={host} className="cat-animation" aria-hidden="true" style={{ visibility: ready ? "visible" : "hidden" }} />
-      <span className="sr-only">{t(SKINS.find((s) => s.id === skin)!.name)}</span>
+  }, [skin, action, sequence, reduced]);
+  return <span className="cat-actor" data-skin={skin} data-action={action} data-renderer={renderer}>
+    <span ref={idle} className="cat-idle-layer">
+      <LivingCat skin={skin} reaction={reaction} reduced={reduced} paused={paused || action !== "idle"} />
     </span>
-  );
+    <span ref={host} className="cat-animation" aria-hidden="true" />
+  </span>;
 }
 
 /** 独立外观偏好和演示状态，不写旅行档案、医疗记录或库存。 */
@@ -170,8 +206,7 @@ export function useCatCompanion(enabled: boolean) {
     appearanceSaveError: saveError,
     animationNotice: action === "idle" ? "" : reduced ? "已按减少动态效果偏好使用静态展示。" : status === "loading" ? "动画加载中…" : status === "static" ? "动画暂不可用，已使用静态展示。" : "",
     actor: enabled ? <span className="cat-life-host" ref={life.host}>
-      {action === "idle" ? <span className="cat-actor" data-skin={skin} data-action="idle" data-renderer="svg"><LivingCat skin={skin} reaction={life.reaction} reduced={reduced} paused={life.paused} /></span>
-        : <CatAnimation key={`${skin}-${action}-${sequence}-${reduced}`} skin={skin} action={action} reduced={reduced} onComplete={finish} onStatus={playerStatus} />}
+      <CatAnimation key={skin} skin={skin} action={action} sequence={sequence} reaction={life.reaction} paused={life.paused} reduced={reduced} onComplete={finish} onStatus={playerStatus} />
     </span> : null,
     pat: life.pat,
     sound: life.sound, toggleSound: life.toggleSound, soundError: life.soundError,

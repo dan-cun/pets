@@ -1,5 +1,5 @@
 /* BayBridge offline shell: network-first navigation, cache-first hashed assets. */
-const CACHE = 'bb-shell-v35-arrival-gallery';
+const CACHE = 'bb-shell-v36-three-platforms';
 const SHELL_URL = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {

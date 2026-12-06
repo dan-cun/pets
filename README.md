@@ -45,10 +45,10 @@ pnpm run verify
 VITE_API_BASE=https://193.112.22.24/baybridge pnpm apk:debug
 ```
 
-- 产物：`dist/pet-suitcase-debug.apk`
+- 产物：`dist/pet-suitcase-debug.apk`及同目录SHA256校验文件。必须配置可信的绝对`VITE_API_BASE`，默认仅HTTPS；局域网HTTP调试需显式`ANDROID_ALLOW_HTTP=true`。
 - SDK：默认读取 `.toolchain/android-sdk`（platform 37.0 / build-tools 37.0.0 / platform-tools）；也可用 `ANDROID_HOME` 覆盖
-- JDK：17+（本机 JDK 25 已验证）
-- 套壳已处理：状态栏米色 + 深色图标、启动屏、演示常亮、Android 返回键（先关抽屉 → 回首页 → 二次确认退出）
+- JDK：21+（当前Capacitor9，Java25已实际构建验证）
+- 套壳：Capacitor9 SystemBars统一系统栏/刘海与键盘，启动屏、演示常亮、Android返回键优先关闭最上层面板。状态插件失败不会阻断返回键注册。
 - Web资源与暖黄／春日场景随APK打包；内置两条明确标记的路线示例，当前档案的实时测算与AI能力仍需可达的后端。
 - APK 的 WebView 来源是 `https://localhost`，无法携带第三方 Cookie：登录态通过 `Authorization: Bearer <token>` 传递（token 与 Cookie 等价，存于 `localStorage`），服务端 CORS 默认放行 `localhost` 来源
 
@@ -82,7 +82,25 @@ docker compose -f deploy/docker-compose.yml up -d --build
 - 健康检查：`GET /api/health`；Caddy 反代仅暴露 80/443，应用端口不对外。
 
 
-## 当前公网与APK（2026-12-02）
+## 三端构建与配置（2026-12-06）
+
+```powershell
+pnpm build:web       # web/dist，根路径/，配合同源/api后端
+pnpm build:h5        # web/dist-h5，默认/baybridge/子路径
+# 将web/.env.android.example复制为web/.env.android，核对HTTPS后端地址
+pnpm apk:debug       # web/dist-android → cap sync → debug APK
+```
+
+三套产物相互隔离，Android只同步dist-android，不会将H5子路径包误装进APK。H5和Web共用响应式页面及后端，分别适配手机与电脑；同一公网地址可供两者访问。不能直接双击index.html，需HTTP服务及API代理。
+
+- H5/Web：[在线打开](https://193.112.22.24/baybridge/)
+- Android 1.2.0（versionCode3，debug）：[下载安装包](https://193.112.22.24/baybridge/downloads/pet-suitcase-1.2.0-debug.apk)
+- [Web根路径静态包](https://193.112.22.24/baybridge/downloads/pet-suitcase-web.zip) · [H5子路径静态包](https://193.112.22.24/baybridge/downloads/pet-suitcase-h5.zip)
+- APK仍是开发签名，用于测试；不是商店release签名。与原包使用同一本机debug签名，模拟器覆盖安装后原游客与旅程保留。
+- 新版后端和H5已同步公网，服务端环境变量、数据库与照片保留，上线前创建程序及SQLite一致备份。部署脚本使用DEPLOY_KEY指定本机私钥路径，不写入仓库。
+- 已实际验证桌面/手机五种屏宽、Web生产根路径、真实公网自由对话、Android13模拟器/WebView109入屋恢复、实际软键盘及返回；未覆盖物理机/Safari/全部Android厂商。模型与失败边界见[配置计划](计划/20-H5与Web及Android配置.md)。
+
+## 历史公网与APK（2026-12-02）
 
 - H5：https://193.112.22.24/baybridge/
 - APK 1.1.0（versionCode 2，debug）：https://193.112.22.24/baybridge/downloads/pet-suitcase-1.1.0-debug.apk

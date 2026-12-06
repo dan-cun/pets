@@ -3,10 +3,12 @@
  * 构建 Android debug APK。
  * 环境：
  *   ANDROID_HOME  默认 <repo>/.toolchain/android-sdk
- *   VITE_API_BASE 例如 http://192.168.1.10:3001；不填则 APK 内请求同源 /api（不可用）
+ *   VITE_API_BASE 必须为绝对HTTPS后端地址，也可配置于web/.env.android；缺失时构建失败。
+ *   局域网HTTP调试需显式设置ANDROID_ALLOW_HTTP=true。
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -19,6 +21,8 @@ if (!existsSync(SDK)) {
 }
 
 const env = { ...process.env, ANDROID_HOME: SDK, ANDROID_SDK_ROOT: SDK };
+// SDK 路径写入忽略的本机配置，不依赖启动终端预设变量。
+writeFileSync(join(WEB, 'android', 'local.properties'), `sdk.dir=${SDK.replaceAll('\\', '/')}\n`);
 
 function run(label, command, args, cwd) {
   console.log(`\n[apk] ${label}`);
@@ -39,3 +43,4 @@ mkdirSync(outDir, { recursive: true });
 const out = join(outDir, 'pet-suitcase-debug.apk');
 copyFileSync(apk, out);
 console.log(`\n[apk] 完成：${out}`);
+writeFileSync(`${out}.sha256`, `${createHash('sha256').update(readFileSync(out)).digest('hex')}  pet-suitcase-debug.apk\n`);

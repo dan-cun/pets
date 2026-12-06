@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.baybridge.pet"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 3
+        versionName "1.2.0"
+        manifestPlaceholders = [allowCleartext: System.getenv('ANDROID_ALLOW_HTTP') == 'true' ? 'true' : 'false']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

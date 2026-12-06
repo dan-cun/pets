@@ -12,6 +12,8 @@
     "dev:server": "pnpm --filter @baybridge/server dev",
     "dev:web": "pnpm --filter @baybridge/web dev",
     "build": "pnpm --filter @baybridge/shared build && pnpm --filter @baybridge/server build && pnpm --filter @baybridge/web build",
+    "build:web": "pnpm build",
+    "build:h5": "pnpm --filter @baybridge/shared build && pnpm --filter @baybridge/server build && pnpm --filter @baybridge/web build:h5prod",
     "typecheck": "pnpm -r typecheck",
     "check:budget": "node scripts/check-budget.mjs",
     "eval:guide": "pnpm --filter @baybridge/server eval:guide",

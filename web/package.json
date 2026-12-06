@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build --configLoader runner",
-    "build:android": "tsc -p tsconfig.json --noEmit && vite build --mode android && cap sync android",
+    "build:android": "tsc -p tsconfig.json --noEmit && vite build --mode android --configLoader runner && cap sync android",
     "apk:debug": "node ../scripts/build-apk.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "preview": "vite preview",
-    "build:h5prod": "tsc -p tsconfig.json --noEmit && vite build --mode h5prod"
+    "build:h5prod": "tsc -p tsconfig.json --noEmit && vite build --mode h5prod --configLoader runner"
   },
   "dependencies": {
     "@baybridge/shared": "workspace:*",
