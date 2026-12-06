@@ -216,7 +216,7 @@ function buildResponse(id: string, s: Session, generatedBy: string, modelCalls: 
       : '本次必需信息已收集完整。已知未完成项目会列入待办；信息完整不等于符合政策或可以通关。';
   if (assessment?.blockers.length) reply = `已发现需要先处理的条件：${assessment.blockers[0]!.title}。\n${reply}`;
   if (input.petCount > 1) reply += '\n当前仅记录一份宠物资料，多宠仍需逐只核对，暂不出总分。';
-  if (policyChecks.length) reply += '\n补充内容命中的政策及待核项已单独列出，未命中明文要求的内容不参与评分或追问。';
+  if (policyChecks.length) reply += '\n我会在对话中说明补充内容命中的政策及待核项；未命中明文要求的内容不参与评分或追问。';
   const pack = getRoutePack(input.route);
   return ReadinessChatResponseSchema.parse({ sessionId: id, reply, phase,
     coverage: { required: required.length, covered: required.filter((f) => answered(s, f) && valueOf(s, f) !== null && valueOf(s, f) !== 'unknown').length, unresolved: missing.length + unknown.length },

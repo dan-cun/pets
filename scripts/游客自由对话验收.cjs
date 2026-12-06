@@ -17,14 +17,16 @@ const report = { passed:false, sourceType:'real_browser_local_Hono_configured_re
     assert.equal(await page.getByRole('dialog').locator('select').count(),0);
     const response=page.waitForResponse(r=>r.url().endsWith('/api/pet/readiness/chat')&&r.request().postDataJSON()?.message,{timeout:100000});
     await field.fill('这是功能验收用的合成个人情况：我计划2026年12月20日从香港带一只猫回内地，两个人同行，陆路自驾，搬家长住。芯片已经植入但号码我还没带，疫苗已经打过，动物卫生证书还没有办理。请只核对我已明确提供的情况。');
-    await page.getByRole('button',{name:'发送回答',exact:true}).click();
+    await page.getByRole('button',{name:'发送',exact:true}).click();
     const result=await response; const data=await result.json();
     report.modelStages.push({stage:'guest_readiness_extract_and_apply',status:result.status(),model:data.meta?.generatedBy,calls:data.meta?.modelCalls,phase:data.phase,source:'user synthetic self-report + configured policy pack; remote model'});
     assert.equal(result.status(),200,data.message); assert.equal(data.meta.modelCalls,1); assert.ok(data.meta.generatedBy&&!/fallback|offline/i.test(data.meta.generatedBy));
     assert.equal(data.confirmedInput.route,'hk-mainland'); assert.equal(data.confirmedInput.partySize,2); assert.equal(data.confirmedInput.chip.id,undefined);
     const applied=page.waitForResponse(r=>r.request().method()==='PATCH'&&new URL(r.url()).pathname==='/api/pet/journeys/'+before.id);
-    await page.getByRole('button',{name:'将已确认资料带入行程',exact:true}).click();
+    await page.getByRole('button',{name:'确认存入行程',exact:true}).click();
     assert.equal((await applied).status(),200);
+    await page.getByText('资料已存入当前旅程。我们可以接着聊；保存资料不会代你完成阶段或通关。',{exact:true}).waitFor();
+    await page.keyboard.press('Escape');
     await page.locator('.bb-drawer-root').waitFor({state:'detached'});
     const after=await readJourneys(page);assert.equal(after.length,1);assert.equal(after[0].id,before.id);assert.ok(after[0].revision>before.revision);assert.equal(after[0].currentStage,'profile');assert.deepEqual(after[0].completedStages,[]);
     await page.getByRole('button',{name:'打开宠物和旅行档案',exact:true}).click();

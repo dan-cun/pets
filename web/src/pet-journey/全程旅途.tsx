@@ -219,7 +219,7 @@ export function PetJourney() {
       {panel === 'settings' && <div className="journey-stack"><button className="j-button" onClick={() => { setPanel(null); setTourOpen(true); }}>{t('重看新手引导')}</button><button className="j-button" onClick={() => setTheme(current => current === 'light' ? 'night' : 'light')}>{t(theme === 'light' ? '切换夜间模式' : '切换日间模式')}</button><button className="j-button" disabled={tcBusy} onClick={() => void toggleTC()}>{tc ? '切换简体' : '切换繁體'}</button><button className="j-button" onClick={() => setPanel('cabinet')}>{t('打开日常宠物档案柜')}</button><h3>{t('我的旅程')}</h3>{journeys.map(item => <button className="journey-route-card" key={item.id} disabled={saving} onClick={() => enter(item)}><div><strong>{item.name} · {routeTitle(item.input.route)}</strong><p>{item.finishedAt ? t('已结束') : t(STAGE_TITLES[item.currentStage])}</p></div></button>)}<button className="j-button" disabled={saving} onClick={() => { setPanel(null); setSetupNew(true); }}>{t('另建一段新旅程')}</button><button className="j-button" onClick={() => void reload()}>{t('重新从服务端载入')}</button></div>}
     </Drawer>}
     {panel === 'chat' && <TravelReadiness input={input} onClose={() => setPanel(null)} onApply={async next => {
-      if (journey) { const saved = await persist({ input: next }); if (!saved) throw new Error('资料尚未保存，请重试。'); setPanel(null); }
+      if (journey) { const saved = await persist({ input: next }); if (!saved) throw new Error('资料尚未保存，请重试。'); }
       else { setDraft(next); setPanel('profile'); setNotice('已带入你在对话中确认的资料，请确认名字并收好行程。'); }
     }} />}
     {panel === 'cabinet' && <Suspense fallback={<p role="status">{t('正在打开档案…')}</p>}><Cabinet onClose={() => setPanel(null)} registerBack={handler => { cabinetBack.current = handler; }} /></Suspense>}
