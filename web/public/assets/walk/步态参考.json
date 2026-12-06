@@ -1,12 +1,12 @@
 {
   "reference": "https://vanat.ahc.umn.edu/gaits/walk.html",
   "principles": [
-    "四拍交替落脚",
+    "近后脚→近前脚→远后脚→远前脚，四拍交替落脚",
     "支撑阶段占62.5%，脚掌保持同一地面高度",
     "摆动阶段屈腿抬脚，前伸后落地",
     "同一对前/后脚在每个周期交换前后顺序"
   ],
-  "implementation": "散步步态.tsx：四条独立双关节腿，按前进距离驱动交替落脚。猫咪使用用户 pet-cat-walk.zip 内完整侧身原图的头部、身体、尾巴、毛发和配饰，沿腹部边缘衔接腿部；不再使用正面 portrait 头部或椭圆侧身。狗狗步态保持原实现。",
+  "implementation": "四足步态.ts 计算四拍侧序步态、速度连续的抬脚与落地、双骨骼长度限制和轻微重心变化；散步步态.tsx 保留五猫六狗原有外观与暂停转身。",
   "identities": {
     "dogs": [
       "shiba",
@@ -25,5 +25,19 @@
     ]
   },
   "note": "二维风格化步态，并非真实动物动作捕捉；参考教学图不随项目发布。",
-  "catSource": "User-supplied pet-cat-walk.zip, five static 300x300 transparent side-view WebP images; runtime provides limb animation."
+  "catSource": "User-supplied pet-cat-walk.zip, five static 300x300 transparent side-view WebP images; runtime provides limb animation.",
+  "codeReferences": [
+    {
+      "repository": "https://github.com/tonybaloney/vscode-pets",
+      "commit": "c9ed4f736bda011f361e052e252b947928501d68",
+      "license": "MIT",
+      "use": "Read states.ts/basepettype.ts/cat.ts/dog.ts. Referenced state/position separation; no source or artwork copied."
+    },
+    {
+      "repository": "https://github.com/adryd325/oneko.js",
+      "fileBlob": "5834ced018a23d5153b25ad57a34022742e345f8",
+      "license": "MIT",
+      "use": "Read spriteSets/setSprite/frame. Referenced continuous cycling; no source or artwork copied."
+    }
+  ]
 }
