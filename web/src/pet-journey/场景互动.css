@@ -1,6 +1,8 @@
 .fsj-pet-button{display:block;border:0;padding:0;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
 .fsj-scene .fsj-pet-button:active:not(:disabled){transform:none}
 .fsj-pet-button:disabled{opacity:1;cursor:default}
+.fsj-companion > img.fsj-pet-rug{position:absolute;z-index:-1;left:-35%;bottom:-16%;width:170%;height:auto;max-width:none;object-fit:contain;filter:none;pointer-events:none}
+.fsj-companion{isolation:isolate}
 .fsj-companion .cat-life-host,.fsj-companion .cat-actor{display:block;position:relative;width:100%;height:100%}
 .fsj-companion .cat-static{display:block;width:100%;height:100%;padding:0}
 .fsj-companion .cat-static img,.fsj-companion .cat-original-frame{width:100%;height:100%;object-fit:contain}

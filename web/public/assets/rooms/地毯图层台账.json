@@ -1,0 +1,26 @@
+[
+  {
+    "file": "room-warm-floor.webp",
+    "source": "room-warm.webp",
+    "method": "保留上游已清理活动文案的墙面；下部使用已分离地毯的地板版本。原始房间文件不改动。",
+    "sha256": "683d518cfe9019d07576aa866a47b51373be7e807b8bdf6ac625d1d26e92db0b"
+  },
+  {
+    "file": "rug-warm.webp",
+    "source": "room-warm.webp",
+    "method": "从原房间图分离地毯，复制原有地板纹理修补，原始房间文件保留",
+    "sha256": "8ead8fe3e4604b787f9ea411ef00e862160690c663d3da1e3d2f7967729293f5"
+  },
+  {
+    "file": "room-spring-floor.webp",
+    "source": "room-spring.webp",
+    "method": "保留上游已清理活动文案的墙面；下部使用已分离地毯的地板版本。原始房间文件不改动。",
+    "sha256": "7ec1db174021d1651d35060a836d9cd184bb66bf3912c914b2e5859a63fb415f"
+  },
+  {
+    "file": "rug-spring.webp",
+    "source": "room-spring.webp",
+    "method": "从原房间图分离地毯，复制原有地板纹理修补，原始房间文件保留",
+    "sha256": "da49b78a2fd5b9950613bcbbe1ce0550697c6c76bea9118390cfc7eb38f1915d"
+  }
+]

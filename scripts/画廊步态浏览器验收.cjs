@@ -1,0 +1,64 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {enterHouse,readJourneys}=require('./入屋验收工具.cjs');
+const {request,syntheticInput,prepareEntry,saveArrival,advance,selectJourney}=require('./画廊验收旅程.cjs');
+const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('node:path');
+const output=path.resolve(process.env.GAIT_OUTPUT || '../../../outputs/步态改进20261206');
+fs.mkdirSync(output,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const checks=[],errors=[];
+ try{
+  for(const [species,width,height] of [['cat',390,844],['dog',1280,800]]){
+   const context=await browser.newContext({viewport:{width,height}});
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(()=>{window.__audioPlays=0;HTMLMediaElement.prototype.play=function(){window.__audioPlays++;return Promise.resolve()}});
+   await page.goto(process.env.JOURNEY_BROWSER_URL || 'http://localhost:3001');
+   await enterHouse(page,{species,name:'步态验收'+species,route:species==='cat'?'mainland-macau':'mainland-hk'});
+   const route=species==='cat'?'mainland-macau':'mainland-hk';
+   assert.equal(await page.getByRole('button',{name:/抵达.*后解锁窗外画廊/}).isDisabled(),true);
+   let prepared=(await request(page,'/api/pet/journeys','POST',{name:'已抵达步态验收'+species,input:{...syntheticInput(route),species,...(species==='dog'?{breed:'柴犬'}:{})}})).journey;
+   prepared=await prepareEntry(page,prepared);
+   prepared=await saveArrival(page,prepared);prepared=await advance(page,prepared);
+   await selectJourney(page,prepared);
+   const original=(await readJourneys(page)).find(j=>j.id===prepared.id);
+   await page.getByRole('button',{name:'打开窗户，进入2D城市画廊',exact:true}).click();
+   await page.locator('.walk-opening').waitFor({state:'detached'});
+   await page.locator('.walk-pet[data-moving="true"]').waitFor();
+   assert.equal(await page.locator('.walk-rig').getAttribute('data-gait'),'lateral-four-beat');
+   assert.equal(await page.locator('.walk-rig [data-leg]').count(),4);
+   const dist=()=>page.locator('.walk-world').getAttribute('data-distance').then(Number);
+   const before=await dist();
+   await page.locator('.walk-pet').hover();await page.waitForTimeout(650);
+   await page.locator('.walk-pet').click();await page.waitForTimeout(650);
+   assert.ok(await dist()>before+20,'Hover and interaction must not stop forward walking');
+   const camera=await page.locator('.walk-street-background').evaluate(e=>parseFloat(e.style.backgroundPositionX));
+   assert.ok(Math.abs(camera+await dist())<2,'Camera must follow');
+   await page.getByRole('button',{name:'暂停散步',exact:true}).click();
+   await page.waitForTimeout(450);
+   const during=Number(await page.locator('.walk-turn-stage').getAttribute('data-turn'));
+   assert.ok(during>0&&during<1,'Pause must have an intermediate turning pose');
+   await page.locator('.walk-turn-stage[data-facing="front"]').waitFor();
+   const stopped=await dist();await page.waitForTimeout(200);assert.equal(await dist(),stopped);
+   await page.getByRole('button',{name:'继续散步',exact:true}).click();
+   await page.locator('.walk-turn-stage[data-facing="side"]').waitFor();
+   await page.locator('.walk-pet[data-moving="true"]').waitFor();
+   assert.ok(await dist()>stopped,'Resume must turn back before moving forward');
+   await page.screenshot({path:path.join(output,species+'-真实画廊.png')});
+   assert.match(await page.locator('.walk-city-tabs').innerText(),species==='cat'?/澳门/:/香港/);
+   assert.equal(await page.getByRole('button',{name:species==='cat'?'香港':'澳门',exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>window.__audioPlays),0);
+   await page.getByRole('button',{name:'结束散步回小屋',exact:true}).click();
+   assert.deepEqual((await readJourneys(page)).find(j=>j.id===original.id),original,'Walking must not mutate journey progress');
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await page.getByRole('button',{name:'打开窗户，进入2D城市画廊',exact:true}).click();
+   await page.locator('.walk-opening').waitFor({state:'detached'});
+   assert.equal(await page.locator('.walk-turn-stage').getAttribute('data-facing'),'front');
+   const reduced=await dist();await page.waitForTimeout(250);assert.equal(await dist(),reduced);
+   await page.getByRole('button',{name:'结束散步回小屋',exact:true}).click();
+   await context.close();
+   checks.push(`${species} ${width}x${height}: new gait, hover/click, camera, gradual turn/pause/resume, arrival gate and fixed destination, reduced motion, silent, journey unchanged`);
+   console.log('PASS',checks.at(-1));
+  }
+  assert.deepEqual(errors,[]);
+ }finally{fs.writeFileSync(path.join(output,'实际页面验收.json'),JSON.stringify({checks,errors},null,2));await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -93,10 +93,13 @@ export function Drawer({ open, title, subtitle, onClose, children, width = 'max-
     if (!layers.length) previousBodyOverflow = document.body.style.overflow;
     layers.push(entry);
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
+    // A destination may mount behind the page interlude. Its skip control keeps focus until reveal.
+    const coveredByTransition = () => Boolean(document.querySelector('.paw-page-transition[data-active]'));
+    if (!coveredByTransition()) closeRef.current?.focus();
 
     const handleKey = (event: KeyboardEvent) => {
       if (layers.at(-1)?.id !== entry.id) return;
+      if (coveredByTransition()) return;
       if (event.key === 'Escape') {
         event.preventDefault(); event.stopImmediatePropagation();
         requestExit(true);
@@ -120,6 +123,7 @@ export function Drawer({ open, title, subtitle, onClose, children, width = 'max-
       }
     };
     const keepFocus = (event: FocusEvent) => {
+      if (coveredByTransition()) return;
       if (layers.at(-1)?.id === entry.id && event.target instanceof Node && !panelRef.current?.contains(event.target)) closeRef.current?.focus();
     };
 
