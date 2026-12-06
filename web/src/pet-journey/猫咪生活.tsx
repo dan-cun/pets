@@ -1,8 +1,7 @@
-import { workspaceLocalStorage } from "../lib/游客空间";
 import { useEffect, useRef, useState } from "react";
 import { useTC } from "../lib/tc";
 import "./猫咪生活.css";
-import { PetVoice } from "./宠物声音";
+
 
 export type CatReaction = "rest" | "blink" | "nuzzle" | "chirp" | "curious" | "tail" | "doze";
 export type CatSkin = "black" | "calico" | "tuxedo" | "fluffy" | "blue";
@@ -17,12 +16,12 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
   // 表情按短节奏播放，台词独立保留；动作结束不把气泡切回默认文案。
   const [speechReaction, setSpeechReaction] = useState<CatReaction>("rest");
   const lastSpeech = useRef(performance.now());
-  const soundKey = "bb." + species + ".sound.v1";
-  const [sound, setSound] = useState(() => { try { return workspaceLocalStorage.getItem(soundKey) === "on"; } catch { return false; } });
-  const [soundError, setSoundError] = useState("");
+
+  const sound = false;
+  const soundError = "";
   const [visible, setVisible] = useState(true);
-  const [host, setHost] = useState<HTMLSpanElement | null>(null);
-  const voice = useRef<PetVoice | null>(null);
+  const host = useRef<HTMLSpanElement>(null);
+
   const active = useRef<CatReaction>("rest");
   const activeUser = useRef(false);
   const clickIndex = useRef(Math.floor(Math.random() * 4));
@@ -35,18 +34,9 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
     active.current = "rest";
     activeUser.current = false;
     setReaction("rest");
-    voice.current?.silence();
+
   }
-  async function soundCue(soft = false) {
-    if (!state.current.enabled || !state.current.sound || document.hidden) return;
-    voice.current ??= new PetVoice(species);
-    const engine = voice.current;
-    const ok = await engine.unlock();
-    if (ok && state.current.enabled && state.current.sound && !document.hidden) {
-      const played = await engine.play(soft);
-      if (!played && state.current.enabled && state.current.sound) setSoundError("声音暂时无法播放，请再点一下声音开关。");
-    }
-  }
+  async function soundCue(_soft = false) {}
   function react(next: CatReaction, user = false) {
     const current = state.current;
     if (!current.enabled || !current.available || !current.visible || document.hidden) return;
@@ -66,7 +56,7 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
     timer.current = window.setTimeout(() => { active.current = "rest"; activeUser.current = false; setReaction("rest"); }, DURATIONS[next]);
   }
   useEffect(() => {
-    if (!enabled || !host) return;
+    if (!enabled) return;
     const visibility = () => { if (document.hidden) stop(); setVisible(!document.hidden); };
     document.addEventListener("visibilitychange", visibility);
     const observer = new IntersectionObserver(entries => {
@@ -74,9 +64,9 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
       setVisible(inView);
       if (!inView) stop();
     }, { threshold: .15 });
-    observer.observe(host);
+    if (host.current) observer.observe(host.current);
     return () => { observer.disconnect(); document.removeEventListener("visibilitychange", visibility); };
-  }, [enabled, host]);
+  }, [enabled]);
   useEffect(() => {
     if (!enabled || !available || !visible || reduced) { stop(); return; }
     let idleTimer: number;
@@ -93,29 +83,15 @@ export function useCatLife(enabled: boolean, available: boolean, reduced: boolea
     schedule();
     return () => window.clearTimeout(idleTimer);
   }, [enabled, available, visible, reduced]);
-  useEffect(() => () => { state.current.enabled = false; window.clearTimeout(timer.current); voice.current?.dispose(); }, []);
-  async function toggleSound() {
-    const next = !sound;
-    setSound(next); state.current.sound = next;
-    try { workspaceLocalStorage.setItem(soundKey, next ? "on" : "off"); } catch { /* 当前会话偏好仍有效 */ }
-    if (!next) { voice.current?.silence(); setSoundError(""); return; }
-    voice.current ??= new PetVoice(species);
-    const engine = voice.current;
-    const ok = await engine.unlock();
-    if (!state.current.sound || !state.current.enabled) return;
-    if (!ok) setSoundError("声音暂时无法播放，请再试一次。");
-    else if (state.current.sound && state.current.enabled && !document.hidden) {
-      const played = await engine.play();
-      if (state.current.enabled && state.current.sound) setSoundError(played ? "" : "声音暂时无法播放，请再试一次。");
-    }
-  }
+  useEffect(() => () => { state.current.enabled = false; window.clearTimeout(timer.current); }, []);
+  async function toggleSound() {}
   function pat() {
     if (active.current !== "rest" && activeUser.current) return;
     const options: CatReaction[] = ["blink", "nuzzle", "curious", "chirp"];
     clickIndex.current = (clickIndex.current + 1) % options.length;
     react(options[clickIndex.current] ?? "blink", true);
   }
-  return { reaction, speechReaction, label: LABELS[speechReaction], host: setHost, paused: !visible || reduced, sound, soundError, toggleSound, soundCue, pat, stop };
+  return { reaction, speechReaction, label: LABELS[speechReaction], host, paused: !visible || reduced, sound, soundError, toggleSound, soundCue, pat, stop };
 }
 
 /** 直接使用每种猫自己的原始帧：保留脸型、花纹、配饰与身体比例。 */

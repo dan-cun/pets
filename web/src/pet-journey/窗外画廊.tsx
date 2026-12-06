@@ -100,6 +100,43 @@ export function GalleryWindow({ room, city, unlocked, disabled, onOpen, onOpenin
       locked.current = true; callbacks.current.onOpeningChange(true); setPhase('closing');
     }} aria-haspopup="dialog" aria-label={t(label)} title={t(label)}>
     {room && !fallback && <HouseWindowArt room={room} city={city} />}
-    <span className="fsj-window-invitation">{t(invitation)} <span aria-hidden="true">{unlocked ? '↗' : '·'}</span></span>
+    {(!room || fallback) && <span className="fsj-window-invitation">{t(invitation)} <span aria-hidden="true">{unlocked ? '↗' : '·'}</span></span>}
+  </button>;
+}
+
+const FAMILY_FRAMES = {
+  warm: { x: 441, y: 154, width: 116, height: 82 },
+  spring: { x: 431, y: 141, width: 66, height: 78 },
+};
+
+/** Match the photograph already painted on the wall, including responsive cover cropping. */
+export function FamilyAlbumFrame({ room, disabled, onOpen }: { room: HouseWindow; disabled: boolean; onOpen: () => void }) {
+  const { t } = useTC();
+  const ref = useRef<HTMLButtonElement>(null);
+  const [position, setPosition] = useState<CSSProperties>({ visibility: 'hidden' });
+  useLayoutEffect(() => {
+    const scene = ref.current?.closest<HTMLElement>('.fsj-scene');
+    const backdrop = scene?.querySelector<HTMLElement>('.fsj-backdrop');
+    const image = scene?.querySelector<HTMLImageElement>('.fsj-background');
+    if (!backdrop || !image) return;
+    const frame = FAMILY_FRAMES[room];
+    const update = () => {
+      const scale = Math.max(backdrop.clientWidth / 1120, backdrop.clientHeight / 970);
+      const [px = .5, py = 0] = getComputedStyle(image).objectPosition.split(' ').map(value => parseFloat(value) / 100);
+      setPosition({ left: (backdrop.clientWidth - 1120 * scale) * px + frame.x * scale,
+        top: (backdrop.clientHeight - 970 * scale) * py + frame.y * scale,
+        width: frame.width * scale, height: frame.height * scale });
+    };
+    const observer = new ResizeObserver(update); observer.observe(backdrop); update();
+    return () => observer.disconnect();
+  }, [room]);
+  const frame = FAMILY_FRAMES[room];
+  return <button ref={ref} type="button" className="fsj-family-frame" style={position} disabled={disabled}
+    onClick={onOpen} aria-haspopup="dialog" aria-label={t('点击全家福，打开旅途相册')}>
+    <svg viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`} preserveAspectRatio="none" aria-hidden="true">
+      <image href={`${import.meta.env.BASE_URL}assets/rooms/room-${room}-floor.webp`} width="1120" height="970" />
+    </svg>
+    <span className="fsj-family-glint" aria-hidden="true" />
+    <span className="fsj-family-hint" aria-hidden="true">{t('翻开我们的相册')} <span>♡</span></span>
   </button>;
 }

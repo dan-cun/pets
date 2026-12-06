@@ -15,3 +15,24 @@
 @media(max-width:599px){.journey-workspace .fixed.inset-0{align-items:flex-end}.journey-workspace .fixed.inset-0>aside{height:92dvh;max-height:92dvh;border-radius:24px 24px 0 0;padding-top:18px}.journey-date-pair{grid-template-columns:1fr}.cloud-album-grid{gap:10px}.cloud-photo{padding:6px}.journey-workspace .fsj-world{min-height:350px}}
 @media(max-width:359px){.cloud-album-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.journey-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* The album is a full page after its interlude, on both phones and desktop. */
+.journey-workspace[data-panel="album"] > .bb-drawer-root { align-items: stretch; }
+.journey-workspace[data-panel="album"] > .bb-drawer-root > .bb-drawer-backdrop { display: none; }
+.journey-workspace[data-panel="album"] > .bb-drawer-root > .bb-drawer-panel {
+  width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0;
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 24px max(20px, env(safe-area-inset-left));
+  background: var(--j-bg); box-shadow: none;
+  animation: bb-drawer-dim-in 240ms ease-out both;
+}
+.journey-workspace[data-panel="album"] > .bb-drawer-root[data-state="open"] > .bb-drawer-panel { animation: none; }
+.journey-workspace[data-panel="album"] > .bb-drawer-root[data-state="closing"] > .bb-drawer-panel { animation: bb-drawer-dim-out 180ms ease-in both; }
+.journey-workspace[data-panel="album"] .bb-drawer-panel > div:first-child {
+  position: sticky; top: calc(-1 * max(16px, env(safe-area-inset-top))); z-index: 2;
+  padding: 12px 0; border-bottom: 1px solid var(--j-line); background: var(--j-bg);
+}
+.journey-workspace[data-panel="album"] .cloud-album { width: 100%; max-width: 1200px; margin: 0 auto; }
+@media(min-width:900px) {
+  .journey-workspace[data-panel="album"] > .bb-drawer-root > .bb-drawer-panel { padding-left: max(40px, env(safe-area-inset-left)); padding-right: max(40px, env(safe-area-inset-right)); }
+  .journey-workspace[data-panel="album"] .cloud-album-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+}
