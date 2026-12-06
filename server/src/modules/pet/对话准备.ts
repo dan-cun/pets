@@ -30,6 +30,7 @@ type Field = keyof typeof fieldSchemas;
 const fields = Object.keys(fieldSchemas) as [Field, ...Field[]];
 type Fact = { value: unknown; quote: string; conflict?: boolean };
 interface Session {
+  ownerId: string;
   expires: number;
   context: ReadinessChatRequest['context'];
   facts: Partial<Record<Field, Fact>>;
@@ -85,6 +86,27 @@ function inputFor(s: Session) {
     titer: { sampledOn: get('sampledOn'), valueIuMl: get('titerValue'), lab: get('lab') },
     ageDays: get('ageDays'), pregnantWeeks: get('pregnantWeeks'), breed: get('breed'), vaccinesUpToDate: get('vaccines') === 'yes',
   });
+}
+
+/** Only explicit typed personal facts are offered for user-confirmed application to a journey. */
+function confirmedInputFor(s: Session) {
+  const explicit = (field: Field) => {
+    const fact = s.facts[field];
+    return fact && !fact.conflict && fact.value !== null && fact.value !== 'unknown' ? fact.value : undefined;
+  };
+  if (!tripFields.every(field => explicit(field) !== undefined)) return undefined;
+  const part = (group: Field, field: Field) => explicit(group) === 'yes' ? explicit(field) : undefined;
+  const vaccines = explicit('vaccines');
+  const parsed = PetInputSchema.safeParse({
+    route: explicit('route'), species: explicit('species'), petCount: explicit('petCount'), partySize: explicit('partySize'),
+    travelDate: explicit('travelDate'), transport: explicit('transport'), purpose: explicit('purpose'),
+    chip: { id: part('chip', 'chipId'), implantedOn: part('chip', 'chipDate'), standard: part('chip', 'chipStandard') ?? 'unknown', readOk: part('chip', 'chipReadable') },
+    rabies: { firstShotOn: part('rabies', 'firstShot'), latestShotOn: part('rabies', 'latestShot') },
+    titer: { sampledOn: part('titer', 'sampledOn'), valueIuMl: part('titer', 'titerValue'), lab: part('titer', 'lab') },
+    vaccinesUpToDate: vaccines === 'yes' ? true : vaccines === 'no' ? false : undefined,
+    ageDays: part('health', 'ageDays'), pregnantWeeks: part('health', 'pregnantWeeks'), breed: explicit('breed'),
+  });
+  return parsed.success ? parsed.data : undefined;
 }
 
 function requiredFields(s: Session): Field[] {
@@ -194,13 +216,13 @@ function buildResponse(id: string, s: Session, generatedBy: string, modelCalls: 
       : '本次必需信息已收集完整。已知未完成项目会列入待办；信息完整不等于符合政策或可以通关。';
   if (assessment?.blockers.length) reply = `已发现需要先处理的条件：${assessment.blockers[0]!.title}。\n${reply}`;
   if (input.petCount > 1) reply += '\n当前仅记录一份宠物资料，多宠仍需逐只核对，暂不出总分。';
-  if (policyChecks.length) reply += '\n补充内容命中的政策及待核项已单独列出，未命中明文要求的内容不参与评分或追问。';
+  if (policyChecks.length) reply += '\n我会在对话中说明补充内容命中的政策及待核项；未命中明文要求的内容不参与评分或追问。';
   const pack = getRoutePack(input.route);
   return ReadinessChatResponseSchema.parse({ sessionId: id, reply, phase,
     coverage: { required: required.length, covered: required.filter((f) => answered(s, f) && valueOf(s, f) !== null && valueOf(s, f) !== 'unknown').length, unresolved: missing.length + unknown.length },
     missing: missing.map((field) => ({ field, question: questionFor(field) })),
     facts: required.filter((field) => answered(s, field)).map((field) => ({ field, label: labels[field], value: valueOf(s, field) === null ? '不清楚' : String(valueOf(s, field)) })),
-    policyChecks, assessment,
+    policyChecks, assessment, confirmedInput: confirmedInputFor(s),
     meta: { asOf: routeKnown ? pack.dataAsOf : sharedPack.dataAsOf, policyVersion: `${pack.packId}@${pack.version}`, generatedBy, modelCalls, basis: 'self_reported' },
   });
 }
@@ -210,15 +232,17 @@ const ExtractSchema = z.object({
   extras: z.array(z.object({ policyId: z.string().max(80), quote: z.string().min(1).max(500) })).max(8).default([]),
 });
 
-export async function chatReadiness(req: ReadinessChatRequest, signal?: AbortSignal, peer = 'local'): Promise<ReadinessChatResponse> {
+export async function chatReadiness(req: ReadinessChatRequest, signal?: AbortSignal, peer = 'local', ownerId = 'internal'): Promise<ReadinessChatResponse> {
   for (const [id, s] of sessions) if (s.expires < Date.now()) sessions.delete(id);
   for (const [key, value] of newSessionBudget) if (value.until < Date.now()) newSessionBudget.delete(key);
   const id = req.sessionId ?? randomBytes(32).toString('hex');
   let original = sessions.get(id);
+  if (original && original.ownerId !== ownerId) throw new ReadinessChatError('SESSION_EXPIRED', 404, '对话不存在或不属于当前工作区。');
   if (req.sessionId && !original) throw new ReadinessChatError('SESSION_EXPIRED', 404, '对话已过期，请开始新对话。');
   if (busy.has(id)) throw new ReadinessChatError('TURN_IN_PROGRESS', 409, '上一条正在处理，请稍候。');
   if (!original) {
-    const budget = newSessionBudget.get(peer) ?? { count: 0, until: Date.now() + 10 * 60 * 1000 };
+    const budgetKey = ownerId + ':' + peer;
+    const budget = newSessionBudget.get(budgetKey) ?? { count: 0, until: Date.now() + 10 * 60 * 1000 };
     if (budget.count >= 20) throw new ReadinessChatError('CREATE_LIMIT', 429, '新建对话过于频繁，请继续已有对话或稍后再试。');
     // 仅空开场不应占满全站会话槽；优先回收未开始录入的会话。
     if (sessions.size >= 200) {
@@ -226,8 +250,8 @@ export async function chatReadiness(req: ReadinessChatRequest, signal?: AbortSig
       if (empty) sessions.delete(empty[0]);
     }
     if (sessions.size >= 200) throw new ReadinessChatError('BUSY', 429, '当前对话较多，请稍后重试。');
-    newSessionBudget.set(peer, { ...budget, count: budget.count + 1 });
-    original = { context: req.context, facts: {}, extras: [], history: [], attempts: 0, expires: Date.now() + TTL };
+    newSessionBudget.set(budgetKey, { ...budget, count: budget.count + 1 });
+    original = { ownerId, context: req.context, facts: {}, extras: [], history: [], attempts: 0, expires: Date.now() + TTL };
   }
   if (!req.message) {
     const response = buildResponse(id, original, 'deterministic-intake', 0);
@@ -250,7 +274,7 @@ export async function chatReadiness(req: ReadinessChatRequest, signal?: AbortSig
         valueSchemas: { chipStandard: ['iso11784_11785', 'avids'], chipReadable: 'true或false，例：现在能读→true，读不出来→false，必须单独提取不能遗漏', dates: 'YYYY-MM-DD', pregnantWeeks: '未怀孕为0', ageDays: '日龄', noticeHours: '提前通知的小时数，未通知为0', arrivalTime: 'HH:MM', airCargoCompliance: '已安排舱单货物yes/未安排no/不清楚unknown', agencyCompliance: '本人或同行人亲自携带yes/委托代带no/不清楚unknown' },
         known: previous.facts, previousQuestion: original.history.at(-1)?.content ?? previous.reply,
         recentConversation: original.history.slice(-8), allowedExtraPolicies: [...new Map((['mainland-hk', 'mainland-macau', 'hk-mainland', 'macau-mainland'] as const).flatMap((route) => (['land_self_drive', 'air_cargo'] as const).flatMap((transport) => extraPolicies({ ...next, facts: { ...next.facts, route: { value: route, quote: '' }, transport: { value: transport, quote: '' } } }))).map((p) => [p.id, p])).values()], message: req.message }) },
-    ], { signal, maxTokens: 4000 });
+    ], { signal, maxTokens: 4000, timeoutMs: Math.max(appConfig.LLM_TIMEOUT_MS, 75000) });
     if (!extracted) throw new Error('No configured extraction model');
     const parsedFacts: Array<{ field: Field; value: unknown; quote: string }> = [];
     for (const obs of extracted.data.observations) {

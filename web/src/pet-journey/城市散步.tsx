@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useEffect, useRef, useState } from "react";
 import { toBlob } from "html-to-image";
 import { useTC } from "../lib/tc";
@@ -6,6 +7,10 @@ import { CAT_NAMES, useCatAppearance } from "./猫咪外观";
 import { DOG_APPEARANCES, type DogAppearanceId } from "./狗狗外观";
 import { TravelAlbum, TravelDialog, saveTravelMoment } from "./旅行相册";
 import { TurningPet } from "./散步步态";
+import { JourneyPhotoSchema, type JourneyStage } from "@baybridge/shared";
+import { authRequest } from "../lib/api";
+import { ServerAlbum } from "./服务端画册";
+import { HouseWindowArt, type HouseWindow } from "./窗外画廊";
 import "./城市散步.css";
 
 type WalkCity = "macau" | "hk";
@@ -21,7 +26,7 @@ const STOPS = [
 ] as const;
 type Stop = typeof STOPS[number];
 function readKeepsakes(city: WalkCity): string[] {
-  try { const value: unknown = JSON.parse(localStorage.getItem("bb.walk.keepsakes." + city) || "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && STOPS.some(stop => stop.id === id)) : []; }
+  try { const value: unknown = JSON.parse(workspaceLocalStorage.getItem("bb.walk.keepsakes." + city) || "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && STOPS.some(stop => stop.id === id)) : []; }
   catch { return []; }
 }
 
@@ -50,11 +55,12 @@ function StreetObject({ kind }: { kind: Stop["id"] }) {
   </svg>;
 }
 
-export function CityWalk({ initialCity, species, dogAppearance, petName, onClose }: { initialCity: WalkCity; species: "cat" | "dog"; dogAppearance: DogAppearanceId; petName: string; onClose: () => void }) {
+export function CityWalk({ initialCity, species, dogAppearance, petName, onClose, journeyId, journeyStage = "profile", completedStages = [], journeyFinished = false, houseWindow }: { initialCity: WalkCity; species: "cat" | "dog"; dogAppearance: DogAppearanceId; petName: string; onClose: () => void; journeyId?: string; journeyStage?: JourneyStage; completedStages?: JourneyStage[]; journeyFinished?: boolean; houseWindow?: HouseWindow }) {
   const { t } = useTC();
   const skin = useCatAppearance();
-  const [city, setCity] = useState(initialCity);
+  const city = initialCity;
   const [opening, setOpening] = useState(true);
+  const streetContent = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [position, setPosition] = useState(110);
   const current = useRef(110);
@@ -62,6 +68,13 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
   const turnClock = useRef(paused ? 1 : 0);
   const [pose, setPose] = useState({ turn: paused ? 1 : 0, settle: paused ? 1 : 0 });
   const [moving, setMoving] = useState(false);
+  const alive = useRef(true);
+  const takingRef = useRef(false);
+  const photoRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; photoRequest.current?.abort(); };
+  }, []);
   const [active, setActive] = useState<Stop | null>(null);
   const [keepsakes, setKeepsakes] = useState(() => readKeepsakes(initialCity));
   const [bag, setBag] = useState(false);
@@ -84,7 +97,13 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
     const update = () => { setReduced(query.matches); if (query.matches) setPaused(true); };
     query.addEventListener("change", update); return () => query.removeEventListener("change", update);
   }, []);
-  useEffect(() => { const timer = window.setTimeout(() => setOpening(false), reduced ? 120 : 2100); return () => clearTimeout(timer); }, [reduced]);
+  useEffect(() => {
+    if (!opening) return;
+    const timer = window.setTimeout(() => {
+      setOpening(false);
+    }, reduced ? 0 : 2100);
+    return () => clearTimeout(timer);
+  }, [reduced, opening]);
   useEffect(() => {
     let frame = 0; let last = 0;
     const step = (time: number) => {
@@ -122,12 +141,13 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
     setActive(stop); setBag(false); setLine(stop.line);
     if (!keepsakes.includes(stop.id)) {
       const updated = [...keepsakes, stop.id]; setKeepsakes(updated);
-      try { localStorage.setItem("bb.walk.keepsakes." + city, JSON.stringify(updated)); }
+      try { workspaceLocalStorage.setItem("bb.walk.keepsakes." + city, JSON.stringify(updated)); }
       catch { setMessage("这次的贴纸暂未保存，当前散步仍可继续。"); }
     }
   }
   async function photograph() {
-    if (!viewport.current || taking) return;
+    if (!viewport.current || takingRef.current) return;
+    takingRef.current = true;
     setMoving(false); setTaking(true); setMessage("");
     try {
       await Promise.all(Array.from(viewport.current.querySelectorAll("img")).map(image => image.decode()));
@@ -138,10 +158,23 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
         filter: node => !(node instanceof HTMLElement && node.dataset.photoExclude === "true"),
       });
       if (!photo) throw new Error("照片没有生成，请再拍一次。");
-      await saveTravelMoment(photo, cityNames[city] + " · " + (nearby?.name || "街头漫步"), petName + "的散步时光");
-      setMessage("这一刻已收进旅行相册。");
-    } catch (reason) { setMessage(reason instanceof Error ? reason.message : "没拍好，请再试一次。"); }
-    finally { setTaking(false); }
+      if (!alive.current) return;
+      const place = cityNames[city] + " · " + (nearby?.name || "街头漫步");
+      if (journeyId) {
+        const controller = new AbortController(); photoRequest.current = controller;
+        const body = new FormData();
+        body.set("file", new File([photo], "city-walk.png", { type: "image/png" }));
+        body.set("stage", journeyStage);
+        body.set("caption", `插画漫游 · ${place} · ${petName}的散步时光`);
+        const response = await authRequest<{ photo: unknown }>(`/api/pet/journeys/${journeyId}/photos`, { method: "POST", body, signal: controller.signal });
+        const saved = JourneyPhotoSchema.parse(response.photo);
+        if (saved.journeyId !== journeyId || saved.stage !== journeyStage) throw new Error("照片保存结果不一致，请打开画册确认。");
+      } else {
+        await saveTravelMoment(photo, place, petName + "的散步时光");
+      }
+      if (alive.current) setMessage(journeyId ? "这一刻已收进当前旅程画册。" : "这一刻已收进旅行相册。");
+    } catch (reason) { if (alive.current) setMessage(reason instanceof Error ? reason.message : "没拍好，请再试一次。"); }
+    finally { photoRequest.current = null; takingRef.current = false; if (alive.current) setTaking(false); }
   }
   function pet() {
     setGesture("pet"); setLine(species === "cat" ? "喵，外面真好玩，再陪我一会儿嘛。" : "汪！最喜欢和你一起出门啦。");
@@ -156,8 +189,9 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
   const petWidth = matchMedia("(max-width: 760px)").matches ? (species === "cat" ? 95 : 105) : (species === "cat" ? 112 : 120);
   const actorName = species === "cat" ? CAT_NAMES[skin] : DOG_APPEARANCES.find(item => item.id === dogAppearance)!.name;
   return <TravelDialog label={t("城市散步")} className="city-walk-dialog" onClose={onClose}>
+    <div ref={streetContent} inert={opening}>
     <header className="walk-heading"><div><span className="walk-eyebrow">A LITTLE WALK, A LITTLE WONDER</span><h2>{t(cityNames[city])} · {t("和你慢慢走")}</h2><p>{t("不赶路，也能发现很多美好。")}</p></div><div className="walk-heading-actions"><button onClick={() => setAlbum(true)} aria-label={t("打开旅行相册")}><JourneyIcon name="book" />{t("相册")}</button><button className="walk-icon-button" onClick={onClose} aria-label={t("结束散步回小屋")}><JourneyIcon name="close" /></button></div></header>
-    <div className="walk-city-tabs" role="group" aria-label={t("散步城市")}>{(["macau", "hk"] as const).map(id => <button key={id} aria-pressed={id === city} onClick={() => { if (city === id) return; setCity(id); setKeepsakes(readKeepsakes(id)); setActive(null); setBag(false); setImageError(false); setMessage(""); setLine("换条街走走，也有新的风景呀。"); current.current = 110; setPosition(110); setMoving(false); }}>{t(cityNames[id])}</button>)}<span>{t("插画漫游 · 随时回家")}</span></div>
+    <div className="walk-city-tabs"><strong>{t("本次抵达")} · {t(cityNames[city])}</strong><span>{t("插画漫游 · 随时返回")}</span></div>
     <div className="walk-layout"><div className="walk-main"><div className="walk-viewport" ref={viewport} role="region" tabIndex={0} aria-label={t("镜头跟随宠物，自动向前循环散步")}>
       <div className="walk-world" data-distance={position.toFixed(1)}>
         <div className="walk-street-background" style={{ backgroundImage: `url(${source("street-" + city + "-loop.webp")})`, backgroundPositionX: -position + "px" }} />
@@ -175,7 +209,7 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
     <div className="walk-dialogue-line">{t(line)}</div>
     {imageError && <p className="walk-notice" role="alert">{t("街景暂时没有加载好，请联网后重新打开窗户。")}</p>}
     <div className="walk-instructions"><span>{t(paused ? "自动散步已暂停" : "毛孩子自己逛，镜头跟着走")}</span><button onClick={togglePause} aria-pressed={paused}>{t(paused ? "继续散步" : "暂停散步")}</button><span>{keepsakes.length} / 5 {t("小发现")}</span></div>
-    <nav className="walk-controls" aria-label={t("散步操作")}><button onClick={onClose}><JourneyIcon name="home" />{t("回家")}</button><button onClick={() => nearby ? interact(nearby) : pet()}><JourneyIcon name="pet" />{t("互动")}</button><button className="walk-camera" disabled={taking || opening || imageError} onClick={() => void photograph()}><JourneyIcon name="sun" />{t(taking ? "留影中…" : "拍照")}</button><button aria-expanded={bag} onClick={() => { setBag(!bag); setActive(null); }}><JourneyIcon name="travel" />{t("小背包")}<small>{keepsakes.length}</small></button></nav>
+    <nav className="walk-controls" aria-label={t("散步操作")}><button onClick={onClose}><JourneyIcon name="home" />{t("回家")}</button><button onClick={() => nearby ? interact(nearby) : pet()}><JourneyIcon name="pet" />{t("互动")}</button><button className="walk-camera" aria-label={t("保存插画合照")} disabled={taking || opening || imageError} onClick={() => void photograph()}><JourneyIcon name="sun" />{t(taking ? "留影中…" : "插画留影")}</button><button aria-expanded={bag} onClick={() => { setBag(!bag); setActive(null); }}><JourneyIcon name="travel" />{t("小背包")}<small>{keepsakes.length}</small></button></nav>
     <p className="walk-status" role="status">{t(message || "走近街边的小物件，看看会遇见什么。")}</p>
     </div><aside className="walk-journal">
       <span className="walk-eyebrow">TODAY’S LITTLE FINDS</span><h3>{t(bag ? "装进口袋的小回忆" : "今天，想遇见什么？")}</h3>
@@ -183,7 +217,13 @@ export function CityWalk({ initialCity, species, dogAppearance, petName, onClose
         : bag ? <div className="walk-keepsakes">{keepsakes.length ? STOPS.filter(stop => keepsakes.includes(stop.id)).map(stop => <div key={stop.id}><span>{stop.symbol}</span><strong>{t(stop.gift)}</strong></div>) : <p>{t("口袋还是空的，先去闻闻街角的花吧。")}</p>}<button onClick={() => setAlbum(true)}>{t("翻开旅行相册")}</button></div>
           : <><p className="walk-journal-intro">{t("沿街慢慢走，靠近时可以互动。")}</p><ol className="walk-stop-list">{STOPS.map(stop => <li key={stop.id} data-collected={keepsakes.includes(stop.id)}><button onClick={() => { go(stop.x); }}><span>{keepsakes.includes(stop.id) ? "✓" : stop.symbol}</span><div><strong>{t(stop.name)}</strong><small>{t(keepsakes.includes(stop.id) ? "回忆已收好" : "看看这里")}</small></div><span>→</span></button></li>)}</ol><div className="walk-postmark">{city === "macau" ? "澳 門" : "香 港"}<small>A DAY WITH YOU</small></div></>}
     </aside></div>
-    {opening && <div className="walk-opening" data-reduced={reduced} role="status"><div className="walk-opening-frame"><WindowFrame city={city} opening /></div><div className="walk-opening-copy"><span>✧</span><strong>{t("推开窗，风景就在眼前")}</strong><p>{t("带上好奇心，和毛孩子出去走走。")}</p></div><button onClick={onClose}>{t("先留在家里")}</button></div>}
-    {album && <TravelAlbum onClose={() => setAlbum(false)} />}
+    </div>
+    {opening && <div className="walk-opening" data-reduced={reduced} role="status"><div className={"walk-opening-frame" + (houseWindow ? " house-opening-frame" : "")}>
+      {houseWindow ? <HouseWindowArt room={houseWindow} city={initialCity} frame opening /> : <WindowFrame city={city} opening />}
+    </div><div className="walk-opening-copy"><span>✧</span><strong>{t("推开窗，风景就在眼前")}</strong><p>{t("带上好奇心，和毛孩子出去走走。")}</p></div><button onClick={onClose}>{t("先留在家里")}</button></div>}
+    {album && (journeyId ? <TravelDialog label={t("旅途画册")} className="travel-album" onClose={() => setAlbum(false)}>
+      <header className="walk-heading"><h2>{t("这段旅程的回忆")}</h2><button className="walk-icon-button" onClick={() => setAlbum(false)} aria-label={t("关闭旅行相册")}><JourneyIcon name="close" /></button></header>
+      <ServerAlbum journeyId={journeyId} stage={journeyStage} completedStages={completedStages} finished={journeyFinished} />
+    </TravelDialog> : <TravelAlbum onClose={() => setAlbum(false)} />)}
   </TravelDialog>;
 }

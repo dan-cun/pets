@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import {
   PetInputSchema,
   StandardCalcResultSchema,
@@ -93,7 +94,7 @@ export function loadSave(): {
   damaged: boolean;
 } {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = workspaceLocalStorage.getItem(SAVE_KEY);
     if (raw) {
       const parsed = parseSave(JSON.parse(raw));
       return parsed
@@ -113,7 +114,7 @@ export function loadSave(): {
 }
 export function persistSave(save: JourneySave): boolean {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    workspaceLocalStorage.setItem(SAVE_KEY, JSON.stringify(save));
     return true;
   } catch {
     return false;
@@ -125,7 +126,7 @@ export interface JourneyResult {
 }
 export function readJourneyResult(): JourneyResult | null {
   try {
-    const raw = localStorage.getItem("bb.pet.journey.result.v1");
+    const raw = workspaceLocalStorage.getItem("bb.pet.journey.result.v1");
     if (!raw) return null;
     const candidate = JSON.parse(raw) as Record<string, unknown>;
     const parsed = StandardCalcResultSchema.safeParse(candidate?.result);
@@ -138,7 +139,7 @@ export function readJourneyResult(): JourneyResult | null {
 }
 export function saveJourneyResult(value: JourneyResult) {
   try {
-    localStorage.setItem("bb.pet.journey.result.v1", JSON.stringify(value));
+    workspaceLocalStorage.setItem("bb.pet.journey.result.v1", JSON.stringify(value));
   } catch {
     /* 内存结果继续可用 */
   }

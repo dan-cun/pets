@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnimationItem } from "lottie-web";
 import { useTC } from "../lib/tc";
@@ -159,12 +160,15 @@ export function useCatCompanion(enabled: boolean) {
     setStatus(reduced ? "static" : "loading");
     setMessage("外观换好了，旅行档案仍然保留。");
     try {
-      localStorage.setItem(CAT_SKIN_STORAGE_KEY, next);
+      workspaceLocalStorage.setItem(CAT_SKIN_STORAGE_KEY, next);
       window.dispatchEvent(new Event("cat-appearance-change"));
       setSaveError(false);
     } catch { setSaveError(true); }
   }
   return {
+    action, startAction: start, skin, chooseAppearance: choose,
+    appearanceSaveError: saveError,
+    animationNotice: action === "idle" ? "" : reduced ? "已按减少动态效果偏好使用静态展示。" : status === "loading" ? "动画加载中…" : status === "static" ? "动画暂不可用，已使用静态展示。" : "",
     actor: enabled ? <span className="cat-life-host" ref={life.host}>
       {action === "idle" ? <span className="cat-actor" data-skin={skin} data-action="idle" data-renderer="svg"><LivingCat skin={skin} reaction={life.reaction} reduced={reduced} paused={life.paused} /></span>
         : <CatAnimation key={`${skin}-${action}-${sequence}-${reduced}`} skin={skin} action={action} reduced={reduced} onComplete={finish} onStatus={playerStatus} />}

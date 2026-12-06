@@ -30,6 +30,7 @@ coverage/
 *.db-wal
 *.db-shm
 server/data/*.db*
+**/journey-photos/
 .DS_Store
 Thumbs.db
 *.log

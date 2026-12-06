@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { API_ROUTES, type AuthUser } from '@baybridge/shared';
@@ -32,12 +34,46 @@ function sessionIdOf(c: Context): string | null {
 export function readSession(c: Context): StoredSession | null {
   const sessionId = sessionIdOf(c);
   if (!sessionId) return null;
-  return sessionStore.get(sessionId);
+  const session = sessionStore.get(sessionId);
+  const expectedOwner = c.req.header('x-workspace-owner');
+  return session && (!expectedOwner || expectedOwner === session.user.id) ? session : null;
 }
 
 export const authRoutes = new Hono();
 
+const guestBudget = new Map<string, { count: number; until: number }>();
+authRoutes.get(API_ROUTES.AUTH_GUEST, (c) => {
+  c.header('Cache-Control', 'private, no-store');
+  const session = readSession(c);
+  if (!session) return c.json({ error: 'UNAUTHORIZED', message: '请先进入游客工作区。' }, 401);
+  return c.json({ user: session.user, expiresAt: session.expiresAt });
+});
+
+authRoutes.post(API_ROUTES.AUTH_GUEST, async (c) => {
+  c.header('Cache-Control', 'private, no-store');
+  const parsed = z.object({ startNew: z.boolean().default(false), expectedWorkspace: z.boolean().default(false) }).strict().safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: 'INVALID_REQUEST' }, 400);
+  const previous = readSession(c);
+  if (previous && !parsed.data.startNew) return c.json({ user: previous.user, token: previous.sessionId, created: false, expiresAt: previous.expiresAt });
+  if (!previous && !parsed.data.startNew && (parsed.data.expectedWorkspace || sessionIdOf(c))) {
+    return c.json({ error: 'WORKSPACE_EXPIRED', message: '原游客身份已失效。请明确选择新工作区；不会自动带入其他身份的资料。' }, 401);
+  }
+  for (const [key, value] of guestBudget) if (value.until < Date.now()) guestBudget.delete(key);
+  // Never trust a caller-supplied X-Forwarded-For as the creation budget identity.
+  let peer = 'local';
+  try { peer = getConnInfo(c).remote.address ?? 'local'; } catch { /* internal request without socket */ }
+  const budget = guestBudget.get(peer) ?? { count: 0, until: Date.now() + 10 * 60 * 1000 };
+  if (budget.count >= 100 || guestBudget.size > 5000) return c.json({ error: 'CREATE_LIMIT', message: '创建工作区过于频繁，请稍后再试。' }, 429);
+  guestBudget.set(peer, { ...budget, count: budget.count + 1 });
+  const user: AuthUser = { id: `guest-${randomUUID()}`, fullname: `游客 #${randomBytes(3).toString('hex').toUpperCase()}`, provider: 'guest', headline: '独立游客工作区' };
+  const session = sessionStore.create(user, null, 86400 * 30);
+  if (previous) sessionStore.delete(previous.sessionId);
+  setCookie(c, SESSION_COOKIE, session.sessionId, cookieOptions(86400 * 30));
+  return c.json({ user, token: session.sessionId, created: true, expiresAt: session.expiresAt }, 201);
+});
+
 authRoutes.get(API_ROUTES.AUTH_ME, (c) => {
+  c.header('Cache-Control', 'private, no-store');
   const session = readSession(c);
   return c.json({ user: session?.user ?? null });
 });
@@ -60,7 +96,7 @@ authRoutes.get(API_ROUTES.AUTH_ZHIHU_CALLBACK, async (c) => {
   if (!code) {
     return c.redirect(`${appConfig.APP_ORIGIN}/?auth_error=missing_code`);
   }
-  if (expectedState && state !== expectedState) {
+  if (!expectedState || !state || state !== expectedState) {
     return c.redirect(`${appConfig.APP_ORIGIN}/?auth_error=state_mismatch`);
   }
 

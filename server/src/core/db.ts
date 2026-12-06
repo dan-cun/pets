@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import type { AuthUser, SavedPlan, SavePlanRequest } from '@baybridge/shared';
 import { appConfig } from './config.js';
@@ -71,7 +71,8 @@ function initDatabase(dbFilePath: string): DatabaseSync {
   return db;
 }
 
-const db = initDatabase(appConfig.SQLITE_PATH);
+export const db = initDatabase(appConfig.SQLITE_PATH);
+const sessionKey = (token: string) => createHash('sha256').update(token).digest('hex');
 
 export const cacheStore: CacheStore = {
   get<T>(key: string): T | null {
@@ -108,14 +109,14 @@ export const sessionStore: SessionStore = {
     const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
     db.prepare(
       'INSERT INTO sessions (session_id, user_json, oauth_access_token, expires_at) VALUES (?, ?, ?, ?)'
-    ).run(sessionId, JSON.stringify(user), oauthAccessToken, expiresAt);
+    ).run(sessionKey(sessionId), JSON.stringify(user), oauthAccessToken, expiresAt);
     return { sessionId, user, oauthAccessToken, expiresAt };
   },
   get(sessionId: string): StoredSession | null {
     const now = Math.floor(Date.now() / 1000);
     const row = db
       .prepare('SELECT session_id, user_json, oauth_access_token, expires_at FROM sessions WHERE session_id = ?')
-      .get(sessionId) as
+      .get(sessionKey(sessionId)) as
       | {
           session_id: string;
           user_json: string;
@@ -125,18 +126,18 @@ export const sessionStore: SessionStore = {
       | undefined;
     if (!row) return null;
     if (row.expires_at <= now) {
-      db.prepare('DELETE FROM sessions WHERE session_id = ?').run(sessionId);
+      db.prepare('DELETE FROM sessions WHERE session_id = ?').run(row.session_id);
       return null;
     }
     return {
-      sessionId: row.session_id,
+      sessionId,
       user: JSON.parse(row.user_json) as AuthUser,
       oauthAccessToken: row.oauth_access_token,
       expiresAt: row.expires_at,
     };
   },
   delete(sessionId: string): void {
-    db.prepare('DELETE FROM sessions WHERE session_id = ?').run(sessionId);
+    db.prepare('DELETE FROM sessions WHERE session_id = ?').run(sessionKey(sessionId));
   },
 };
 

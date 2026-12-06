@@ -1,5 +1,5 @@
 /* BayBridge offline shell: network-first navigation, cache-first hashed assets. */
-const CACHE = 'bb-shell-v29-half-window-pet-turn';
+const CACHE = 'bb-shell-v35-arrival-gallery';
 const SHELL_URL = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {
@@ -19,6 +19,9 @@ self.addEventListener('install', (event) => {
         // 城市小屋与检查室随离线壳预缓存，原有场景保留以兼容已打开的页面。
         await cache.addAll(['room-hk.webp', 'room-macau.webp', 'room-macau-window-leaves.webp', 'room-macau-window-railing.webp', 'room-quarantine.webp', 'room-warm.webp', 'room-spring.webp', 'cat-black.webp', 'cat-calico.webp']
           .map((name) => new URL(`assets/rooms/${name}`, SHELL_URL).href));
+        // 新阶段横竖版一起预取，避免首次切换屏宽或进入阶段时缺少背景。
+        await cache.addAll(['procedures', 'exit', 'arrival'].flatMap((scene) =>
+          ['wide', 'tall'].map((variant) => new URL(`assets/scenes/scene-${scene}-${variant}.webp`, SHELL_URL).href)));
         // 新版23张已审核插画；萨摩耶核对图仍有多肢问题，不发布也不缓存。
         const dogArt = {
           shiba: ['portrait', 'checking', 'pass', 'alert'],

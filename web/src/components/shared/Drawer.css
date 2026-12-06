@@ -1,0 +1,25 @@
+/* Shared motion shell: lifecycle is retained until exit ends; user identity unmounts remain immediate. */
+.bb-drawer-root { isolation: isolate; align-items: flex-end; }
+.bb-drawer-root > .bb-drawer-backdrop { border: 0; border-radius: 0; width: 100%; height: 100%; animation: bb-drawer-dim-in 240ms ease-out both; }
+.bb-drawer-root > .bb-drawer-panel { height: 92vh; height: 92dvh; max-height: 92dvh; border-radius: 24px 24px 0 0; overscroll-behavior: contain; animation: bb-drawer-bottom-in 240ms cubic-bezier(.2,.7,.3,1) both; }
+.bb-drawer-root[data-state="open"] > .bb-drawer-panel,
+.bb-drawer-root[data-state="open"] > .bb-drawer-backdrop { animation: none; }
+.bb-drawer-root[data-state="closing"] > .bb-drawer-backdrop { animation: bb-drawer-dim-out 180ms ease-in both; }
+.bb-drawer-root[data-state="closing"] > .bb-drawer-panel { pointer-events: none; animation: bb-drawer-bottom-out 180ms ease-in both; }
+@keyframes bb-drawer-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bb-drawer-dim-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bb-drawer-bottom-in { from { opacity: .6; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bb-drawer-bottom-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(36px); } }
+@keyframes bb-drawer-side-in { from { opacity: .6; transform: translateX(42px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes bb-drawer-side-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(42px); } }
+@media (max-width: 899px) {
+  .bb-drawer-root > .bb-drawer-panel { max-width: none; }
+}
+@media (min-width: 900px) {
+  .bb-drawer-root { align-items: stretch; }
+  .bb-drawer-root > .bb-drawer-panel { height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; animation-name: bb-drawer-side-in; }
+  .bb-drawer-root[data-state="closing"] > .bb-drawer-panel { animation-name: bb-drawer-side-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-drawer-root > .bb-drawer-panel, .bb-drawer-root > .bb-drawer-backdrop { animation: none !important; transform: none !important; }
+}

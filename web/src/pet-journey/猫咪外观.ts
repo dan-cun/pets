@@ -1,9 +1,10 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useSyncExternalStore } from "react";
 export const CAT_SKIN_STORAGE_KEY = "bb.pet.skin.v1";
 export const CAT_NAMES = { black: "黑猫", calico: "三花猫", tuxedo: "奶牛猫", fluffy: "绵绵猫", blue: "蓝眼猫" } as const;
 export type CatSkinId = keyof typeof CAT_NAMES;
 export function readCatSkin(): CatSkinId {
-  try { const value = localStorage.getItem(CAT_SKIN_STORAGE_KEY); return value && Object.hasOwn(CAT_NAMES, value) ? value as CatSkinId : "black"; }
+  try { const value = workspaceLocalStorage.getItem(CAT_SKIN_STORAGE_KEY); return value && Object.hasOwn(CAT_NAMES, value) ? value as CatSkinId : "black"; }
   catch { return "black"; }
 }
 function subscribe(callback: () => void) {

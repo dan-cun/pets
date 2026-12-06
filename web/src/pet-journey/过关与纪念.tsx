@@ -1,3 +1,4 @@
+import { workspaceLocalStorage } from "../lib/游客空间";
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { PetExtra, PetInput } from "@baybridge/shared";
@@ -13,7 +14,7 @@ import type { DogAppearanceId } from "./狗狗外观";
 function MemoryPet({ species, dogAppearance }: { species: "cat" | "dog"; dogAppearance: DogAppearanceId }) {
   const [failed, setFailed] = useState(false);
   let skin = "black";
-  try { const value = localStorage.getItem("bb.pet.skin.v1"); if (value && ["black", "calico", "tuxedo", "fluffy", "blue"].includes(value)) skin = value; } catch { /* 默认外观 */ }
+  try { const value = workspaceLocalStorage.getItem("bb.pet.skin.v1"); if (value && ["black", "calico", "tuxedo", "fluffy", "blue"].includes(value)) skin = value; } catch { /* 默认外观 */ }
   return species === "cat" && !failed ? <img src={import.meta.env.BASE_URL + "assets/cats/" + skin + "/portrait.webp"} alt="猫咪准备纪念" onError={() => setFailed(true)} /> : <PetFigure species={species} dogAppearance={dogAppearance} mood="idle" />;
 }
 function MemoryCard({ name, route, extra, input, dogAppearance }: { name: string; route: string; extra: PetExtra; input: PetInput; dogAppearance: DogAppearanceId }) {

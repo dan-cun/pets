@@ -10,10 +10,12 @@ export const API_ROUTES = {
   PET_READINESS_CHAT: '/api/pet/readiness/chat',
   CHAT_STREAM: '/api/chat/stream',
   AUTH_ME: '/api/auth/me',
+  AUTH_GUEST: '/api/auth/guest',
   AUTH_ZHIHU_LOGIN: '/api/auth/zhihu/login',
   AUTH_ZHIHU_CALLBACK: '/api/auth/zhihu/callback',
   AUTH_MOCK_LOGIN: '/api/auth/mock-login',
   AUTH_LOGOUT: '/api/auth/logout',
   PLANS: '/api/plans',
   PLANS_COMPARE: '/api/plans/compare',
+  PET_JOURNEYS: '/api/pet/journeys',
 } as const;

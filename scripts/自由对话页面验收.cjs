@@ -1,6 +1,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { enterHouse } = require('./入屋验收工具.cjs');
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -9,12 +10,9 @@ const assert = require('node:assert/strict');
   const out = '验收记录/自由对话-20261203'; fs.mkdirSync(out, { recursive: true });
   page.on('pageerror', (error) => errors.push(error.message));
   try {
-    await page.goto(process.env.PREVIEW_URL || 'http://127.0.0.1:5177/');
-    await page.getByRole('button', { name: '推门进入', exact: true }).click();
-    await page.getByRole('button', { name: '猫咪 好奇心也一起打包' }).click();
-    await page.getByRole('button', { name: '收好路线，进入小屋' }).click();
-    await page.getByRole('button', { name: '旅行', exact: true }).click();
-    await page.getByRole('button', { name: '评估出行准备度', exact: true }).click();
+    await page.goto(process.env.PREVIEW_URL || 'http://localhost:5173/');
+    await enterHouse(page, { name: '自由对话验收示例猫', route: 'hk-mainland' });
+    await page.getByRole('button', { name: '聊聊出行准备', exact: true }).click();
     await page.getByRole('heading', { name: '聊聊出行准备', exact: true }).waitFor();
     const textarea = page.getByRole('textbox', { name: '告诉我你的情况' });
     await textarea.waitFor();
@@ -26,7 +24,7 @@ const assert = require('node:assert/strict');
       await textarea.fill(message);
       for (let attempt = 0; attempt < 2; attempt++) {
         const responsePromise = page.waitForResponse((r) => r.url().endsWith('/api/pet/readiness/chat') && r.request().method() === 'POST', { timeout: 65000 });
-        await page.getByRole('button', { name: attempt === 0 ? '发送回答' : '重试这条回答', exact: true }).click();
+        await page.getByRole('button', { name: attempt === 0 ? '发送' : '重试这条回答', exact: true }).click();
         const response = await responsePromise;
         const data = await response.json();
         turns.push({ message, attempt: attempt + 1, status: response.status(), response: data });

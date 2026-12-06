@@ -4,7 +4,7 @@ import {
   type GuideCheckResponse,
   type PetInput,
 } from "@baybridge/shared";
-import { apiUrl } from "../lib/api";
+import { authFetch } from "../lib/api";
 import { useTC } from "../lib/tc";
 import { Drawer } from "../components/shared/Drawer";
 const LABEL = {
@@ -34,7 +34,7 @@ export function GuideCheck({
     setError("");
     setResult(null);
     try {
-      const response = await fetch(apiUrl("/api/guide/check"), {
+      const response = await authFetch("/api/guide/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

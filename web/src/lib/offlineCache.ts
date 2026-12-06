@@ -1,4 +1,5 @@
 import type { ModuleMeta, ScenarioId, StandardCalcResult } from '@baybridge/shared';
+import { workspaceLocalStorage as localStorage } from './游客空间';
 
 const RESULT_PREFIX = 'bb.lastResult.';
 const MODULES_KEY = 'bb.lastModules.v1';

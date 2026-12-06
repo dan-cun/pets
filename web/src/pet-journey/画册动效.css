@@ -1,0 +1,15 @@
+/* Real persisted results only: a new photo animates after its protected image loads. */
+.album-save-feedback{display:flex;align-items:center;gap:9px;line-height:1.7;padding:11px 13px;border-radius:12px;background:var(--j-mint,#e4eddb);color:var(--j-ink,#44362d);animation:album-feedback-enter 220ms ease-out both}
+.album-save-feedback>span{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#50725d;color:#fff;font-weight:800}
+.cloud-photo-just-saved{animation:album-photo-settle 320ms cubic-bezier(.2,.7,.3,1) both}
+.cloud-photo-exhibit{animation:album-photo-enter 280ms ease-out var(--album-stagger,0ms) both}
+.album-finish-reveal{animation:album-finish-enter 380ms cubic-bezier(.2,.65,.35,1) both}
+.album-finish-reveal>span{animation:album-seal-enter 320ms ease-out 100ms both}
+.album-finish-reveal>small{display:block;line-height:1.7;margin-top:12px;color:var(--j-muted,#786959)}
+.cloud-album[data-motion-paused=true] .cloud-photo,.cloud-album[data-motion-paused=true] .album-finish-reveal,.cloud-album[data-motion-paused=true] .album-finish-reveal>span,.cloud-album[data-motion-paused=true] .album-save-feedback{animation-play-state:paused}
+@keyframes album-feedback-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes album-photo-settle{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes album-photo-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes album-finish-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes album-seal-enter{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cloud-album .cloud-photo,.cloud-album .album-finish-reveal,.cloud-album .album-finish-reveal>span,.cloud-album .album-save-feedback{animation:none!important;transform:none!important;opacity:1!important}}

@@ -1,0 +1,22 @@
+.journey-tour{position:fixed;inset:0;z-index:90;isolation:isolate;color:var(--j-ink,#44362d);font-family:inherit;touch-action:none}
+.journey-tour-shade{position:absolute;inset:0;background:rgba(42,32,24,.52)}
+.journey-tour-spotlight{position:absolute;box-sizing:border-box;border:3px solid #ffe19b;border-radius:20px;box-shadow:0 0 0 150vmax rgba(42,32,24,.52),0 0 0 5px rgba(255,244,211,.3);pointer-events:none}
+.journey-tour-card{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--j-paper,#fff9ec);border:2px solid var(--j-ink,#44362d);border-radius:22px;box-shadow:0 12px 36px rgba(29,22,17,.24);outline:none;touch-action:pan-y;animation:journey-tour-enter 180ms ease-out both}
+.journey-tour-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 4px;flex-shrink:0}
+.journey-tour-header>span{font-size:12px;font-weight:700;color:var(--j-muted,#786959)}
+.journey-tour button{font:inherit;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation}
+.journey-tour-skip{padding:0 4px;border:0;background:transparent;font-size:12px!important;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.journey-tour-content{padding:6px 20px 14px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-gutter:stable}
+.journey-tour-content h2{font-size:clamp(19px,3vw,23px);line-height:1.45;margin:0 0 12px;font-weight:800}
+.journey-tour-content p{font-size:14px;line-height:1.8;margin:0 0 12px;overflow-wrap:anywhere}
+.journey-tour-content .journey-tour-detail{font-size:12px;background:#f1e7d3;border-radius:12px;padding:10px 12px;margin:0;line-height:1.7}
+.journey-tour-content small{display:block;font-size:11px;line-height:1.6;margin-top:9px;color:var(--j-muted,#786959)}
+.journey-tour-footer{display:flex;justify-content:space-between;gap:10px;padding:10px 14px 14px;flex-shrink:0;border-top:1px solid rgba(68,54,45,.12)}
+.journey-tour-back,.journey-tour-next{border:1.5px solid #665141;border-radius:13px;padding:9px 14px;color:inherit;background:transparent;font-size:13px!important;font-weight:700!important}
+.journey-tour-next{background:#f1cc71;flex-grow:1;max-width:240px}
+.journey-tour-back:disabled{opacity:.4;cursor:default}
+.journey-tour button:focus-visible{outline:3px solid #24696a;outline-offset:2px}
+.journey-tour button:active:not(:disabled){transform:translateY(1px)}
+@keyframes journey-tour-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-height:420px){.journey-tour-header{padding-top:2px}.journey-tour-footer{padding:5px 10px}.journey-tour-content{padding:4px 14px 8px}.journey-tour-content h2{font-size:18px;margin-bottom:7px}}
+@media(prefers-reduced-motion:reduce){.journey-tour-card{animation:none}.journey-tour button:active:not(:disabled){transform:none}}

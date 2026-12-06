@@ -1,0 +1,31 @@
+.fsj-pet-button{display:block;border:0;padding:0;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+.fsj-scene .fsj-pet-button:active:not(:disabled){transform:none}
+.fsj-pet-button:disabled{opacity:1;cursor:default}
+.fsj-companion .cat-life-host,.fsj-companion .cat-actor{display:block;position:relative;width:100%;height:100%}
+.fsj-companion .cat-static{display:block;width:100%;height:100%;padding:0}
+.fsj-companion .cat-static img,.fsj-companion .cat-original-frame{width:100%;height:100%;object-fit:contain}
+.fsj-companion .cat-animation{position:absolute;inset:0;display:block}
+.fsj-companion .cat-animation svg{display:block;width:100%;height:100%}
+.fsj-pet-controls{position:relative;z-index:4;flex:0 0 auto;width:min(390px,calc(100% - 24px));align-self:center;padding:8px 0 0}
+.fsj-pet-control-row{display:flex;align-items:center;gap:6px}
+.fsj-pet-actions{display:flex;gap:6px;flex:1;min-width:0}
+.fsj-pet-actions button,.fsj-pet-utility{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:9px 8px;border:1.5px solid #b09771;border-radius:15px;background:#fff8e9f2;color:#65533a;font:inherit;font-size:13px;cursor:pointer;touch-action:manipulation}
+.fsj-pet-actions button{flex:1;min-width:44px;white-space:nowrap}
+.fsj-pet-utility{flex:0 0 44px;width:44px;padding:9px}
+.fsj-pet-actions button[aria-pressed=true],.fsj-pet-utility[aria-pressed=true],.fsj-pet-utility[aria-expanded=true]{background:#e4ebca;border-color:#7f8c57;box-shadow:inset 0 0 0 1px #7f8c5730}
+.fsj-pet-actions button:disabled,.fsj-pet-utility:disabled{opacity:.55;cursor:default}
+.fsj-control-feedback{font-size:12px;line-height:1.6;padding:7px 10px;margin:5px 0 0;border:1px solid var(--fsj-line);border-radius:10px;background:var(--fsj-paper)}
+.fsj-appearance-panel{display:grid;gap:18px}
+.fsj-appearance-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fsj-appearance-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:8px;border:1px solid var(--j-line);border-radius:14px;background:var(--j-paper);color:var(--j-ink);font:inherit;cursor:pointer}
+.fsj-appearance-options button[aria-pressed=true]{background:var(--j-mint);outline:2px solid #7f8c57;outline-offset:-2px}
+.fsj-appearance-options img{width:100%;height:110px;object-fit:contain}
+.fsj-appearance-panel p{font-size:13px;line-height:1.8;color:var(--j-muted)}
+.fsj-companion-area{padding-top:0}
+.journey-theme[data-theme=night] .fsj-pet-actions button,.journey-theme[data-theme=night] .fsj-pet-utility{color:#f5ebd7;background:#353b30}
+.journey-theme[data-theme=night] .fsj-pet-actions button[aria-pressed=true],.journey-theme[data-theme=night] .fsj-pet-utility[aria-pressed=true]{background:#526444;border-color:#9ab383}
+.journey-theme.senior-mode .fsj-pet-actions button{font-size:16px}
+@media(min-width:900px){.journey-workspace .fsj-world{min-height:340px}}
+@media(max-width:599px){.fsj-companion-area{bottom:0}.fsj-companion{width:clamp(125px,35vw,190px)}.fsj-speech{margin-bottom:12px}.fsj-pet-actions button{font-size:12px;padding:9px 5px;gap:3px}.fsj-pet-actions button svg{width:16px;height:16px}.fsj-appearance-options img{height:85px}}
+@media(max-width:359px){.fsj-pet-controls{width:calc(100% - 20px)}.fsj-pet-control-row,.fsj-pet-actions{gap:4px}.journey-theme.senior-mode .fsj-pet-actions button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.fsj-companion *{animation:none!important;transition:none!important}}

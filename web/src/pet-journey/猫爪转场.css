@@ -1,5 +1,7 @@
 .paw-page-transition { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 80; opacity: 0; contain: layout paint; display: grid; place-items: center; background: radial-gradient(circle at 1px 1px, #96764f12 .8px, transparent 1px) 0 0 / 15px 15px, var(--j-bg); }
 .paw-page-transition[data-active] { pointer-events: auto; }
+.paw-page-transition:not([data-active]) { visibility: hidden; }
+.paw-page-transition .paw-transition-skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); min-width: 100px; min-height: 44px; border: 1px solid var(--j-line); border-radius: 24px; background: var(--j-paper); color: var(--j-ink); pointer-events: auto; }
 .paw-page-transition * { pointer-events: none; }
 .paw-transition-glow { position: absolute; left: 50%; top: 48%; width: min(110vw, 750px); height: min(100vh, 680px); transform: translate(-50%, -50%) rotate(-20deg); background: radial-gradient(ellipse, #efd8db70, #e9e0ed30 50%, transparent 72%); }
 .paw-interlude-card { position: relative; display: grid; justify-items: center; width: min(78vw, 350px); padding: 32px 20px 26px; border: 1px solid var(--j-line); border-radius: 22px 29px 24px 20px; background: repeating-linear-gradient(0deg, transparent 0 27px, #acb89e13 27px 28px), var(--j-paper); box-shadow: 4px 7px 0 #af947d15, 0 15px 45px #82634b0c; color: var(--j-ink); text-align: center; z-index: 1; }
